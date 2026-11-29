@@ -4,7 +4,7 @@
 python3.12 publish.py --date 2026-11-26                 # 공개 발행 (work/<date>/drafts/*.html)
 python3.12 publish.py --date 2026-11-26 --visibility private   # 비공개 테스트
 python3.12 publish.py --login        # 로그인 창 열기 (카카오 QR 화면을 work/login-qr.png 로 저장)
-python3.12 publish.py --check        # 로그인 살아 있는지만 확인 (0=OK, 2=만료)
+python3.12 publish.py --check        # 로그인 살아 있는지만 확인 (0=OK, 2=만료). 풀렸으면 간편로그인으로 되살려 본다
 
 결과는 work/<date>/published.json. 이미 발행한 글은 건너뛴다(재실행 안전).
 """
@@ -60,6 +60,58 @@ def logged_in(page):
     if "login" in page.url or "/manage" not in page.url:
         return False
     return page.locator("a[href*='/manage/post']").count() > 0
+
+
+SIMPLE_SKIP = ("새로운 계정", "다른 계정", "계정 삭제", "계정 관리", "삭제", "편집", "QR")
+
+def auto_relogin(page):
+    """카카오 '간편로그인 정보 저장'으로 저장된 계정을 한 번 눌러 다시 로그인한다.
+
+    티스토리 세션 쿠키(TSSESSION)는 브라우저를 닫으면 사라지지만, 카카오 간편로그인 쿠키는
+    약 30일 남는다. 그동안은 '로그인할 카카오계정 선택'(accounts.kakao.com/login/simple)에서
+    저장된 계정을 누르기만 하면 비밀번호 없이 들어간다 (2026-11-29 재시작 2회 확인).
+    비밀번호 칸이 보이거나 계정 선택 화면이 아니면 아무것도 입력하지 않고 False.
+    """
+    try:
+        page.goto("https://www.tistory.com/auth/login", wait_until="domcontentloaded")
+        try:
+            page.click("a.btn_login.link_kakao_id", timeout=8000)
+        except PWTimeout:
+            pass
+        try:
+            page.wait_for_url("**/login/simple**", timeout=15000)
+        except PWTimeout:
+            print("간편로그인 화면이 안 떠요 → 직접 로그인 필요", page.url[:120], flush=True)
+            return False
+        time.sleep(2)
+        if page.locator("input[type=password]:visible").count():
+            print("비밀번호 입력 화면 → 직접 로그인 필요", flush=True)
+            return False
+        # 저장된 계정 항목: 목록 안의 a/button 중 이메일(@)이나 계정 이름이 있는 첫 항목
+        target = None
+        for el in page.locator("ul li a, ul li button, [role=listitem] a, [role=listitem] button").all():
+            try:
+                txt = (el.inner_text(timeout=1000) or "").strip()
+            except Exception:
+                continue
+            if not txt or any(k in txt for k in SIMPLE_SKIP) or not el.is_visible():
+                continue
+            target = el
+            break
+        if target is None:
+            print("저장된 카카오 계정 항목을 못 찾았어요", flush=True)
+            return False
+        target.click()
+        try:
+            page.wait_for_url("https://*.tistory.com/**", timeout=20000)
+        except PWTimeout:
+            pass
+        ok = logged_in(page)
+        print("간편로그인 재로그인:", ok, flush=True)
+        return ok
+    except Exception as e:
+        print("간편로그인 재로그인 실패:", type(e).__name__, str(e)[:200], flush=True)
+        return False
 
 
 STAY_TXT = "로그인 상태 유지"
@@ -345,7 +397,7 @@ def main():
         if a.login:
             sys.exit(0 if do_login(p) else 2)
         ctx, page = browser(p)
-        if not logged_in(page):
+        if not logged_in(page) and not auto_relogin(page):
             ctx.close()
             notify("티스토리 로그인 만료", "맥 미니에서 다시 로그인이 필요해요 (publish.py --login)")
             sys.exit(2)
