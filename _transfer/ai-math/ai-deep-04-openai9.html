@@ -1,0 +1,238 @@
+<!-- 제목: OpenAI 논문 9편, 하루 만에 쏟아진 난제 해결 주장 · AI가 뒤집어놓은 수학계 ④ -->
+<!-- 태그: OpenAI,AI수학,행렬곱셈,스메일문제,선형계획법,허쉬추측,해바라기추측,Lean,계산복잡도,AI심층분석 -->
+<!-- 커버: AI가 뒤집어놓은 수학계 | 4탄 · OpenAI 수학 논문 9편 | 하루에 올라온 아홉 편의 주장 -->
+<!-- 슬러그: ai-math-04-openai-nine-papers -->
+<p style="margin: 0 0 16px; line-height: 1.85;">2026년 11월 24일, OpenAI의 깃허브 저장소 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">openai/math</code>에 수학 원고 9편이 한꺼번에 올라왔습니다. 제목만 봐도 놀랍습니다. "행렬 곱셈 지수는 정확히 9/4이다", "강다항 시간 선형계획법(스메일의 9번 문제)", "단순 다면체의 그래프 지름은 초다항적이다"처럼 수십 년 묵은 질문에 답했다는 주장이 줄지어 있습니다. 3탄에서 다룬 VP ≠ VNP 증명 바로 다음 날의 일입니다. 이 글에서는 아홉 편이 각각 무엇을 주장하는지, 그 질문이 왜 중요한지, 그리고 Lean이 실제로 어디까지 확인했는지를 차례로 정리합니다.</p>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span><b>2026년 11월 24일</b> OpenAI는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">openai/math</code>에 원고 9편을 추가했습니다. 7편은 텐서와 계산복잡도, 2편은 선형계획법을 다룹니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span>가장 큰 주장은 <b>행렬 곱셈 지수 ω = 9/4</b>, <b>스메일 9번 문제(강다항 선형계획법) 해결</b>, <b>다항 허쉬 추측 반증</b>입니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span>Lean은 <b>일부 결과만</b> 확인했습니다. OpenAI도 README에 "형식화되지 않은 결과에는 문제가 있을 수 있다"고 적었고, 2026년 11월 25일 기준 외부 전문가 검토는 확인되지 않았습니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 0 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">📚 AI가 뒤집어놓은 수학계 시리즈</p>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 130px; white-space: nowrap; font-weight: bold; color: #2357d9;">1탄 · 리만 가설</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/81" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">167년 난제에 AI가 두 번 도전한 이야기</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 130px; white-space: nowrap; font-weight: bold; color: #2357d9;">2탄 · 양자 알고리즘</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/82" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">AI가 양자 회로를 설계하고 증명까지</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 130px; white-space: nowrap; font-weight: bold; color: #2357d9;">3탄 · VP ≠ VNP</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/83" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">Claude와 OpenAI, 몇 시간 차이의 증명 공개</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #eef3ff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 130px; white-space: nowrap; font-weight: bold; color: #2357d9;">4탄 · OpenAI 9편</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><b>하루에 올라온 수학 논문 아홉 편</b><span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #ffffff; background: #2357d9; border-radius: 999px; padding: 1px 8px; vertical-align: middle;">지금 읽는 글</span></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 130px; white-space: nowrap; font-weight: bold; color: #2357d9;">5탄 · 구글 6편</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;">Cogentic과 소인수분해 난제<span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #5b6474; border: 1px solid #d5dae1; border-radius: 999px; padding: 0 8px; vertical-align: middle;">예정</span></span></div>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. openai/math 저장소는 무엇인가</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 한눈에 보는 9편</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 행렬 곱셈 지수는 정확히 9/4다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 스메일의 9번 문제: 강다항 선형계획법</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 다항 허쉬 추측 반증과 해바라기 추측</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. Lean은 어디까지 확인했나</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 앞으로 벌어질 일</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">01</span>openai/math 저장소는 무엇인가</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> OpenAI가 AI로 만든 수학 원고를 '날것의 연구 데이터'로 공개하는 저장소이며, 11월 말 기준 원고 730편(375개 묶음)이 올라와 있습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">OpenAI는 10월 초 준리만 가설(1탄)을 포함한 원고를 대량 공개한 뒤로 이 저장소에 결과를 계속 추가하고 있습니다. 원고는 주제가 비슷한 것끼리 <b>묶음(family)</b>으로 관리되고, <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">history.md</code>에 날짜별로 무엇이 추가되었는지가 기록됩니다. 저장소는 Apache-2.0 라이선스로 공개되어 있습니다.</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">날짜</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">저장소에서 있었던 일</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">2026.10.06</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">원고 대량 공개 (준리만 가설 포함, 1탄)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">2026.10.07</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">호지(Hodge) 관련 원고 3편 철회 (부호 오류)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">2026.11.24</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">"VP and VNP are different" 공개 (3탄)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">2026.11.24</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">이 글에서 다루는 원고 9편 추가 (묶음 379, 380)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">📌 알아둘 점</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">같은 날 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">history.md</code>에는 9편 말고도 "The Exponential Time Hypothesis is False(지수 시간 가설은 거짓이다)"와 "Local smoothing for the Euclidean wave equation"이 함께 추가되었습니다. wpnews 보도에 따르면 지수 시간 가설 원고는 Russell Impagliazzo, Ramamohan Paturi, Ryan Williams가 이끄는 독립 작업 그룹이 검토할 예정입니다. 이 글은 언론이 "9편"으로 묶어 보도한 원고를 중심으로 다룹니다.</p>
+</div>
+
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">02</span>한눈에 보는 9편</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 묶음 379의 7편은 "텐서의 기하학"이라는 하나의 도구로 계산복잡도와 조합론 문제를 공략하고, 묶음 380의 2편은 선형계획법의 오래된 질문 두 개에 답합니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">#</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">원고 제목</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">한 줄 설명</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">1</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Euclidean geometry in the asymptotic spectrum of tensors</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">텐서의 '점근 스펙트럼'에 유클리드 기하 구조를 도입 (나머지 원고의 공통 도구)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">2</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Paths, trees and grids separate Valiant's hierarchy</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">발리언트 계층(대수 회로 복잡도 계층)의 여러 단계를 분리</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">3</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Circuit lower bounds for Hamiltonian cycle and the permanent</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">해밀턴 회로 다항식과 퍼머넌트의 회로 하한 (3탄 VP ≠ VNP를 포함한다고 설명)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">4</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">The logarithmic exponent of finite Fourier transforms</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">유한 푸리에 변환 계산 비용의 로그 지수 결정</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">5</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">The logarithmic exponent of integer multiplication on tapes</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">테이프(튜링 기계) 모델에서 정수 곱셈 비용의 로그 지수 결정</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">6</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">The matrix multiplication exponent is nine fourths</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">행렬 곱셈 지수 ω가 정확히 9/4 = 2.25라는 주장</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">7</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">An exponential bound for sunflowers</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">에르되시·라도의 해바라기 추측에 지수 상한</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">8</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Strongly polynomial linear programming</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">결정적 강다항 시간 선형계획법 (스메일 9번 문제)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">9</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Superpolynomial graph diameter of simple polytopes</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">단순 다면체의 그래프 지름이 초다항적일 수 있음 (다항 허쉬 추측 반증)</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">아홉 편 모두 흥미롭지만, 파급력이 가장 큰 세 편(6, 8, 9번)과 조합론의 오래된 난제(7번)를 조금 더 자세히 보겠습니다.</p>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">03</span>행렬 곱셈 지수는 정확히 9/4다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> n×n 행렬 곱셈에 필요한 계산량이 n<sup>2.25</sup> 근처라는 주장으로, "언젠가 n<sup>2</sup>까지 내려갈 것"이라는 많은 연구자의 기대와 정면으로 부딪칩니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">왜 중요한 숫자인가</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">행렬 곱셈은 AI 모델 학습과 추론에서 가장 많이 쓰이는 연산입니다. 교과서대로 계산하면 n×n 행렬 두 개를 곱하는 데 곱셈이 n<sup>3</sup>번 필요합니다. 그런데 1969년 슈트라센(Strassen)이 이를 n<sup>2.807</sup>로 줄이는 방법을 찾으면서, "가장 빠른 방법의 지수 ω는 얼마인가"라는 질문이 시작되었습니다.</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 18px 22px; margin: 20px 0;">
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 8px;"><span style="width: 44px; font-size: 13px; color: #5b6474; font-weight: bold;">교과서</span><div style="flex: 1; background: #eef1f5; border-radius: 6px; height: 22px;"><div style="width: 100%; background: #2357d9; height: 22px; border-radius: 6px;"></div></div><span style="width: 56px; font-size: 13px; text-align: right;">3.0</span></div>
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 8px;"><span style="width: 44px; font-size: 13px; color: #5b6474; font-weight: bold;">1969</span><div style="flex: 1; background: #eef1f5; border-radius: 6px; height: 22px;"><div style="width: 94%; background: #2357d9; height: 22px; border-radius: 6px;"></div></div><span style="width: 56px; font-size: 13px; text-align: right;">2.807</span></div>
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 8px;"><span style="width: 44px; font-size: 13px; color: #5b6474; font-weight: bold;">2024</span><div style="flex: 1; background: #eef1f5; border-radius: 6px; height: 22px;"><div style="width: 79%; background: #2357d9; height: 22px; border-radius: 6px;"></div></div><span style="width: 56px; font-size: 13px; text-align: right;">약 2.371</span></div>
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 8px;"><span style="width: 44px; font-size: 13px; color: #5b6474; font-weight: bold;">주장</span><div style="flex: 1; background: #eef1f5; border-radius: 6px; height: 22px;"><div style="width: 75%; background: #2357d9; height: 22px; border-radius: 6px;"></div></div><span style="width: 56px; font-size: 13px; text-align: right;">2.25</span></div>
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 8px;"><span style="width: 44px; font-size: 13px; color: #5b6474; font-weight: bold;">하한</span><div style="flex: 1; background: #eef1f5; border-radius: 6px; height: 22px;"><div style="width: 67%; background: #2357d9; height: 22px; border-radius: 6px;"></div></div><span style="width: 56px; font-size: 13px; text-align: right;">2.0</span></div>
+</div>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">행렬 곱셈 지수 ω의 변화. 2.0은 '결과를 적는 데만도 n²이 든다'는 자명한 하한입니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그 뒤 50여 년 동안 지수는 조금씩 내려와 2024년 무렵 약 2.371까지 왔습니다. 결과 행렬의 칸만 n<sup>2</sup>개이므로 ω는 2보다 작을 수 없고, 많은 연구자는 ω가 결국 2일 것이라고 기대해 왔습니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">'정확히 9/4'가 뜻하는 것</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">"ω = 9/4"는 두 가지 주장을 한꺼번에 담고 있습니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">방향</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">뜻</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">지금까지의 상식과 비교</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">상한</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">n<sup>2.25+ε</sup> 정도로 곱하는 방법이 있음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">알려진 최선(약 2.371)보다 크게 개선</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">하한</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">그보다 빠른 방법은 원리적으로 없음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">"결국 2"라는 기대를 반박</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">MindPattern에 따르면 해커뉴스에서는 629점짜리 토론이 열려 직사각형 행렬 곱셈 등에 대한 따름정리를 따져 보고 있습니다. 다만 이 결과도 동료 심사 전이며, 2026년 11월 25일 기준 외부 전문가의 공식 평가는 확인되지 않았습니다.</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">행렬 곱셈 지수가 실제로 어떻게 드러나는지 감을 잡으려면, 행렬 크기를 두 배씩 늘려 가며 시간을 재 보면 됩니다. 아래 코드는 교과서 방식과 슈트라센 방식의 곱셈 횟수를 직접 세어 비교합니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 교과서 곱셈과 슈트라센 곱셈의 곱셈 횟수 비교</p>
+<pre id="code_1795953168263" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import math
+
+def naive_mults(n):
+    return n ** 3                     # 교과서 방식: n^3 번
+
+def strassen_mults(n):
+    # 2x2 블록 곱셈을 8번 대신 7번으로 → T(n) = 7 T(n/2)
+    return 1 if n == 1 else 7 * strassen_mults(n // 2)
+
+for k in range(1, 11):
+    n = 2 ** k
+    a, b = naive_mults(n), strassen_mults(n)
+    print(f"n={n:5d}  교과서 {a:&gt;14,}  슈트라센 {b:&gt;14,}  지수≈{math.log(b, n):.3f}")
+# 지수가 log2(7) ≈ 2.807 로 수렴합니다.
+# OpenAI 주장대로라면 이론적으로 이 값을 2.25 근처까지 낮출 수 있습니다.</code></pre>
+
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">💡 왜 중요할까</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">ω가 정말 9/4로 확정되면 두 가지가 동시에 바뀝니다. 이론적으로는 행렬 곱셈이 지금 알려진 것보다 훨씬 빨라질 수 있다는 뜻이고, 동시에 "2까지는 못 간다"는 한계도 생깁니다. 다만 이런 이론적 알고리즘은 상수가 매우 커서 실제 GPU 연산 속도로 바로 이어지지 않는 경우가 대부분입니다.</p>
+</div>
+
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">04</span>스메일의 9번 문제: 강다항 선형계획법</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 선형계획법을 "숫자의 크기와 상관없이, 변수와 제약 개수의 다항식만큼의 연산"으로 풀 수 있다는 주장입니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">선형계획법과 스메일의 질문</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">선형계획법(LP)은 "여러 일차 부등식 조건 아래에서 일차식을 최대화하는" 문제입니다. 물류, 생산 계획, 광고 입찰, 항공 노선 편성까지 산업 현장의 최적화 문제 상당수가 LP로 바뀌어 풀립니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">1979년 하치얀(Khachiyan)의 타원체법, 1984년 카르마르카르(Karmarkar)의 내점법으로 LP는 다항 시간에 풀 수 있게 되었습니다. 그런데 이 '다항 시간'에는 단서가 붙습니다. 입력 숫자의 자릿수가 커지면 계산도 함께 늘어납니다. 필즈상 수상자 스티븐 스메일은 1998년 21세기 수학 문제 목록의 9번으로 <b>"숫자 크기와 무관하게(강다항적으로) LP를 푸는 알고리즘이 있는가"</b>를 꼽았습니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Lean이 확인한 범위</h3>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">구분</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">내용</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">원고의 주장</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">임의의 실수 계수를 가진 LP에 대한 결정적 강다항 알고리즘</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Lean이 확인한 것</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">유리수 입력의 경우만 (FourWeekMBA 정리)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">외부 반응</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">위키백과 스메일 문제 목록에 9번이 "Proof claimed by OpenAI(OpenAI가 증명 주장)"로 표시</td></tr>
+</tbody>
+</table>
+</div>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">📌 왜 '실수'와 '유리수'의 차이가 클까</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">스메일의 원래 질문은 실수 계산 모델을 염두에 둔 것으로 받아들여져 왔습니다. 그래서 Lean이 확인한 유리수 경우만으로는 스메일 문제 전체가 해결되었다고 보기 어렵다는 점이 지적되고 있습니다.</p>
+</div>
+
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">05</span>다항 허쉬 추측 반증과 해바라기 추측</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 9번 원고는 심플렉스법이 원리적으로 느릴 수밖에 없는 다면체가 있다고 주장하고, 7번 원고는 60년 넘은 조합론 난제에 답합니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">다항 허쉬 추측: 심플렉스법의 한계</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">LP를 실제로 가장 많이 푸는 방법은 1947년 단치히(Dantzig)의 <b>심플렉스법</b>입니다. 다면체의 꼭짓점에서 모서리를 따라 이웃 꼭짓점으로 옮겨 가며 최적점을 찾습니다. 그렇다면 어떤 두 꼭짓점이든 짧은 경로로 이어져 있을까요? 이것이 허쉬 추측의 질문이고, "적어도 다항식 길이의 경로는 있다"는 약한 버전이 <b>다항 허쉬 추측</b>입니다. 원래 허쉬 추측은 2010년 산토스(Santos)가 반례를 찾았지만, 다항 버전은 열려 있었습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">OpenAI의 9번 원고는 <b>유계 단순 유리 다면체 중 그래프 지름이 초다항적인 것이 있다</b>고 주장합니다. 이것이 맞다면, 어떤 규칙으로 모서리를 고르든 심플렉스법이 다항 단계 안에 끝나지 않는 입력이 존재하게 됩니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">해바라기 추측</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">여러 집합이 모두 같은 '중심'에서만 겹치고 나머지 '꽃잎'은 서로 겹치지 않는 모양을 해바라기라고 합니다. 에르되시와 라도는 1960년, 크기 k인 집합을 충분히 많이(대략 C<sup>k</sup>개) 모으면 반드시 해바라기가 생긴다고 추측했습니다. 2019년 Alweiss, Lovett, Wu, Zhang이 큰 진전을 냈지만 지수 형태의 상한은 아직이었습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">OpenAI의 7번 원고는 이 지수 상한을 주장합니다. FourWeekMBA에 따르면 Lean은 "어떤 고정된 밑 C가 존재한다"는 부분까지만 확인했고, 원고에 적힌 구체적인 상수 값은 형식화되지 않았습니다.</p>
+
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">06</span>Lean은 어디까지 확인했나</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 9편 모두 "Lean 증명이 딸려 있다"고 소개되지만, 실제로 형식화된 것은 일부 핵심 결과의 좁은 경우입니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">원고</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">Lean이 확인한 것</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">Lean 밖에 남은 것</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">강다항 LP</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">유리수 입력</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">실수 계수 일반의 경우</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">해바라기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">지수 상한의 존재</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">구체적인 상수 값</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">나머지</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">"선택된 결과(selected results)"</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">원고마다 다르며, 명시되지 않은 부분은 원고의 손 증명에 의존</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">OpenAI는 README에 <b>"형식화되지 않은 결과 중 일부에는 문제가 있을 수 있다"</b>고 직접 적어 두었습니다. 10월에 호지 관련 원고 3편을 부호 오류로 철회한 이력도 있습니다. FourWeekMBA는 11월 25일 arXiv와 언론을 찾아봤지만 9편에 대한 동료 심사나 독립 전문가 평가는 찾지 못했다고 밝혔습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">직접 저장소를 받아 어떤 원고가 언제 추가되었는지 확인해 볼 수 있습니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ openai/math 저장소에서 11월 24일 추가분 확인하기</p>
+<pre id="code_1795953168264" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>git clone https://github.com/openai/math.git
+cd math
+
+# 날짜별 추가 기록에서 2026-11-24 항목 보기
+grep -n -A 30 "2026-11-24" history.md | head -60
+
+# 행렬 곱셈 원고 찾기
+grep -rn -i "nine fourths" CONTENTS.md
+
+# Lean 파일이 있는 원고만 골라 보기
+find . -name "*.lean" | sed 's|/[^/]*$||' | sort -u | head</code></pre>
+
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">07</span>앞으로 벌어질 일</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 한 번에 너무 많은 큰 주장이 쏟아지면서, 이제 병목은 "증명을 만드는 것"이 아니라 "증명을 확인하는 것"으로 옮겨 가고 있습니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">1. 검증 속도가 발견 속도를 못 따라갑니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">원고 9편, 그중 상당수가 분야를 대표하는 난제입니다. 하나하나가 보통이라면 수년간의 검토를 거칠 주장입니다. 지수 시간 가설 원고처럼 저명한 연구자들이 작업 그룹을 꾸려 검토에 나선 경우도 있지만, 모든 원고에 그런 검토가 붙을 수는 없습니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">2. 결과가 확인되면 바뀌는 것</h3>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">원고</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">확인된다면</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">ω = 9/4</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">행렬 곱셈 이론의 목표가 "2"에서 "2.25"로 바뀌고, 더 빠른 알고리즘 설계 경쟁이 새로 시작됩니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">강다항 LP</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">최적화 이론의 오랜 질문이 닫히고, 새 알고리즘이 실제 솔버에 쓰일 수 있는지가 다음 질문이 됩니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">다항 허쉬 반증</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">심플렉스법 개선 연구의 방향이 바뀝니다. "더 좋은 피벗 규칙"만으로는 한계가 있다는 뜻이 되기 때문입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">해바라기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">해바라기 보조정리를 쓰는 회로 하한, 암호 이론 결과들이 더 강해질 수 있습니다.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">🔥 핵심</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">이번 9편은 "AI가 수학 논문을 쓴다"를 넘어 "AI가 한 분야의 지형을 하루 만에 바꾸겠다고 주장한다"는 단계로 들어섰음을 보여 줍니다. 동시에 OpenAI 스스로 Lean 밖의 결과에는 문제가 있을 수 있다고 밝힌 만큼, 지금은 '주장'과 '확인된 사실'을 구분해서 읽는 것이 중요합니다.</p>
+</div>
+
+<h2 id="s-sum">정리</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>무엇이:</b> 2026년 11월 24일 OpenAI가 원고 9편을 공개했고, 행렬 곱셈 지수 9/4, 스메일 9번 문제, 다항 허쉬 추측 반증, 해바라기 추측 등을 주장했습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>검증 상태:</b> Lean은 일부 결과의 좁은 경우만 확인했고, 동료 심사와 외부 전문가 평가는 아직입니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>다음 편:</b> 5탄에서는 하루 뒤 구글이 올린 6편, 특히 소인수분해 관련 주장을 다룹니다.</p>
+
+<div style="border: 2px solid #1b1f27; padding: 18px 22px; margin: 0 0 24px; box-shadow: 4px 4px 0 #1b1f27;">
+<p style="margin: 0 0 8px; font-weight: bold; color: #e8890c;">✦ 지금 해볼 것</p>
+<p style="margin: 0 0 4px;">☐ 위 파이썬 코드로 슈트라센 지수 2.807이 어떻게 나오는지 확인해 보기</p>
+<p style="margin: 0 0 4px;">☐ <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">openai/math</code>의 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">history.md</code>에서 11월 24일 항목 직접 읽어 보기</p>
+<p style="margin: 0 0 0px;">☐ 5탄에서 구글 Cogentic의 6편과 비교해 보기</p>
+</div>
+
+<h2 id="s-faq">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">OpenAI가 공개한 수학 논문 9편은 어디에서 볼 수 있나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">깃허브 저장소 github.com/openai/math에 있습니다. 2026년 11월 24일 history.md 항목에 묶음 379(7편)와 380(2편)으로 추가되었고, 저장소 전체에는 원고 730편이 375개 묶음으로 정리되어 있습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">행렬 곱셈 지수가 9/4라는 게 무슨 뜻인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">n×n 행렬 두 개를 곱하는 데 필요한 연산 수가 대략 n의 2.25제곱이고, 그보다 빠를 수는 없다는 주장입니다. 2024년 무렵 알려진 최선은 약 2.371이었고, 많은 연구자가 2를 기대해 왔기 때문에 두 방향 모두에서 큰 주장입니다. 동료 심사는 아직입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">9편 모두 Lean으로 검증되었나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">아닙니다. Lean은 선택된 결과만 다룹니다. 예를 들어 강다항 선형계획법은 유리수 입력의 경우만, 해바라기 추측은 상수의 존재만 형식화되었고, OpenAI도 형식화되지 않은 결과에는 문제가 있을 수 있다고 밝혔습니다.</p>
+
+<h2 id="s-ref">참고 링크</h2>
+<p style="margin: 8px 0 0;">
+<a href="https://github.com/openai/math" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">OpenAI · math 저장소 ↗</a>
+<a href="https://fourweekmba.com/ai-openai-adds-9-math-papers-claiming-smales-9th-problem/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">FourWeekMBA · 9편과 스메일 9번 문제 ↗</a>
+<a href="https://mindpattern.ai/s/2026-11-25-openai-s-math-repo-posted-nine-ai-produced-manuscripts-in-one-day-including-a-claim-t" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">MindPattern · 행렬 곱셈 9/4 ↗</a>
+<a href="https://wpnews.pro/news/openai-adds-nine-new-mathematical-manuscripts" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">wpnews · 9편 추가 보도 ↗</a>
+<a href="https://en.wikipedia.org/wiki/Smale%27s_problems" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Wikipedia · 스메일의 문제들 ↗</a>
+</p>
