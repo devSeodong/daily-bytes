@@ -30,6 +30,8 @@ cover: assets/2026-11-28-job-helper-03-dev.png
 
 3편 · 개발 **PR 12개로 돌아본 이틀과 막혔던 부분** 지금 읽는 글
 
+4편 · 실전 [실제 지원서 앞에서 다시 짠 이력서 구조](https://dongseodong.tistory.com/88)
+
 단독① [토큰 절약 vs 누락 0](https://dongseodong.tistory.com/76)
 
 단독② [스택 PR이 main에 안 들어간 이유](https://dongseodong.tistory.com/77)
@@ -39,6 +41,8 @@ cover: assets/2026-11-28-job-helper-03-dev.png
 단독④ [맥에서 Windows 한국어 OCR 테스트하기](https://dongseodong.tistory.com/79)
 
 단독⑤ [앱에서 AI 구독을 쓰는 방법: 공식 CLI 호출](https://dongseodong.tistory.com/80)
+
+단독⑥ [테스트 300개가 통과해도 앱은 무너진다](https://dongseodong.tistory.com/89)
 
 목차
 

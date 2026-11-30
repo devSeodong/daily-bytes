@@ -7,6 +7,8 @@
 
 ## 2026-11
 
+- 2026-11-30 · [4편 실전: 실제 지원서 앞에서 다시 짠 이력서 구조 (Chrome 확장, SQLite)](2026/11/2026-11-30-job-helper-04-real-forms.md) · [티스토리](https://dongseodong.tistory.com/88)
+- 2026-11-30 · [테스트 300개가 통과해도 앱은 무너진다 (SQLite, FastAPI)](2026/11/2026-11-30-job-helper-tests-pass-app-breaks.md) · [티스토리](https://dongseodong.tistory.com/89)
 - 2026-11-28 · [1편 기획: 한 사람을 위한 로컬 앱 (Figma, Notion)](2026/11/2026-11-28-job-helper-01-plan.md) · [티스토리](https://dongseodong.tistory.com/73)
 - 2026-11-28 · [2편 설계: 로컬 앱 구조와 15인 심사 (FastAPI, SQLite)](2026/11/2026-11-28-job-helper-02-design.md) · [티스토리](https://dongseodong.tistory.com/74)
 - 2026-11-28 · [3편 개발: PR 12개로 돌아본 이틀 (Notion OAuth, GitHub Actions)](2026/11/2026-11-28-job-helper-03-dev.md) · [티스토리](https://dongseodong.tistory.com/75)
