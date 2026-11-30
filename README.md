@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 코딩일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-30-7C5CFF) ![days](https://img.shields.io/badge/days-7-10B981) ![updated](https://img.shields.io/badge/updated-2026--11--30-F59E0B)
+![posts](https://img.shields.io/badge/posts-31-7C5CFF) ![days](https://img.shields.io/badge/days-7-10B981) ![updated](https://img.shields.io/badge/updated-2026--11--30-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -13,7 +13,7 @@
 
 | 카테고리 | 발행 요일 | 내용 | 글 수 |
 |---|---|---|---|
-| 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 3 |
+| 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 4 |
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 4 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 5 |
 | 🔬 [AI 심층 분석](./ai-deep) | 비정기 | AI가 바꾼 큰 사건을 시리즈로 깊게 (예: AI가 수학계에 벌여놓은 일들) | 4 |
@@ -24,6 +24,7 @@
 
 ### 2026-11-30
 
+- 🤖 **AI 이슈** · [허깅페이스 악성 GGUF 모델 5건, 모델 파일에 숨은 실행 파일과 chat_template 공격](ai-issue/2026/11/2026-11-30-malicious-gguf-models-hugging-face.md) · [티스토리](https://dongseodong.tistory.com/90)
 - 🧪 **AI 활용** · [4편 실전: 실제 지원서 앞에서 다시 짠 이력서 구조 (Chrome 확장, SQLite)](ai-usage/2026/11/2026-11-30-job-helper-04-real-forms.md) · [티스토리](https://dongseodong.tistory.com/88)
 - 🧪 **AI 활용** · [테스트 300개가 통과해도 앱은 무너진다 (SQLite, FastAPI)](ai-usage/2026/11/2026-11-30-job-helper-tests-pass-app-breaks.md) · [티스토리](https://dongseodong.tistory.com/89)
 
