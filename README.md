@@ -1,7 +1,7 @@
 <!-- 이 README는 scripts/build_readme.py가 자동으로 만듭니다. 직접 고치지 말고 스크립트를 고쳐 주세요. -->
 # 📚 daily-bytes
 
-> 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 코딩일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
+> 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
 ![posts](https://img.shields.io/badge/posts-33-7C5CFF) ![days](https://img.shields.io/badge/days-8-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--01-F59E0B)
 
