@@ -5,6 +5,10 @@
 발행 요일: **월·목** · 저녁 8시(KST)
 
 
+## 2026-12
+
+- 2026-12-01 · [챗GPT 맞춤형 GPT 12월 11일 종료, 플러그인 이전과 프로젝트로 옮기는 방법 총정리](2026/12/2026-12-01-chatgpt-custom-gpt-retirement-dec-11.md) · [티스토리](https://dongseodong.tistory.com/92)
+
 ## 2026-11
 
 - 2026-11-30 · [허깅페이스 악성 GGUF 모델 5건, 모델 파일에 숨은 실행 파일과 chat_template 공격](2026/11/2026-11-30-malicious-gguf-models-hugging-face.md) · [티스토리](https://dongseodong.tistory.com/90)
