@@ -73,3 +73,33 @@ def read_meta(html: str) -> dict:
 def strip_meta(html: str) -> str:
     import re
     return re.sub(r"<!--\s*(제목|태그|커버|슬러그):.*?-->\s*", "", html).strip()
+
+
+# AI 활용 표기 (사용자 선택 2026-12-01, SEO 점검 후속). 모든 글 맨 끝에 붙여요.
+AI_NOTE_TEXT = "이 글은 AI(Claude)로 자료를 조사하고 정리했으며, 내용은 본문의 1차 출처 링크로 확인할 수 있습니다."
+AI_NOTE = ('<p data-sd="ai-note" style="margin: 16px 0 0; font-size: 13px; color: #8a93a3; line-height: 1.7;">'
+           + AI_NOTE_TEXT + "</p>")
+
+
+def add_ai_note(html: str) -> str:
+    """본문 끝에 AI 활용 표기를 붙여요. 이미 있으면 그대로 둬요."""
+    if AI_NOTE_TEXT in html or 'data-sd="ai-note"' in html:
+        return html
+    return html.rstrip() + "\n" + AI_NOTE
+
+
+def lead_problem(html: str):
+    """티스토리는 본문 앞부분 글자로 메타 설명(검색 결과 요약)을 만들어요.
+    첫 글자 단락이 코드거나 너무 짧으면 그 이유를, 괜찮으면 None을 돌려줘요."""
+    import re
+    body = re.sub(r"\[##_.*?_##\]", "", strip_meta(html), flags=re.S)
+    for m in re.finditer(r"<(p|pre|div|h[1-6]|ul|ol|table)\b[^>]*>(.*?)</\1>", body, flags=re.S | re.I):
+        text = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+        if not text:
+            continue
+        if m.group(1).lower() == "pre" or "<code" in m.group(2).lower():
+            return "첫 단락이 코드예요. 맨 앞에 1~2문장 요약을 두세요."
+        if len(text) < 40:
+            return f"첫 단락이 너무 짧아요({len(text)}자). 맨 앞에 1~2문장 요약을 두세요."
+        return None
+    return "본문에 글자 단락이 없어요."
