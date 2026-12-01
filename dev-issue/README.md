@@ -5,6 +5,10 @@
 발행 요일: **화·금** · 저녁 8시(KST)
 
 
+## 2026-12
+
+- 2026-12-01 · [구글 플레이 trader 선언 2027년 2월 1일 마감, 개인 계정이면 주소와 전화번호가 공개됩니다](2026/12/2026-12-01-google-play-trader-declaration-2027.md) · [티스토리](https://dongseodong.tistory.com/94)
+
 ## 2026-11
 
 - 2026-11-28 · [한 달 만에 또, 세션과 FPM을 노린 치명적 결함 9건](2026/11/2026-11-28-php-november-2026-critical-security-release.md) · [티스토리](https://dongseodong.tistory.com/72)
