@@ -5,6 +5,10 @@
 발행 요일: **비정기** · 저녁 8시(KST)
 
 
+## 2026-12
+
+- 2026-12-01 · [사물함, 동전, 컴파일러로 이해하는 양자 알고리즘과 AI 수학 증명](2026/12/2026-12-01-ai-math-intro-quantum.md) · [티스토리](https://dongseodong.tistory.com/93)
+
 ## 2026-11
 
 - 2026-11-30 · [구글 AI 논문 6편, 소인수분해 난제와 RSA의 운명 · AI가 뒤집어놓은 수학계 ⑤](2026/11/2026-11-30-ai-math-05-google-cogentic.md) · [티스토리](https://dongseodong.tistory.com/91)
