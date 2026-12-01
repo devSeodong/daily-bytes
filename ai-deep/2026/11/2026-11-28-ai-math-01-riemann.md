@@ -303,3 +303,5 @@ def RiemannHypothesis : Prop :=
 ---
 
 `#리만가설` `#AI수학` `#준리만가설` `#OpenAI` `#Claude` `#Anthropic` `#Lean` `#밀레니엄문제` `#제타함수` `#AI심층분석`
+
+이 글은 AI(Claude)로 자료를 조사하고 정리했으며, 내용은 본문의 1차 출처 링크로 확인할 수 있습니다.

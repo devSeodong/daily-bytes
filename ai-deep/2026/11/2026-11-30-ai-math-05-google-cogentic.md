@@ -261,3 +261,5 @@ Google Research와 Google DeepMind가 만든 다중 에이전트 수학 발견 �
 ---
 
 `#구글` `#Cogentic` `#GoogleDeepMind` `#Gemini` `#AI수학` `#소인수분해` `#RSA` `#암호` `#내시균형` `#AI심층분석`
+
+이 글은 AI(Claude)로 자료를 조사하고 정리했으며, 내용은 본문의 1차 출처 링크로 확인할 수 있습니다.

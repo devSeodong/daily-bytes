@@ -258,3 +258,5 @@ openssl s_client -connect cloudflare.com:443 -groups X25519MLKEM768 </dev/null 2
 ---
 
 `#양자알고리즘` `#양자컴퓨터` `#AI수학` `#구글딥마인드` `#GoogleQuantumAI` `#Gemini` `#Lean` `#형식검증` `#양자내성암호` `#AI심층분석`
+
+이 글은 AI(Claude)로 자료를 조사하고 정리했으며, 내용은 본문의 1차 출처 링크로 확인할 수 있습니다.
