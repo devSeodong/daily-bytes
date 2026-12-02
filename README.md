@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-40-7C5CFF) ![days](https://img.shields.io/badge/days-9-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--02-F59E0B)
+![posts](https://img.shields.io/badge/posts-41-7C5CFF) ![days](https://img.shields.io/badge/days-10-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--03-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -15,12 +15,16 @@
 |---|---|---|---|
 | 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 5 |
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 5 |
-| 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 6 |
+| 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 7 |
 | 🔬 [AI 심층 분석](./ai-deep) | 비정기 | AI가 바꾼 큰 사건을 시리즈로 깊게 (예: AI가 수학계에 벌여놓은 일들) | 6 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 16 |
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 2 |
 
 ## 🗓️ 최근 7일
+
+### 2026-12-03
+
+- 🛠️ **개발 이슈** · [CVSS 9.1 두 건, Actuator 보안 꺼짐과 경로 끝 슬래시 우회](dev-issue/2026/12/2026-12-03-spring-boot-november-2026-security-advisories.md) · [티스토리](https://dongseodong.tistory.com/101)
 
 ### 2026-12-02
 
@@ -69,16 +73,9 @@
 
 - 🛠️ **개발 이슈** · [PostgreSQL 19 정식 배포와 14 지원 종료, Angular 22.3](dev-issue/2026/11/2026-11-27-postgresql-19-release-pg14-eol-angular-22-3.md) · [티스토리](https://dongseodong.tistory.com/71)
 
-### 2026-11-26
-
-- 🤖 **AI 이슈** · [Messages API를 Rust로 옮긴 Anthropic, 검증은 운영 트래픽 그림자 비교로](ai-issue/2026/11/2026-11-26-anthropic-rust-messages-api.md) · [티스토리](https://dongseodong.tistory.com/68)
-- 📈 **AI 트렌드** · [에이전트가 만든 코드를 다듬는 도구들: deslop-please, skill-distill, llm.asm](ai-trend/2026/11/2026-11-26-agent-code-cleanup-tools.md) · [티스토리](https://dongseodong.tistory.com/69)
-- 🛠️ **개발 이슈** · [12월 지원 종료 3종: Docker Engine 25.0, 리눅스 커널 5.15, Spring Boot 4.0](dev-issue/2026/11/2026-11-26-december-eol-docker-kernel-springboot.md) · [티스토리](https://dongseodong.tistory.com/70)
-- 🧪 **AI 활용** · [맥 미니 한 대로 티스토리 매일 3편 자동 발행하기 (launchd + Playwright + Pillow)](ai-usage/2026/11/2026-11-26-tistory-automation-mac-mini-batch.md) · [티스토리](https://dongseodong.tistory.com/66)
-- 🧪 **AI 활용** · [티스토리 블로그 GEO 세팅기: ChatGPT·Perplexity 같은 AI 검색에 잘 잡히게 만들기](ai-usage/2026/11/2026-11-26-tistory-geo-setup.md) · [티스토리](https://dongseodong.tistory.com/67)
-
 ## 🗄️ 지난 글
 
+- **2026-11-26** · [🤖 Messages API를 Rust로 옮긴 Anthropic, 검증은 운영 트래픽 그림자 비교로](ai-issue/2026/11/2026-11-26-anthropic-rust-messages-api.md) · [📈 에이전트가 만든 코드를 다듬는 도구들: deslop-please, skill-distill, llm.asm](ai-trend/2026/11/2026-11-26-agent-code-cleanup-tools.md) · [🛠️ 12월 지원 종료 3종: Docker Engine 25.0, 리눅스 커널 5.15, Spring Boot 4.0](dev-issue/2026/11/2026-11-26-december-eol-docker-kernel-springboot.md) · [🧪 맥 미니 한 대로 티스토리 매일 3편 자동 발행하기 (launchd + Playwright + Pillow)](ai-usage/2026/11/2026-11-26-tistory-automation-mac-mini-batch.md) · [🧪 티스토리 블로그 GEO 세팅기: ChatGPT·Perplexity 같은 AI 검색에 잘 잡히게 만들기](ai-usage/2026/11/2026-11-26-tistory-geo-setup.md)
 - **2026-11-25** · [🤖 OpenRouter ZDR 125곳 회수, 루프 모델 Inkling 2 Mini, 의료 오픈 모델 LingSante](ai-issue/2026/11/2026-11-25-openrouter-zdr-inkling-lingsante.md) · [📈 에이전트를 지키는 도구들: safe-anything, AI 공격 탐지 규칙, songe](ai-trend/2026/11/2026-11-25-agent-security-tools.md) · [🛠️ Node.js 보안 릴리스 HIGH 7건, 패치 전까지 버티는 eBPF 방어막 Shirudo](dev-issue/2026/11/2026-11-25-nodejs-security-release-shirudo.md)
 - **2026-11-24** · [🤖 젠슨 황의 복귀, 딥마인드가 증명까지 해낸 양자 알고리즘](ai-issue/2026/11/2026-11-24-jensen-huang-returns-deepmind-quantum.md) · [📈 코딩 에이전트에게 '최적화'를 맡기는 레포들](ai-trend/2026/11/2026-11-24-coding-agents-for-optimization.md) · [🛠️ .NET 8 지원 종료, PostgreSQL 14 EOL, 지금 무엇을 해야 할까](dev-issue/2026/11/2026-11-24-dotnet8-postgresql14-eol.md)
 
