@@ -32,6 +32,8 @@ cover: assets/2026-11-28-job-helper-stacked-pr-base.png
 
 4편 · 실전 [실제 지원서 앞에서 다시 짠 이력서 구조](https://dongseodong.tistory.com/88)
 
+5편 · 원칙 [커리어원장으로 이름을 바꾸며 다시 세운 원칙](https://dongseodong.tistory.com/96)
+
 단독① [토큰 절약 vs 누락 0](https://dongseodong.tistory.com/76)
 
 단독② **스택 PR이 main에 안 들어간 이유** 지금 읽는 글
@@ -43,6 +45,12 @@ cover: assets/2026-11-28-job-helper-stacked-pr-base.png
 단독⑤ [앱에서 AI 구독을 쓰는 방법: 공식 CLI 호출](https://dongseodong.tistory.com/80)
 
 단독⑥ [테스트 300개가 통과해도 앱은 무너진다](https://dongseodong.tistory.com/89)
+
+단독⑦ [한 경험, 두 얼굴: 이력서와 자기소개서를 하나의 장부로](https://dongseodong.tistory.com/97)
+
+단독⑧ [AI 자기소개서와 자동 입력, 다 된 척하지 않게](https://dongseodong.tistory.com/98)
+
+단독⑨ [AI에게 숫자를 맡기지 않는 기업 분석](https://dongseodong.tistory.com/99)
 
 목차
 

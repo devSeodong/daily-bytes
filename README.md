@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-35-7C5CFF) ![days](https://img.shields.io/badge/days-8-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--01-F59E0B)
+![posts](https://img.shields.io/badge/posts-39-7C5CFF) ![days](https://img.shields.io/badge/days-9-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--02-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -17,10 +17,17 @@
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 4 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 6 |
 | 🔬 [AI 심층 분석](./ai-deep) | 비정기 | AI가 바꾼 큰 사건을 시리즈로 깊게 (예: AI가 수학계에 벌여놓은 일들) | 6 |
-| 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 12 |
+| 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 16 |
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 2 |
 
 ## 🗓️ 최근 7일
+
+### 2026-12-02
+
+- 🧪 **AI 활용** · [5편 원칙: 커리어원장으로 이름을 바꾸며 다시 세운 원칙 (UI 디자인, LLM)](ai-usage/2026/12/2026-12-02-job-helper-05-principles.md) · [티스토리](https://dongseodong.tistory.com/96)
+- 🧪 **AI 활용** · [AI에게 숫자를 맡기지 않는 기업 분석 (OpenDART, 공공데이터 API)](ai-usage/2026/12/2026-12-02-job-helper-company-analysis.md) · [티스토리](https://dongseodong.tistory.com/99)
+- 🧪 **AI 활용** · [AI 자기소개서와 자동 입력, 다 된 척하지 않게 (프롬프트, Chrome 확장)](ai-usage/2026/12/2026-12-02-job-helper-essay-and-autofill.md) · [티스토리](https://dongseodong.tistory.com/98)
+- 🧪 **AI 활용** · [한 경험, 두 얼굴: 이력서와 자기소개서를 하나의 장부로 (LLM, SQLite)](ai-usage/2026/12/2026-12-02-job-helper-ledger-two-faces.md) · [티스토리](https://dongseodong.tistory.com/97)
 
 ### 2026-12-01
 
@@ -69,14 +76,9 @@
 - 🧪 **AI 활용** · [맥 미니 한 대로 티스토리 매일 3편 자동 발행하기 (launchd + Playwright + Pillow)](ai-usage/2026/11/2026-11-26-tistory-automation-mac-mini-batch.md) · [티스토리](https://dongseodong.tistory.com/66)
 - 🧪 **AI 활용** · [티스토리 블로그 GEO 세팅기: ChatGPT·Perplexity 같은 AI 검색에 잘 잡히게 만들기](ai-usage/2026/11/2026-11-26-tistory-geo-setup.md) · [티스토리](https://dongseodong.tistory.com/67)
 
-### 2026-11-25
-
-- 🤖 **AI 이슈** · [OpenRouter ZDR 125곳 회수, 루프 모델 Inkling 2 Mini, 의료 오픈 모델 LingSante](ai-issue/2026/11/2026-11-25-openrouter-zdr-inkling-lingsante.md) · [티스토리](https://dongseodong.tistory.com/62)
-- 📈 **AI 트렌드** · [에이전트를 지키는 도구들: safe-anything, AI 공격 탐지 규칙, songe](ai-trend/2026/11/2026-11-25-agent-security-tools.md) · [티스토리](https://dongseodong.tistory.com/63)
-- 🛠️ **개발 이슈** · [Node.js 보안 릴리스 HIGH 7건, 패치 전까지 버티는 eBPF 방어막 Shirudo](dev-issue/2026/11/2026-11-25-nodejs-security-release-shirudo.md) · [티스토리](https://dongseodong.tistory.com/64)
-
 ## 🗄️ 지난 글
 
+- **2026-11-25** · [🤖 OpenRouter ZDR 125곳 회수, 루프 모델 Inkling 2 Mini, 의료 오픈 모델 LingSante](ai-issue/2026/11/2026-11-25-openrouter-zdr-inkling-lingsante.md) · [📈 에이전트를 지키는 도구들: safe-anything, AI 공격 탐지 규칙, songe](ai-trend/2026/11/2026-11-25-agent-security-tools.md) · [🛠️ Node.js 보안 릴리스 HIGH 7건, 패치 전까지 버티는 eBPF 방어막 Shirudo](dev-issue/2026/11/2026-11-25-nodejs-security-release-shirudo.md)
 - **2026-11-24** · [🤖 젠슨 황의 복귀, 딥마인드가 증명까지 해낸 양자 알고리즘](ai-issue/2026/11/2026-11-24-jensen-huang-returns-deepmind-quantum.md) · [📈 코딩 에이전트에게 '최적화'를 맡기는 레포들](ai-trend/2026/11/2026-11-24-coding-agents-for-optimization.md) · [🛠️ .NET 8 지원 종료, PostgreSQL 14 EOL, 지금 무엇을 해야 할까](dev-issue/2026/11/2026-11-24-dotnet8-postgresql14-eol.md)
 
 ## 📁 구조

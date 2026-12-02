@@ -5,6 +5,13 @@
 발행 요일: **비정기** · 저녁 8시(KST)
 
 
+## 2026-12
+
+- 2026-12-02 · [5편 원칙: 커리어원장으로 이름을 바꾸며 다시 세운 원칙 (UI 디자인, LLM)](2026/12/2026-12-02-job-helper-05-principles.md) · [티스토리](https://dongseodong.tistory.com/96)
+- 2026-12-02 · [AI에게 숫자를 맡기지 않는 기업 분석 (OpenDART, 공공데이터 API)](2026/12/2026-12-02-job-helper-company-analysis.md) · [티스토리](https://dongseodong.tistory.com/99)
+- 2026-12-02 · [AI 자기소개서와 자동 입력, 다 된 척하지 않게 (프롬프트, Chrome 확장)](2026/12/2026-12-02-job-helper-essay-and-autofill.md) · [티스토리](https://dongseodong.tistory.com/98)
+- 2026-12-02 · [한 경험, 두 얼굴: 이력서와 자기소개서를 하나의 장부로 (LLM, SQLite)](2026/12/2026-12-02-job-helper-ledger-two-faces.md) · [티스토리](https://dongseodong.tistory.com/97)
+
 ## 2026-11
 
 - 2026-11-30 · [4편 실전: 실제 지원서 앞에서 다시 짠 이력서 구조 (Chrome 확장, SQLite)](2026/11/2026-11-30-job-helper-04-real-forms.md) · [티스토리](https://dongseodong.tistory.com/88)
