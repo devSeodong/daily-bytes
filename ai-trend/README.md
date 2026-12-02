@@ -5,6 +5,10 @@
 발행 요일: **수·토** · 저녁 8시(KST)
 
 
+## 2026-12
+
+- 2026-12-02 · [에이전트 작업판이 깃 저장소로 들어온 clara, 나흘 만에 네 배가 된 개인정보 삭제 스크립트](2026/12/2026-12-02-agent-task-board-in-git-repo.md) · [티스토리](https://dongseodong.tistory.com/100)
+
 ## 2026-11
 
 - 2026-11-28 · [에이전트에게 도구를 쥐여 주는 레포들: safe-anything, fast-anything, agent-sim](2026/11/2026-11-28-agent-native-rust-tools-and-ios-simulator.md) · [티스토리](https://dongseodong.tistory.com/86)
