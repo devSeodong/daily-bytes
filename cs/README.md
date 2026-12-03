@@ -5,6 +5,11 @@
 발행 요일: **비정기** · 저녁 8시(KST)
 
 
+## 2026-12
+
+- 2026-12-03 · [TPS·응답 시간·백분위수 개념부터 JMeter 실습으로 병목 찾는 법까지](2026/12/2026-12-03-load-test-jmeter-basics.md) · [티스토리](https://dongseodong.tistory.com/102)
+- 2026-12-03 · [Docker Compose 실습과 PromQL 기초, 부하 테스트 함께 보기](2026/12/2026-12-03-prometheus-grafana-monitoring.md) · [티스토리](https://dongseodong.tistory.com/103)
+
 ## 2026-11
 
 - 2026-11-28 · [OSI 7계층으로 이해하는 L2·L3·L4·L7 로드밸런서와 부하 분산 알고리즘](2026/11/2026-11-28-load-balancer-types-osi.md) · [티스토리](https://dongseodong.tistory.com/85)
