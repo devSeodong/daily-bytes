@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-04 · [장고 보안 릴리스 7건과 OpenSSL 4.1.1, 12월 첫 주 패치 정리](2026/12/2026-12-04-django-security-releases-openssl-411-dec-2026.md) · [티스토리](https://dongseodong.tistory.com/105)
 - 2026-12-03 · [CVSS 9.1 두 건, Actuator 보안 꺼짐과 경로 끝 슬래시 우회](2026/12/2026-12-03-spring-boot-november-2026-security-advisories.md) · [티스토리](https://dongseodong.tistory.com/101)
 - 2026-12-01 · [구글 플레이 trader 선언 2027년 2월 1일 마감, 개인 계정이면 주소와 전화번호가 공개됩니다](2026/12/2026-12-01-google-play-trader-declaration-2027.md) · [티스토리](https://dongseodong.tistory.com/94)
 
