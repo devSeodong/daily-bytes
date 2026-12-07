@@ -13,6 +13,7 @@
 
 ## 2026-11
 
+- 2026-11-30 · [4.3에서 5.1.0 전환 방법과 유의사항, 3.x 지원 종료](2026/11/2026-11-30-egovframe-5-1-upgrade.md) · [티스토리](https://dongseodong.tistory.com/107)
 - 2026-11-28 · [한 달 만에 또, 세션과 FPM을 노린 치명적 결함 9건](2026/11/2026-11-28-php-november-2026-critical-security-release.md) · [티스토리](https://dongseodong.tistory.com/72)
 - 2026-11-27 · [PostgreSQL 19 정식 배포와 14 지원 종료, Angular 22.3](2026/11/2026-11-27-postgresql-19-release-pg14-eol-angular-22-3.md) · [티스토리](https://dongseodong.tistory.com/71)
 - 2026-11-26 · [12월 지원 종료 3종: Docker Engine 25.0, 리눅스 커널 5.15, Spring Boot 4.0](2026/11/2026-11-26-december-eol-docker-kernel-springboot.md) · [티스토리](https://dongseodong.tistory.com/70)
