@@ -18,15 +18,37 @@ STATE = BOT / "state.json"   # 로그인 쿠키 백업 (권한 600). 세션 쿠�
 KEEP_DAYS = 30
 
 
+AUTH_DOMAINS = ("tistory.com", "kakao.com")
+# 카카오가 짧게 잡아 주는 토큰들. 서버 세션이 끝나면 값이 죽는데, 만료일만 늘려 되살려 보내면
+# 카카오가 '간편로그인 계정 선택' 대신 전체 로그인 화면으로 보낸다 (2026-12-07 확인).
+SHORT_LIVED = ("_kawlt", "_kawltea", "JSESSIONID",
+               "_maldive_oauth_webapp_session_key", "TOP-XSRF-TOKEN")
+
+
 def save_state(ctx):
-    """현재 쿠키를 state.json에 백업. 세션 쿠키(만료 없음)는 KEEP_DAYS 뒤 만료로 바꿔 저장."""
+    """로그인에 쓰이는 쿠키만 state.json에 백업한다.
+
+    - 광고·추적 쿠키는 버린다 (예전에는 100개 가까이 쌓여 매 실행마다 되살아났다).
+    - 세션 쿠키(만료 없음)는 KEEP_DAYS 뒤 만료로 바꿔 저장해 브라우저 재시작을 넘긴다.
+    - 단 SHORT_LIVED 토큰은 세션 쿠키로 그대로 둬서 다음 실행에 복원되지 않게 한다.
+    """
     st = ctx.storage_state()
     until = time.time() + KEEP_DAYS * 86400
+    keep = []
     for c in st.get("cookies", []):
+        dom = c.get("domain", "").lstrip(".")
+        if not any(dom == d or dom.endswith("." + d) for d in AUTH_DOMAINS):
+            continue
         if c.get("expires", -1) in (-1, None) or c["expires"] < 0:
+            if c["name"] in SHORT_LIVED:
+                keep.append(c)
+                continue
             c["expires"] = until
+        keep.append(c)
+    st["cookies"] = keep
     STATE.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
     STATE.chmod(0o600)
+    print(f"state.json 저장: 로그인 쿠키 {len(keep)}개", flush=True)
 
 
 def restore_state(ctx):
@@ -82,6 +104,11 @@ def auto_relogin(page):
         try:
             page.wait_for_url("**/login/simple**", timeout=15000)
         except PWTimeout:
+            # 카카오가 계정 선택 없이 바로 통과시켜 티스토리로 돌아오는 경우가 있다.
+            # 예전에는 이 경우도 '직접 로그인 필요'로 보고 발행을 멈췄다.
+            if logged_in(page):
+                print("간편로그인 화면 없이 바로 로그인됨", flush=True)
+                return True
             print("간편로그인 화면이 안 떠요 → 직접 로그인 필요", page.url[:120], flush=True)
             return False
         time.sleep(2)
@@ -197,6 +224,50 @@ def ensure_stay(page):
     return False
 
 
+SAVE_TXT = "간편로그인 정보 저장"
+
+
+def ensure_save_signed_in(page):
+    """첫 로그인 화면의 '간편로그인 정보 저장'(name=saveSignedIn)을 켠다.
+
+    이 항목이 켜져 있어야 다음부터 auto_relogin()이 저장된 계정을 눌러 비밀번호 없이
+    들어갈 수 있다. 꺼진 채로 로그인하면 티스토리 세션이 끝나는 대로 전체 로그인이 필요해진다.
+    """
+    for sel in ("input[name='saveSignedIn']", "input[id^='saveSignedIn']"):
+        box = page.locator(sel).first
+        try:
+            if not box.count():
+                continue
+            if box.is_checked():
+                print("간편로그인 정보 저장: True (이미 켜져 있음)", flush=True)
+                return True
+            for fn in (lambda: page.locator(f"label:has-text('{SAVE_TXT}')").first.click(timeout=3000),
+                       lambda: box.check(timeout=3000, force=True),
+                       lambda: box.evaluate("el => el.click()")):
+                try:
+                    fn()
+                except Exception:
+                    continue
+                if box.is_checked():
+                    print("간편로그인 정보 저장: True", flush=True)
+                    return True
+        except Exception:
+            continue
+    print("간편로그인 정보 저장: 체크박스를 못 찾음", flush=True)
+    return False
+
+
+def tick_stay_if_visible(page):
+    """화면에 '로그인 상태 유지'가 보이는데 꺼져 있으면 켠다 (어느 로그인 화면이든)."""
+    try:
+        box = stay_box(page)
+        if box is None or not box.is_visible() or box.is_checked():
+            return False
+    except Exception:
+        return False
+    return ensure_stay(page)
+
+
 def force_stay_url(page):
     """체크박스가 안 먹었을 때: QR 주소의 append_stay_signed_in=false 를 true 로 바꿔 다시 띄운다."""
     if "append_stay_signed_in=false" not in page.url:
@@ -264,6 +335,8 @@ def do_login(p):
     except PWTimeout:
         pass
     time.sleep(3)
+    # 먼저 첫 화면의 '간편로그인 정보 저장'을 켠다. 이게 꺼져 있으면 다음 날 자동 재로그인이 안 된다.
+    ensure_save_signed_in(page)
     # 순서가 중요하다. '로그인 상태 유지' 체크박스는 QR 탭을 누른 뒤에만 존재한다.
     # 체크하지 않으면 서버가 세션을 짧게 잡아 반나절 만에 로그인이 풀린다 (2026-11-27, 11-28 확인).
     open_qr_tab(page)
@@ -290,6 +363,8 @@ def do_login(p):
         time.sleep(5)
         if page.url != last:
             last = page.url; print(f"[{i*5}s] {last[:120]}", flush=True)
+        if "kakao.com" in page.url:   # 사용자가 아이디 로그인 탭으로 돌아가도 상태유지를 켜 둔다
+            tick_stay_if_visible(page)
         if "tistory.com" in page.url and "login" not in page.url:
             print("로그인 완료", flush=True); break
     page.screenshot(path=str(BOT / "work" / "login-last.png"))

@@ -23,7 +23,12 @@ if [ "$(date +%u)" = 7 ]; then echo "일요일 휴재 → 종료"; echo "===== d
 
 rc=0
 case "${1:-}" in
-  collect) "$PY" collect.py --date "$DATE"; rc=$? ;;
+  collect)
+    "$PY" collect.py --date "$DATE"; rc=$?
+    # 발행(20:40) 한참 전에 로그인을 미리 점검한다. 풀려 있으면 알림이 떠서 미리 고칠 수 있다.
+    if ! "$PY" publish.py --check; then
+      echo "로그인 점검: 만료 → 20:40 전에 publish.py --login 필요"
+    fi ;;
   publish)
     VIS=${2:-public}
     START=${DB_START:-2026-11-27}   # 공개 배치 시작일. 그 전에는 공개 발행 안 함
