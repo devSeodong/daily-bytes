@@ -88,6 +88,47 @@ def add_ai_note(html: str) -> str:
     return html.rstrip() + "\n" + AI_NOTE
 
 
+# 문단 간격 (사용자 요청 2026-12-09)
+# 티스토리 본문에는 tt_article_useless_p_margin 클래스가 붙고, 스킨의 uselessPMargin.css 가
+# 그 안의 p 에 margin/padding: 0 !important 를 걸어 버린다. 그래서 초안에 적어 둔 인라인
+# margin 이 무시되고 문단이 다닥다닥 붙어 보인다. 에디터가 쓰는 방식 그대로, 문단과 문단
+# 사이에 빈 문단을 하나 끼워 간격을 만든다.
+GAP_P = '<p data-ke-size="size16" data-sd="gap">&nbsp;</p>'
+# 안쪽 문단(표 칸, 콜아웃 상자 등)에는 넣지 않으려고 깊이를 센다.
+_CONTAINERS = ("div", "table", "blockquote", "ul", "ol", "pre", "li",
+               "td", "th", "tr", "thead", "tbody", "figure")
+
+
+def space_paragraphs(html: str) -> str:
+    """본문 최상위에서 </p> 와 다음 <p> 사이에 빈 문단을 넣어요. 이미 넣었으면 그대로 둬요."""
+    import re
+    if 'data-sd="gap"' in html:
+        return html
+    depth = 0
+    prev_p_end = None
+    inserts = []
+    for m in re.finditer(r"<(/?)([a-zA-Z0-9]+)[^>]*>", html):
+        closing, name = m.group(1), m.group(2).lower()
+        if name in _CONTAINERS:
+            depth = max(0, depth - 1) if closing else depth + 1
+            prev_p_end = None
+            continue
+        if depth:
+            continue
+        if name == "p":
+            if closing:
+                prev_p_end = m.end()
+            else:
+                if prev_p_end is not None:
+                    inserts.append(prev_p_end)
+                prev_p_end = None
+        else:
+            prev_p_end = None
+    for pos in reversed(inserts):
+        html = html[:pos] + "\n" + GAP_P + html[pos:]
+    return html
+
+
 def lead_problem(html: str):
     """티스토리는 본문 앞부분 글자로 메타 설명(검색 결과 요약)을 만들어요.
     첫 글자 단락이 코드거나 너무 짧으면 그 이유를, 괜찮으면 None을 돌려줘요."""
