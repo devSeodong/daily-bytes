@@ -11,7 +11,7 @@ python3.12 publish.py --check        # 로그인 살아 있는지만 확인 (0=O
 import argparse, base64, json, re, sys, time
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 from config import (BLOG, BOT, CATS, PROFILE, add_ai_note, cat, day_dir, lead_problem, notify, read_meta,
-                    strip_meta, todays_key)
+                    space_paragraphs, strip_meta, todays_key)
 
 VIS = {"public": "#open20", "protected": "#open15", "private": "#open0"}
 STATE = BOT / "state.json"   # 로그인 쿠키 백업 (권한 600). 세션 쿠키도 브라우저 재시작 뒤 되살린다.
@@ -439,7 +439,7 @@ def publish_one(page, key, draft, cover, vis):
     page.wait_for_selector("#post-title-inp", timeout=30000)
     pick_category(page, cat(key)["label"])
     page.fill("#post-title-inp", title)
-    set_body(page, add_ai_note(strip_meta(raw)), cover if cover.exists() else None)
+    set_body(page, space_paragraphs(add_ai_note(strip_meta(raw))), cover if cover.exists() else None)
     add_tags(page, tags)
     page.click("#publish-layer-btn")
     page.wait_for_selector(VIS[vis], state="attached", timeout=10000)
