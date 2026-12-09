@@ -1,14 +1,14 @@
 ---
 title: "사물함, 동전, 컴파일러로 이해하는 양자 알고리즘과 AI 수학 증명"
 date: 2026-12-01
-category: "AI 심층 분석"
+category: "AI 입문"
 tistory: https://dongseodong.tistory.com/93
 tags: ["양자컴퓨터", "양자알고리즘", "그로버알고리즘", "쇼어알고리즘", "아론슨암바이니스", "Lean", "형식검증", "AI수학", "양자내성암호", "AI심층분석"]
 cover: assets/2026-12-01-ai-math-intro-quantum.png
 ---
 # 사물함, 동전, 컴파일러로 이해하는 양자 알고리즘과 AI 수학 증명
 
-> 🔬 **AI 심층 분석** · 2026-12-01 · 📝 [티스토리에서 보기](https://dongseodong.tistory.com/93)
+> 🌱 **AI 입문** · 2026-12-01 · 📝 [티스토리에서 보기](https://dongseodong.tistory.com/93)
 
 ![대표 이미지](assets/2026-12-01-ai-math-intro-quantum.png)
 

@@ -1,0 +1,11 @@
+# 🌱 AI 입문
+
+> AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글
+
+발행 요일: **비정기** · 저녁 8시(KST)
+
+
+## 2026-12
+
+- 2026-12-09 · [LLM은 어떻게 답할까 · 토큰, 임베딩, 어텐션 (LLM 뚜껑 열기 1편)](2026/12/2026-12-09-llm-inside-01-inference.md) · [티스토리](https://dongseodong.tistory.com/112)
+- 2026-12-01 · [사물함, 동전, 컴파일러로 이해하는 양자 알고리즘과 AI 수학 증명](2026/12/2026-12-01-ai-math-intro-quantum.md) · [티스토리](https://dongseodong.tistory.com/93)
