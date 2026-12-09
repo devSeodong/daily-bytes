@@ -108,7 +108,7 @@ def render(cat_key, lines_or_title, date, out):
     y = 290
     for l in lines:
         d.text((80, y), l, font=f_t, fill="white", anchor="lm"); y += 68
-    d.text((80, 565), "서동이의 개발일기 · 오늘의 IT", font=font(22, False), fill=(148, 163, 184), anchor="lm")
+    d.text((80, 565), f"서동이의 개발일기 · {c.get('parent', '오늘의 IT')}", font=font(22, False), fill=(148, 163, 184), anchor="lm")
     img.save(out, "PNG", optimize=True)
     return out
 
