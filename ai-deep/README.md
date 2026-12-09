@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-09 · [생각의 사슬(CoT) 논문 2023~2026](2026/12/2026-12-09-cot-unfaithful-explanations.md) · [티스토리](https://dongseodong.tistory.com/110)
 - 2026-12-01 · [사물함, 동전, 컴파일러로 이해하는 양자 알고리즘과 AI 수학 증명](2026/12/2026-12-01-ai-math-intro-quantum.md) · [티스토리](https://dongseodong.tistory.com/93)
 
 ## 2026-11
