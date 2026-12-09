@@ -1,6 +1,6 @@
 """1회용: 이미 올린 글(/110)의 본문 맨 위 커버 이미지와 목록 썸네일을 0.png로 바꾸고, 공개 범위를 정해 수정 발행한다.
 실행: cd ~/daily-bytes-src/bot && PYTHONPATH=~/daily-bytes-src/bot ~/daily-bytes-bot/venv/bin/python <이 파일> <자료 폴더> <글번호> <public|private>
-본문의 나머지(그림 14장, 캡션), 제목, 태그, 카테고리는 그대로 둔다.
+문단 사이에 빈 줄(티스토리 빈 문단)도 넣는다. 본문의 나머지(그림 14장, 캡션), 제목, 태그, 카테고리는 그대로 둔다.
 """
 import base64, json, sys, time
 from pathlib import Path
@@ -22,6 +22,20 @@ SWAP_JS = """async ([b64]) => {
   const dt = new DataTransfer(); dt.items.add(new File([bin], 'cover.png', {type: 'image/png'}));
   body.dispatchEvent(new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true}));
   return 'ok';
+}"""
+SPACING_JS = """() => {
+  const e = tinymce.activeEditor, body = e.getBody();
+  const isText = el => el && el.tagName === 'P' && /line-height:\\s*1\\.85/.test(el.getAttribute('style') || '');
+  let n = 0;
+  for (const p of [...body.children]) {
+    const nx = p.nextElementSibling;
+    if (isText(p) && isText(nx)) {
+      const b = e.getDoc().createElement('p'); b.setAttribute('data-ke-size', 'size16'); b.innerHTML = '&nbsp;';
+      body.insertBefore(b, nx); n++;
+    }
+  }
+  e.undoManager.add(); e.fire('change');
+  return n;
 }"""
 COUNT = "(tinymce.activeEditor.getContent().match(/\\[##_Image/g) || []).length"
 
@@ -49,6 +63,7 @@ def main(src, pid, vis):
         print("교체 후 이미지 수:", after, flush=True)
         if after != before:
             raise RuntimeError(f"이미지 수가 달라짐: {before} -> {after}")
+        print("빈 줄 추가:", page.evaluate(SPACING_JS), flush=True)
         page.click("#publish-layer-btn")
         page.wait_for_selector(P.VIS[vis], state="attached", timeout=10000)
         if not page.is_checked(P.VIS[vis]):
