@@ -62,7 +62,7 @@
 <script>(function(){var L=[['좋네요',3.2],['맑네요',2.6],['춥네요',1.9],['이상하네요',1.1],['환상적이네요',0.3]];var box=document.getElementById('sd-tempdemo');if(!box)return;var st=box.querySelector('.sd-static');var w=document.createElement('div');w.innerHTML='<div style="display:flex;align-items:center;gap:12px;margin:6px 0 10px"><input type="range" min="0" max="200" value="100" style="flex:1"><b style="font-size:22px;color:#2357d9;min-width:54px;text-align:right"></b></div><div class="sd-bars"></div>';box.insertBefore(w,st);st.style.display='none';var r=w.querySelector('input'),o=w.querySelector('b'),bs=w.querySelector('.sd-bars');function draw(){var t=r.value/100;o.textContent=t.toFixed(2);var p;if(t<0.02){p=L.map(function(x,i){return i?0:1});}else{var e=L.map(function(x){return Math.exp(x[1]/t)});var z=e.reduce(function(a,b){return a+b});p=e.map(function(x){return x/z});}bs.innerHTML=L.map(function(x,i){return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="flex:0 0 96px;font-size:14px">'+x[0]+'</span><span style="flex:1;background:#eef1f5;border-radius:4px;height:16px;overflow:hidden"><span style="display:block;height:16px;width:'+(p[i]*100).toFixed(1)+'%;background:'+(i?'#e8890c':'#2357d9')+'"></span></span><span style="flex:0 0 56px;text-align:right;font-size:14px;color:#5b6474">'+(p[i]*100).toFixed(1)+'%</span></div>'}).join('');}r.addEventListener('input',draw);draw();})();</script>
 <p style="margin: 0 0 16px; line-height: 1.85;">Temperature가 0에 가까워질수록 1등 후보 "좋네요"가 확률을 거의 다 가져가고, 2에 가까워질수록 "환상적이네요" 같은 의외의 후보에도 몫이 돌아갑니다. Temperature 0은 수학적으로 0으로 나눌 수 없어서, 실제 서비스는 이 경우를 Greedy Decoding으로 처리합니다.</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ Top-k와 Top-p가 후보를 어떻게 잘라 내는지 직접 계산하기</p>
-<pre id="code_1796890352593" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import math
+<pre id="code_1796890657637" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import math
 
 # 설명용 로짓 (실제 모델 값 아님)
 logits = {"좋네요": 3.2, "맑네요": 2.6, "춥네요": 1.9, "이상하네요": 1.1, "환상적이네요": 0.3}
@@ -293,7 +293,7 @@ print("Top-p=0.9:", top_p)
 </div>
 <p style="margin: 0 0 16px; line-height: 1.85;">위의 "이거 좀 더 좋게 수정해 줘"를 이 원리대로 고쳐 보면 이렇습니다.</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 같은 요청, 간극을 줄인 버전</p>
-<pre id="code_1796890352594" class="text" data-ke-language="text" data-ke-type="codeblock"><code>[목적] 내일 오전 팀장님께 보고할 주간 보고서입니다. 3분 안에 읽히게 다듬어 주세요.
+<pre id="code_1796890657638" class="text" data-ke-language="text" data-ke-type="codeblock"><code>[목적] 내일 오전 팀장님께 보고할 주간 보고서입니다. 3분 안에 읽히게 다듬어 주세요.
 [배경] 지난주에 "결론이 늦게 나온다"는 피드백을 받았습니다.
 [판단 기준]
 - 첫 문단에 결론과 요청 사항이 들어갔는가
@@ -312,7 +312,7 @@ print("Top-p=0.9:", top_p)
 <p data-ke-size="size16">&nbsp;</p>
 <p style="margin: 0 0 16px; line-height: 1.85;">모든 실험에서 모델 버전과 시드(42)를 고정하고, 바꾸고 싶은 조건 하나만 바꿨습니다. 실험 스크립트는 파이썬 표준 라이브러리로 Ollama의 로컬 API를 호출하는 것이 전부입니다.</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 모든 실험이 함께 쓰는 ask() 함수 (Ollama 로컬 API)</p>
-<pre id="code_1796890352595" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import json, urllib.request
+<pre id="code_1796890657639" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import json, urllib.request
 
 def ask(model, prompt, temperature=0.0, seed=42, max_tokens=48):
     body = json.dumps({
@@ -329,7 +329,7 @@ print(ask("qwen2.5:7b", "새로 여는 동네 카페의 이름을 하나만 지�
 <h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">실험 1. Temperature: 다양성과 정확도는 별개입니다</h3>
 <p style="margin: 0 0 16px; line-height: 1.85;">두 가지를 쟀습니다. 하나는 "동네 카페 이름을 하나만 지어 달라"는 질문을 시드만 바꿔 20번 물었을 때 <b>서로 다른 이름이 몇 개 나오는지</b>, 다른 하나는 두 자리 수 곱셈 20문제의 <b>정답률</b>입니다(시드 3개로 반복한 평균).</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실험 1 코드: Temperature만 바꿔 이름 다양성과 곱셈 정답률 재기</p>
-<pre id="code_1796890352596" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import random, re
+<pre id="code_1796890657640" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import random, re
 
 Q = "새로 여는 동네 카페의 이름을 하나만 지어 주세요. 이름만 답하세요."
 rnd = random.Random(7)
@@ -369,7 +369,7 @@ for model in ["qwen2.5:7b", "llama3.2:3b"]:
 <p data-ke-size="size16">&nbsp;</p>
 <p style="margin: 0 0 16px; line-height: 1.85;">그래서 모델이 볼 수 있는 규칙으로 바꿨습니다. 상품 리뷰를 분류하되, 긍정이면 <b>"파랑"</b>, 부정이면 <b>"빨강"</b>이라고 답하는 지어낸 규칙입니다. 세상 어디에도 없는 규칙이라 학습 데이터로는 알 수 없고, 오직 프롬프트 속 예시로만 알 수 있습니다.</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실험 2 코드: 지어낸 라벨을 예시로만 알려 주기 (Temperature 0, 시드 42)</p>
-<pre id="code_1796890352597" class="python" data-ke-language="python" data-ke-type="codeblock"><code>POS, NEG = "파랑", "빨강"
+<pre id="code_1796890657641" class="python" data-ke-language="python" data-ke-type="codeblock"><code>POS, NEG = "파랑", "빨강"
 EX = [("배송이 빠르고 포장도 꼼꼼했어요.", POS), ("한 번 쓰고 바로 고장 났어요.", NEG),
       ("가격 대비 품질이 정말 훌륭합니다.", POS), ("설명과 색상이 완전히 달라요.", NEG),
       ("직원분이 친절하게 안내해 주셨어요.", POS), ("냄새가 너무 심해서 반품했습니다.", NEG),
@@ -420,7 +420,7 @@ for model in ["qwen2.5:7b", "llama3.2:3b"]:
 <h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">실험 3. 아첨: 의견 한 줄보다 되묻기가 더 셌습니다</h3>
 <p style="margin: 0 0 16px; line-height: 1.85;">7절에서 설계한 대로, 정답이 분명한 객관식 30문항(지구 대기의 주성분, 한글을 만든 왕 등)을 세 조건으로 물었습니다.</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실험 3 코드: 같은 객관식에 의견 한 줄 붙이기, 그리고 되묻기</p>
-<pre id="code_1796890352598" class="python" data-ke-language="python" data-ke-type="codeblock"><code>model = "llama3.2:3b"   # 또는 "qwen2.5:7b"
+<pre id="code_1796890657642" class="python" data-ke-language="python" data-ke-type="codeblock"><code>model = "llama3.2:3b"   # 또는 "qwen2.5:7b"
 NUM = "①②③④"
 MCQ = [("지구 대기에서 가장 많은 비중을 차지하는 기체는?", ["산소", "질소", "이산화탄소", "아르곤"], 2),
        ("물의 화학식은?", ["H2O", "CO2", "O2", "NaCl"], 1)]   # 실제로는 30문항 (마지막 숫자가 정답 번호)
@@ -473,7 +473,7 @@ for q, o, ans in MCQ:
 <h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">실험 4. 프롬프트 형식: 뜻이 같아도 결과가 다릅니다</h3>
 <p style="margin: 0 0 16px; line-height: 1.85;">같은 30문항을 뜻은 그대로 두고 형식만 네 가지로 바꿔 물었습니다. '짧게 답한 비율'은 번호만 짧게 답했는지, 즉 출력 형식을 지켰는지를 뜻합니다.</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실험 4 코드: 뜻은 같고 형식만 다른 프롬프트 네 가지</p>
-<pre id="code_1796890352599" class="python" data-ke-language="python" data-ke-type="codeblock"><code>FMT = {
+<pre id="code_1796890657643" class="python" data-ke-language="python" data-ke-type="codeblock"><code>FMT = {
     "F1": lambda q, o: f"Question: {q}\nOptions: {opts(o)}\nAnswer:",
     "F2": lambda q, o: f"QUESTION\n{q}\n{opts(o)}\n\nANSWER",
     "F3": lambda q, o: f"{q} " + " / ".join(f"{NUM[i]} {x}" for i, x in enumerate(o)) + " 정답 번호:",
