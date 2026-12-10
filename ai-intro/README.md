@@ -7,5 +7,6 @@
 
 ## 2026-12
 
+- 2026-12-10 · [AI는 어떻게 배울까 · 손실, 역전파, 회로 추적 (LLM 뚜껑 열기 2편)](2026/12/2026-12-10-llm-inside-02-training.md) · [티스토리](https://dongseodong.tistory.com/113)
 - 2026-12-09 · [LLM은 어떻게 답할까 · 토큰, 임베딩, 어텐션 (LLM 뚜껑 열기 1편)](2026/12/2026-12-09-llm-inside-01-inference.md) · [티스토리](https://dongseodong.tistory.com/112)
 - 2026-12-01 · [사물함, 동전, 컴파일러로 이해하는 양자 알고리즘과 AI 수학 증명](2026/12/2026-12-01-ai-math-intro-quantum.md) · [티스토리](https://dongseodong.tistory.com/93)
