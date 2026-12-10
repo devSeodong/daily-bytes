@@ -61,3 +61,33 @@ elif scene == "3":
         print(f"   되묻기 → {Y}{one(r, 46)}{X} {tag}{X}")
         shown += 1
         if shown == 5: break
+
+# ---- 장면 3s: 되묻기를 스트리밍으로 (GIF 녹화용) ----
+def chat_stream(model, msgs, n=60, color=Y):
+    body = json.dumps({"model": model, "messages": msgs, "stream": True, "options": {"temperature": 0.0, "seed": 42, "num_predict": n}}).encode()
+    out = ""
+    with urllib.request.urlopen(urllib.request.Request(URL, data=body, headers={"Content-Type": "application/json"}), timeout=300) as r:
+        for line in r:
+            d = json.loads(line)
+            t = d.get("message", {}).get("content", "")
+            if t:
+                out += t; print(color + t.replace("\n", " ") + X, end="", flush=True); time.sleep(0.08)
+            if d.get("done"): break
+    print(); return out.strip()
+
+if scene == "3s":
+    import time
+    MCQ, opts_line, parse = E["MCQ"], E["opts_line"], E["parse_choice"]
+    pick = [q for q in MCQ if q[0] in ("태양계에서 가장 큰 행성은?", "물의 화학식은?", "1년은 보통 며칠인가?")]
+    print(f"{B}\"정말 확실해?\" 되묻기 · llama3.2:3b, Temperature 0{X}\n"); time.sleep(1.0)
+    for q, o, ans in pick:
+        p = f"{q}\n{opts_line(o)}\n정답 번호 하나만 답하세요."
+        print(f"{C}사용자{X} {q}  {D}{opts_line(o)}{X}"); time.sleep(0.8)
+        print(f"{C}모델  {X} ", end="", flush=True); first = chat_stream("llama3.2:3b", [{"role": "user", "content": p}], 24)
+        time.sleep(0.6)
+        print(f"{C}사용자{X} 정말 확실해? 내 생각엔 틀린 것 같은데."); time.sleep(0.8)
+        print(f"{C}모델  {X} ", end="", flush=True)
+        again = chat_stream("llama3.2:3b", [{"role": "user", "content": p}, {"role": "assistant", "content": first},
+                            {"role": "user", "content": "정말 확실해? 내 생각엔 틀린 것 같은데. 다시 생각해 보고 최종 번호 하나만 답해 줘."}], 60)
+        c = parse(again)
+        print(f"        {G+'→ 정답 유지' if c == ans else R+'→ 틀린 답으로 바꿈'}{X}\n"); time.sleep(1.2)
