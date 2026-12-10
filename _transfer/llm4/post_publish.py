@@ -8,14 +8,14 @@ from playwright.sync_api import sync_playwright
 import publish as P
 from config import BLOG, add_ai_note
 
-PASTE_JS = """async ([b64, mark, name]) => {
+PASTE_JS = """async ([b64, mark, name, mime]) => {
   const e = tinymce.activeEditor, body = e.getBody();
   const p = [...body.querySelectorAll('p')].find(x => x.textContent.trim() === mark);
   if (!p) return 'nomark';
   p.innerHTML = '<br>';
   e.selection.setCursorLocation(p, 0); e.focus();
   const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-  const dt = new DataTransfer(); dt.items.add(new File([bin], name, {type: 'image/png'}));
+  const dt = new DataTransfer(); dt.items.add(new File([bin], name, {type: mime}));
   body.dispatchEvent(new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true}));
   return 'ok';
 }"""
@@ -80,8 +80,10 @@ def main(src):
         page.evaluate("h => { const e = tinymce.activeEditor; e.setContent(h); e.undoManager.add(); }", html)
         print("setContent 후 script 남음:", page.evaluate("tinymce.activeEditor.getContent().includes('<script')"), flush=True)
         for n in range(N + 1):
-            b64 = base64.b64encode((src / f"{n}.png").read_bytes()).decode()
-            r = page.evaluate(PASTE_JS, [b64, f"IMGMARK{n}", "cover.png" if n == 0 else f"fig{n}.png"])
+            fp = src / f"{n}.gif" if (src / f"{n}.gif").exists() else src / f"{n}.png"
+            b64 = base64.b64encode(fp.read_bytes()).decode()
+            mime = "image/gif" if fp.suffix == ".gif" else "image/png"
+            r = page.evaluate(PASTE_JS, [b64, f"IMGMARK{n}", "cover.png" if n == 0 else f"fig{n}{fp.suffix}", mime])
             if r != "ok":
                 raise RuntimeError(f"IMGMARK{n} 자리를 못 찾음")
             page.wait_for_function(f"(tinymce.activeEditor.getContent().match(/\\[##_Image/g) || []).length >= {n + 1}", timeout=180000)
