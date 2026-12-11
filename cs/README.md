@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-11 · [영지식 증명이란? 비밀을 숨긴 채 증명하는 원리 (Schnorr 예제)](2026/12/2026-12-11-zero-knowledge-proof-basics.md) · [티스토리](https://dongseodong.tistory.com/119)
 - 2026-12-03 · [TPS·응답 시간·백분위수 개념부터 JMeter 실습으로 병목 찾는 법까지](2026/12/2026-12-03-load-test-jmeter-basics.md) · [티스토리](https://dongseodong.tistory.com/102)
 - 2026-12-03 · [Docker Compose 실습과 PromQL 기초, 부하 테스트 함께 보기](2026/12/2026-12-03-prometheus-grafana-monitoring.md) · [티스토리](https://dongseodong.tistory.com/103)
 

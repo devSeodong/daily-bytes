@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-57-7C5CFF) ![days](https://img.shields.io/badge/days-17-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--11-F59E0B)
+![posts](https://img.shields.io/badge/posts-58-7C5CFF) ![days](https://img.shields.io/badge/days-17-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--11-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -19,7 +19,7 @@
 | 🔬 [AI 심층 분석](./ai-deep) | 비정기 | AI가 바꾼 큰 사건을 시리즈로 깊게 (예: AI가 수학계에 벌여놓은 일들) | 7 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 5 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 16 |
-| 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 4 |
+| 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 5 |
 
 ## 🗓️ 최근 7일
 
@@ -27,6 +27,7 @@
 
 - 🔬 **AI 심층 분석** · [Anthropic 기능적 감정 논문 정리 (2026)](ai-deep/2026/12/2026-12-11-llm-emotion-concepts.md) · [티스토리](https://dongseodong.tistory.com/115)
 - 🌱 **AI 입문** · [같은 AI인데 왜 답변이 다를까 · 프롬프트, 문맥, 확률 (LLM 뚜껑 열기 4편)](ai-intro/2026/12/2026-12-11-llm-inside-04-prompting.md) · [티스토리](https://dongseodong.tistory.com/118)
+- 💻 **Computer Science** · [영지식 증명이란? 비밀을 숨긴 채 증명하는 원리 (Schnorr 예제)](cs/2026/12/2026-12-11-zero-knowledge-proof-basics.md) · [티스토리](https://dongseodong.tistory.com/119)
 
 ### 2026-12-10
 
