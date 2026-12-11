@@ -22,8 +22,9 @@ CATS = {
 
 # 비정기 심층 시리즈 (2026-11-28~): 초안 이름이 "ai-deep-"으로 시작하면 이 카테고리.
 # parent: 썸네일 하단에 찍히는 상위 카테고리 (2026-12-09 심층·입문은 "AI" 아래로 이동).
+# label: 티스토리 하위 카테고리 이름이자 썸네일 알약 문구 (2026-12-11 "AI 심층 분석" → "AI 심화"로 이름 변경).
 # 같은 날 여러 편을 올릴 수 있도록 키(파일 이름)는 글마다 달라요. 예: ai-deep-01-riemann
-DEEP = {"slug": "ai-deep", "label": "AI 심층 분석", "head": "AI 심층 분석", "color": "#EC4899", "parent": "AI"}
+DEEP = {"slug": "ai-deep", "label": "AI 심화", "head": "AI 심화", "color": "#EC4899", "parent": "AI"}
 
 
 def cat(key: str):
