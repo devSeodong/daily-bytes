@@ -1,0 +1,488 @@
+<p>IMGMARK0</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">오늘 은행 앱으로 보낸 데이터가 10년 뒤에 누군가에게 그대로 읽힌다면 어떨까요? 지금은 아무도 못 푸는 암호라도, 암호문을 고스란히 저장해 두었다가 훗날 충분히 큰 양자컴퓨터가 나왔을 때 푸는 일은 이론적으로 가능합니다. 그래서 세계 각국은 양자컴퓨터가 완성되기 전인 지금, 인터넷의 자물쇠를 통째로 바꾸고 있습니다. 이 새 자물쇠가 양자내성암호(Post-Quantum Cryptography, PQC)입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">앞서 <a href="https://dongseodong.tistory.com/93" style="color: #2357d9;">양자 입문편</a>에서는 양자컴퓨터가 무엇을 빠르게 하고 무엇은 못 하는지, <a href="https://dongseodong.tistory.com/119" style="color: #2357d9;">영지식 증명 1편</a>에서는 양자컴퓨터가 나오면 영지식 증명이 어떻게 되는지를 살펴봤습니다. 이 글은 그다음 이야기입니다. 양자컴퓨터로도 빨리 풀 수 없다고 여겨지는 문제, 그중에서도 지금 표준의 주력인 <b>격자(lattice)</b> 문제가 무엇인지 2차원 그림과 작은 숫자로 직접 따라가 보고, 실제 표준(ML-KEM, ML-DSA)과 2026년 10월에 확정된 NIST 전환 일정, 그리고 개발자가 지금 확인할 것까지 정리합니다. 본문 중간의 "직접 해 보기" 상자는 PC 브라우저에서 눌러 볼 수 있습니다.</p>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span>RSA와 타원곡선(ECC)은 쇼어 알고리즘 앞에서 무너지지만, 격자 문제는 양자컴퓨터로도 빨리 푸는 방법이 알려져 있지 않습니다. 양자내성암호는 이런 문제 위에 다시 지은 암호이며, 지금 쓰는 일반 컴퓨터에서 돌아갑니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span>격자 암호의 핵심은 "오차를 살짝 섞은 연립방정식(LWE)"입니다. 오차가 없으면 가우스 소거로 바로 풀리지만, ±1, ±2 정도만 섞어도 수백 차원에서는 풀 방법이 사실상 없어집니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span>NIST는 2024년 8월 13일 FIPS 203(ML-KEM), 204(ML-DSA), 205(SLH-DSA)를 확정했고, 2026년 10월 최종 지침(IR 8547)에서 RSA·ECC를 2030년 이후 사용 자제, 2035년 이후 금지로 못 박았습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">4</span>Chrome·Firefox·Safari(iOS 26 이상)와 OpenSSH 10.0은 이미 하이브리드 방식(X25519MLKEM768)을 기본으로 씁니다. "지금 수집, 나중에 해독(HNDL)" 공격 때문에 오래 비밀이어야 할 데이터부터 먼저 바꿔야 합니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 지금의 암호는 무엇에 기대고 있을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 양자내성암호란 무엇인가</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 격자란? 2차원에서 가장 가까운 점 찾기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 차원이 커지면 왜 이렇게 어려워질까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. LWE: 오차를 섞은 연립방정식</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. LWE로 비트 하나 암호화해 보기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. ML-KEM은 이것을 어떻게 실용화했나</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. NIST 표준과 2026년 전환 지침</a></p>
+<p style="margin: 0 0 2px;"><a href="#s9" style="color: #2357d9; text-decoration: none;">9. 2026년 11월, AI가 찾은 격자 양자 알고리즘</a></p>
+<p style="margin: 0 0 2px;"><a href="#s10" style="color: #2357d9; text-decoration: none;">10. Harvest Now, Decrypt Later · 왜 지금 바꿀까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s11" style="color: #2357d9; text-decoration: none;">11. 이미 바뀌고 있는 것들 · 하이브리드 키 교환</a></p>
+<p style="margin: 0 0 2px;"><a href="#s12" style="color: #2357d9; text-decoration: none;">12. 개발자가 지금 확인할 것</a></p>
+<p style="margin: 0 0 2px;"><a href="#s13" style="color: #2357d9; text-decoration: none;">13. 양자컴퓨터로도 넘을 수 없는 것</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>지금의 암호는 무엇에 기대고 있을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 인터넷의 공개키 암호(RSA, ECC)는 "숨은 반복 구조가 있는 문제"에 기대고 있어서 쇼어 알고리즘에 무너지고, 대칭키(AES)는 키 길이를 늘려 버틸 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">HTTPS로 사이트에 접속하면 브라우저와 서버는 먼저 공개키 암호로 "둘만 아는 비밀 키"를 정하고(키 교환), 그 뒤의 실제 데이터는 그 키로 AES 같은 대칭키 암호를 돌려 주고받습니다. 서버가 진짜인지는 인증서의 전자서명으로 확인합니다. 그러니까 공개키 암호는 키 교환과 서명, 두 군데를 책임집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">문제는 이 공개키 암호들이 기대는 수학입니다. RSA는 소인수분해, ECC(ECDH, ECDSA)는 타원곡선 위의 이산로그가 어렵다는 사실에 기댑니다. 두 문제 모두 안쪽에 "일정한 간격으로 반복되는 패턴(주기)"이 숨어 있고, 1994년 피터 쇼어(Peter Shor)의 양자 알고리즘은 바로 그 주기를 찾아 두 문제를 효율적으로 풉니다. 쇼어가 주기를 찾는 과정은 <a href="https://dongseodong.tistory.com/93" style="color: #2357d9;">양자 입문편</a>에, 이산로그를 쓰는 영지식 증명이 어떤 영향을 받는지는 <a href="https://dongseodong.tistory.com/119" style="color: #2357d9;">영지식 증명 1편</a> 9장에 그림으로 정리해 두었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">대칭키와 해시는 사정이 다릅니다. 이 경우 양자컴퓨터가 쓸 수 있는 무기는 그로버 알고리즘인데, 무작위 탐색을 제곱근만큼만 줄여 줍니다. NIST는 2026년 10월 지침에서 128비트 이상의 고전 보안을 주는 승인된 대칭 알고리즘은 양자내성 전환 과정에서 바꿀 필요가 없을 것으로 본다고 밝혔습니다. 결국 바꿔야 하는 것은 공개키 쪽, 즉 <b>키 교환과 전자서명</b>입니다.</p>
+
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>양자내성암호란 무엇인가</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 양자컴퓨터로도 효율적으로 푸는 방법이 알려져 있지 않은 수학 문제를 골라, 그 위에 키 교환과 서명을 새로 설계한 암호입니다. 양자컴퓨터가 필요 없고 지금 쓰는 CPU에서 돌아갑니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이름 때문에 자주 생기는 오해가 있습니다. 양자내성암호는 양자역학을 이용한 암호(양자 키 분배, QKD)와 다릅니다. 평범한 소프트웨어이고, 스마트폰과 서버에서 지금 바로 실행됩니다. 바뀌는 것은 "어떤 수학 문제를 믿느냐"뿐입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">후보가 된 수학 문제는 크게 다섯 계열입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK2</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">계열</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">기대는 문제</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">대표 알고리즘과 현재 상태</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">격자</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">고차원 격자에서 가까운 점·짧은 벡터 찾기 (LWE 등)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ML-KEM(FIPS 203), ML-DSA(FIPS 204) 확정. FN-DSA(Falcon 기반, FIPS 206)는 준비 중</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">해시</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">해시 함수의 충돌·역상 찾기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">SLH-DSA(FIPS 205) 확정. 서명이 크지만 가정이 가장 단순</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">코드</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">무작위 오류정정 부호 복호화</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">HQC가 2025년 3월 11일 ML-KEM의 예비 KEM으로 선정, 표준 문서 작성 중</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">다변수</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">여러 변수의 2차 연립방정식</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Rainbow는 2022년 2월 노트북 한 대로 주말 사이(약 53시간)에 키가 복구됨</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">아이소제니</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">타원곡선 사이의 사상 찾기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">SIKE는 2022년 7월 PC 한 대로 약 1시간 만에 깨짐</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">표의 아래 두 줄은 중요한 교훈입니다. 양자내성암호의 안전성은 "아직 아무도 빨리 푸는 방법을 찾지 못했다"는 사실에 기댑니다. 그래서 수십 년 동안 연구된 문제일수록 믿을 만하고, 실제로 오래 공격받아 온 격자와 해시가 표준의 중심이 됐습니다. 뒤에서 볼 "하이브리드" 방식도 같은 이유로 나왔습니다.</p>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>격자란? 2차원에서 가장 가까운 점 찾기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 격자는 기저 벡터 몇 개를 정수 배로 더해서 갈 수 있는 점들의 모음입니다. 2차원에서는 목표점에 가장 가까운 격자점을 눈으로 바로 찾을 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 벡터 b₁ = (4, 1)과 b₂ = (1, 3)을 생각해 보겠습니다. 3·b₁ − b₂ = (11, 0)처럼, 두 벡터를 정수 배로 더하고 빼서 갈 수 있는 모든 점을 찍으면 아래 그림의 회색 점이 됩니다. 이것이 격자입니다. 이 b₁, b₂를 격자의 <b>기저(basis)</b>라고 부릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK3</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">격자에는 두 가지 기본 문제가 있습니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">문제</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">질문</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">2차원에서</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">CVP (Closest Vector Problem)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">아무 목표점이 주어졌을 때, 가장 가까운 격자점은?</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">그림을 보면 바로 보입니다</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">SVP (Shortest Vector Problem)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">0이 아닌 격자 벡터 중 가장 짧은 것은?</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">마찬가지로 쉽습니다</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">여기서 재미있는 사실이 하나 있습니다. <b>같은 격자를 만드는 기저는 무수히 많습니다.</b> 예를 들어 g₁ = 3·b₁ + 2·b₂ = (14, 9), g₂ = 4·b₁ + 3·b₂ = (19, 13)도 정확히 같은 격자를 만듭니다. 곱한 정수 행렬 [[3, 2], [4, 3]]의 행렬식이 3×3 − 2×4 = 1이라서, 거꾸로 b₁, b₂도 g₁, g₂의 정수 배 조합으로 되돌릴 수 있기 때문입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 두 기저는 쓰기 편한 정도가 완전히 다릅니다. 목표점을 기저 좌표로 바꾼 뒤 소수점을 반올림하는 간단한 방법(1986년 라슬로 버버이의 Babai 반올림)을 써 보면 차이가 드러납니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">짧고 직각에 가까운 기저로 반올림하면 진짜 가장 가까운 점 (8, 2)가 나옵니다. 길고 거의 평행한 기저로 같은 일을 하면 (13, 6)이라는 엉뚱한 점이 나옵니다. 목표점을 움직여 가며 비교하면 이 차이가 더 분명합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK5</p>
+<div id="sd-lattice" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 16px 18px; margin: 20px 0; background: #fbfcfe;"><p style="margin: 0; font-size: 13px; color: #8b95a1;">이 자리의 직접 해 보기 상자는 PC 웹 브라우저에서 동작합니다. 바로 위 그림이 같은 내용을 보여 줍니다.</p></div>
+<script>(function(){
+var box=document.getElementById('sd-lattice');if(!box)return;
+var S=19,OX=20,OY=290,W=420,H=310,XR=19,YR=13;
+var BASES={good:[[4,1],[1,3]],bad:[[14,9],[19,13]]};
+var cur='bad',t=[9.1,3.3];
+var B='#2357d9',O='#e8890c',GR='#16a34a';
+function pts(){var o=[];for(var i=-40;i<=40;i++){for(var j=-40;j<=40;j++){o.push([4*i+j,i+3*j]);}}return o;}
+var P=pts();
+function nearest(t){var b=null,bd=1e9;for(var k=0;k<P.length;k++){var dx=P[k][0]-t[0],dy=P[k][1]-t[1],d=dx*dx+dy*dy;if(d<bd){bd=d;b=P[k];}}return b;}
+function babai(t,u,v){var det=u[0]*v[1]-u[1]*v[0];var x=(t[0]*v[1]-t[1]*v[0])/det,y=(u[0]*t[1]-u[1]*t[0])/det;var X=Math.round(x),Y=Math.round(y);return [X*u[0]+Y*v[0],X*u[1]+Y*v[1]];}
+function sx(x){return OX+x*S;}function sy(y){return OY-y*S;}
+function dist(a,b){return Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1]));}
+function inside(p){return p[0]>=0?(p[0]<=XR?(p[1]>=0?(p[1]<=YR):false):false):false;}
+function arrow(p,col){return '<line x1="'+sx(0)+'" y1="'+sy(0)+'" x2="'+sx(p[0])+'" y2="'+sy(p[1])+'" stroke="'+col+'" stroke-width="3"/><circle cx="'+sx(p[0])+'" cy="'+sy(p[1])+'" r="4" fill="'+col+'"/>';}
+box.innerHTML='<p style="margin:0 0 4px;font-size:15px;font-weight:bold;color:#1b1f27">직접 해 보기 · 격자에서 가장 가까운 점 찾기</p>'+
+'<p style="margin:0 0 10px;font-size:13px;color:#5b6474;line-height:1.6">그림 아무 곳이나 눌러 목표점(별)을 옮겨 보세요. 기저를 바꿔 가며 같은 반올림 방법이 맞히는지 비교할 수 있습니다.</p>'+
+'<div style="display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap"><button data-b="good" style="border:1px solid '+B+';border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer">좋은 기저 (개인키)</button><button data-b="bad" style="border:1px solid '+O+';border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer">나쁜 기저 (공개키)</button></div>'+
+'<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start"><svg viewBox="0 0 '+W+' '+H+'" style="flex:1 1 320px;max-width:460px;background:#fff;border:1px solid #e3e6eb;border-radius:12px;cursor:crosshair"></svg>'+
+'<div class="sd-out" style="flex:1 1 200px;font-size:14px;line-height:1.8;color:#1b1f27"></div></div>';
+var svg=box.querySelector('svg'),out=box.querySelector('.sd-out'),btns=box.querySelectorAll('button');
+function draw(){
+ var u=BASES[cur][0],v=BASES[cur][1],col=cur=='good'?B:O;
+ var h='';
+ for(var gx=0;gx<=XR;gx++){h+='<line x1="'+sx(gx)+'" y1="'+sy(0)+'" x2="'+sx(gx)+'" y2="'+sy(YR)+'" stroke="#f0f2f6"/>';}
+ for(var gy=0;gy<=YR;gy++){h+='<line x1="'+sx(0)+'" y1="'+sy(gy)+'" x2="'+sx(XR)+'" y2="'+sy(gy)+'" stroke="#f0f2f6"/>';}
+ for(var k=0;k<P.length;k++){if(inside(P[k])){h+='<circle cx="'+sx(P[k][0])+'" cy="'+sy(P[k][1])+'" r="4" fill="#9aa3b2"/>';}}
+ h+=arrow(u,col)+arrow(v,col);
+ var n=nearest(t),r=babai(t,u,v),ok=(r[0]==n[0])?(r[1]==n[1]):false;
+ h+='<circle cx="'+sx(n[0])+'" cy="'+sy(n[1])+'" r="11" fill="'+GR+'" fill-opacity="0.25"/>';
+ if(inside(r)){h+='<line x1="'+sx(t[0])+'" y1="'+sy(t[1])+'" x2="'+sx(r[0])+'" y2="'+sy(r[1])+'" stroke="'+col+'" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="'+sx(r[0])+'" cy="'+sy(r[1])+'" r="8" fill="none" stroke="'+col+'" stroke-width="3"/>';}
+ h+='<text x="'+sx(t[0])+'" y="'+(sy(t[1])+6)+'" font-size="18" text-anchor="middle" fill="#1b1f27">★</text>';
+ svg.innerHTML=h;
+ for(var i=0;i<btns.length;i++){var on=btns[i].getAttribute('data-b')==cur;var c=btns[i].getAttribute('data-b')=='good'?B:O;btns[i].style.background=on?c:'#fff';btns[i].style.color=on?'#fff':c;}
+ out.innerHTML='<b>목표점</b> ('+t[0].toFixed(1)+', '+t[1].toFixed(1)+')<br><b style="color:'+GR+'">정답 (가장 가까운 점)</b> ('+n[0]+', '+n[1]+'), 거리 '+dist(n,t).toFixed(2)+'<br><b style="color:'+col+'">반올림 결과</b> ('+r[0]+', '+r[1]+'), 거리 '+dist(r,t).toFixed(2)+(inside(r)?'':' (그림 밖)')+
+ '<br><span style="display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;color:#fff;font-weight:bold;background:'+(ok?GR:'#dc2626')+'">'+(ok?'정답을 찾았습니다':'빗나갔습니다')+'</span>'+
+ '<br><span style="font-size:12px;color:#8b95a1">기저 벡터: ('+u[0]+', '+u[1]+'), ('+v[0]+', '+v[1]+')</span>';
+}
+svg.addEventListener('click',function(e){var b=svg.getBoundingClientRect();var x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;t=[Math.max(0,Math.min(XR,(x-OX)/S)),Math.max(0,Math.min(YR,(OY-y)/S))];draw();});
+for(var i=0;i<btns.length;i++){btns[i].addEventListener('click',function(){cur=this.getAttribute('data-b');draw();});}
+draw();
+})();</script>
+<p style="margin: 0 0 16px; line-height: 1.85;">이것이 격자 암호의 직관입니다. <b>좋은 기저를 개인키로 숨겨 두고, 같은 격자의 나쁜 기저를 공개키로 내놓는다.</b> 좋은 기저를 가진 사람만 "가장 가까운 점"을 쉽게 찾을 수 있습니다. 이 아이디어를 그대로 쓴 초기 방식(1997년 GGH)은 이후 공격으로 무너졌고, 지금 표준은 다음 장에서 볼 LWE라는 문제를 씁니다. 하지만 "같은 구조라도 어떤 표현을 쥐고 있느냐에 따라 쉬운 문제가 어려운 문제가 된다"는 핵심은 같습니다.</p>
+
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>차원이 커지면 왜 이렇게 어려워질까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 2차원에서는 나쁜 기저를 좋은 기저로 바꾸는 방법이 있지만, 수백 차원에서는 가장 잘 알려진 방법도 시간이 차원에 지수적으로 늘어납니다. 양자컴퓨터도 이 지수를 조금 줄일 뿐입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">2차원에서는 나쁜 기저를 받아도 걱정할 필요가 없습니다. 가우스(라그랑주) 축소라는 고전적인 방법으로 나쁜 기저를 금방 좋은 기저로 되돌릴 수 있습니다. 1982년에 나온 LLL 알고리즘은 이를 모든 차원으로 넓혔습니다. 다만 LLL이 돌려주는 기저는 차원이 커질수록 "최선"과의 차이가 지수적으로 벌어져서, 암호를 풀 만큼 좋은 기저를 얻으려면 BKZ나 체(sieve) 알고리즘처럼 훨씬 무거운 방법을 써야 하고, 이 방법들의 시간이 차원에 대해 지수적으로 늘어납니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">감을 잡기 위해 실제 표준의 차원을 보겠습니다. ML-KEM-768이 다루는 비밀은 256개의 숫자로 된 다항식 3개, 즉 <b>768차원</b>입니다. 2차원 그림에서 눈으로 하던 일을 768개의 축이 있는 공간에서 해야 한다는 뜻입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK6</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그림의 숫자는 2021년 CRYSTALS-Kyber 3라운드 명세서가 계산한 "core-SVP" 추정치입니다. ML-KEM-768에 해당하는 Kyber-768은 가장 잘 알려진 고전 공격이 약 2¹⁸², 양자 공격이 약 2¹⁶⁵번의 연산이 필요하다고 봤습니다. 쇼어가 RSA를 다항식 시간으로 만든 것과 달리, 격자 문제에서는 양자컴퓨터가 이런 극적인 차이를 만드는 방법이 알려져 있지 않습니다.</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">양자 알고리즘으로 격자를 깼다는 주장이 나온 적도 있습니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">2024년 4월 칭화대 천이레이(Yilei Chen)는 LWE를 양자컴퓨터로 다항식 시간에 푸는 알고리즘을 주장하는 논문을 공개했습니다. 하지만 공개 직후 다른 연구자들이 오류를 찾았고, 저자는 약 일주일 뒤 이 오류를 고칠 방법을 찾지 못했다고 밝혔습니다. 이렇게 공개 검증을 계속 버텨 왔다는 점이 격자 문제를 믿는 근거입니다. 2026년 11월의 새 결과는 9장에서 따로 다룹니다.</p>
+</div>
+
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>LWE: 오차를 섞은 연립방정식</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> LWE(Learning With Errors)는 "작은 오차가 섞인 연립방정식에서 비밀을 찾는 문제"입니다. 오차가 없으면 중학교 연립방정식이지만, 오차가 들어가면 격자의 가장 가까운 점 찾기와 같은 문제가 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">2005년 오데드 레게브(Oded Regev)가 정의한 LWE는 지금 격자 암호의 바탕입니다. 레게브는 이 업적으로 2018년 괴델상을 받았습니다. 아주 작은 예로 따라가 보겠습니다. 모든 계산은 97로 나눈 나머지(mod 97)로 하고, 비밀은 s = (13, 42)입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK7</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">첫 줄을 직접 계산해 보면 5×13 + 21×42 = 65 + 882 = 947이고, 947을 97로 나눈 나머지는 74입니다. 여기에 오차 +1을 더한 75를 공개합니다. 나머지 줄도 같은 방식으로 74, 56, 71, 86에 오차를 더해 75, 55, 73, 84가 됐습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">오차가 없다면 이 문제는 너무 쉽습니다. 방정식 두 개만 있으면 가우스 소거로 s₁, s₂를 바로 구합니다. 그런데 오차가 섞이면 소거하는 과정에서 방정식끼리 곱하고 빼는 동안 작은 오차가 계속 불어나, 결국 어느 s가 맞는지 구분할 수 없게 됩니다. 비밀 길이가 2일 때는 97 × 97 = 9,409가지를 전부 대입해 보면 그만이지만, 768차원이 되면 그런 방법은 불가능합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">왜 이것이 격자 문제일까요? 공개된 a들로 만들 수 있는 값 a·s(mod 97)는 격자점을 이루고, 공개된 b는 그 격자점에서 오차만큼 살짝 비켜난 목표점입니다. 즉 <b>b에 가장 가까운 격자점을 찾으면 오차를 걷어내고 s를 얻습니다.</b> 3장에서 본 CVP가 그대로 나타나는 셈입니다.</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">오차가 왜 핵심일까</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">오차는 공격자에게는 방해물이지만 정당한 사용자에게는 거의 문제가 되지 않습니다. 오차가 "작다"는 사실만 알면, 비밀 s를 가진 사람은 계산 결과가 정답 근처라는 것을 알아볼 수 있기 때문입니다. 다음 장에서 이 성질로 실제 암호를 만들어 봅니다.</p>
+</div>
+
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>LWE로 비트 하나 암호화해 보기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 공개 방정식 몇 개를 무작위로 골라 더하고, 보낼 비트가 1이면 q의 절반(48)을 얹어 보냅니다. 받는 사람은 비밀 s로 계산해 결과가 0 근처면 0, 48 근처면 1로 읽습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">레게브의 2005년 암호 방식을 앞의 숫자로 그대로 옮겨 보겠습니다. 위 그림의 네 방정식이 공개키입니다.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px;">
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">1단계 · 고르기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">보내는 사람은 공개 방정식 중 몇 개를 무작위로 고릅니다. 여기서는 1번과 3번을 골랐다고 하겠습니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">2단계 · 더하기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">왼쪽 계수끼리 더해 u = (5+30, 21+64) = (35, 85), 오른쪽 값끼리 더해 75 + 73 = 148 ≡ 51 (mod 97)을 만듭니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">3단계 · 비트 싣기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">보낼 비트가 0이면 v = 51, 1이면 48을 더해 v = 99 ≡ 2를 보냅니다. 상대에게는 (u, v)만 갑니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">4단계 · 풀기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">받는 사람은 d = v − (35×13 + 85×42) mod 97을 계산합니다. 35×13 + 85×42 = 4,025 ≡ 48입니다.</p></div>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">비트 0이면 d = 51 − 48 = 3, 비트 1이면 d = 2 − 48 = −46 ≡ 51입니다. 3은 고른 두 방정식의 오차 +1과 +2를 더한 값이고, 51은 48에 그 3이 얹힌 값입니다. 오차의 합이 24(97의 4분의 1)를 넘지 않는 한, 0 근처인지 48 근처인지로 비트를 틀림없이 읽을 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK8</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">공격자 입장에서는 u와 v, 그리고 공개키만 보입니다. 비트를 알아내려면 v가 "공개 방정식 합 + 0"인지 "+ 48"인지 구분해야 하는데, 오차 때문에 공개 방정식의 합 자체가 무작위처럼 보이므로 LWE를 풀지 않고는 구분할 수 없습니다. 아래 상자에서 오차 크기를 바꿔 가며 직접 보내 보면, 오차가 너무 작으면 안전하지 않고 너무 크면 받는 사람도 못 읽는 균형을 느낄 수 있습니다.</p>
+<div id="sd-lwe" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 16px 18px; margin: 20px 0; background: #fbfcfe;"><p style="margin: 0; font-size: 13px; color: #8b95a1;">이 자리의 직접 해 보기 상자는 PC 웹 브라우저에서 동작합니다. 바로 위 그림이 같은 내용을 보여 줍니다.</p></div>
+<script>(function(){
+var box=document.getElementById('sd-lwe');if(!box)return;
+var q=97,n=4,m=12,noise=2,s=[],pk=[],last=null;
+var B='#2357d9',O='#e8890c',GR='#16a34a';
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function mod(x){return ((x%q)+q)%q;}
+function keygen(){s=[];pk=[];for(var i=0;i<n;i++){s.push(ri(0,q-1));}for(var j=0;j<m;j++){var a=[],dot=0;for(var i2=0;i2<n;i2++){a.push(ri(0,q-1));dot+=a[i2]*s[i2];}var e=ri(-noise,noise);pk.push({a:a,e:e,b:mod(dot+e)});}}
+function enc(bit){var rows=[];for(var j=0;j<m;j++){if(Math.random()<0.5){rows.push(j);}}var u=[0,0,0,0],v=bit*48,es=0;for(var k=0;k<rows.length;k++){var r=pk[rows[k]];for(var i=0;i<n;i++){u[i]+=r.a[i];}v+=r.b;es+=r.e;}for(var i3=0;i3<n;i3++){u[i3]=mod(u[i3]);}v=mod(v);var us=0;for(var i4=0;i4<n;i4++){us+=u[i4]*s[i4];}var d=mod(v-us);var dec=Math.min(d,q-d)<24?0:1;return {bit:bit,rows:rows,u:u,v:v,d:d,dec:dec,es:es};}
+box.innerHTML='<p style="margin:0 0 4px;font-size:15px;font-weight:bold;color:#1b1f27">직접 해 보기 · 장난감 LWE로 비트 하나 보내기</p>'+
+'<p style="margin:0 0 10px;font-size:13px;color:#5b6474;line-height:1.6">q = 97, 비밀 길이 4, 공개 방정식 12개입니다. 오차 크기를 바꾸고 0이나 1을 보내 보세요. 오차가 너무 크면 받는 사람도 잘못 읽습니다.</p>'+
+'<div style="display:flex;align-items:center;gap:12px;margin:0 0 10px;flex-wrap:wrap"><span style="font-size:14px">오차 최대 ±</span><input type="range" min="0" max="20" value="2" style="flex:1;min-width:140px"><b class="sd-nz" style="font-size:20px;color:'+O+';min-width:30px">2</b></div>'+
+'<div style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button data-a="0" style="border:1px solid '+B+';background:'+B+';color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer">0 보내기</button><button data-a="1" style="border:1px solid '+O+';background:'+O+';color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer">1 보내기</button><button data-a="run" style="border:1px solid #1b1f27;background:#fff;color:#1b1f27;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer">1,000번 실험</button><button data-a="key" style="border:1px solid #d5dae1;background:#fff;color:#5b6474;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer">새 키 만들기</button></div>'+
+'<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start"><div class="sd-pk" style="flex:1 1 300px;font-size:12px;line-height:1.55;font-family:monospace;color:#1b1f27"></div><div style="flex:0 0 200px"><svg viewBox="0 0 200 200" style="width:200px;height:200px"></svg></div></div>'+
+'<div class="sd-res" style="margin-top:8px;font-size:14px;line-height:1.8;color:#1b1f27"></div>';
+var rg=box.querySelector('input'),nz=box.querySelector('.sd-nz'),pkd=box.querySelector('.sd-pk'),svg=box.querySelector('svg'),res=box.querySelector('.sd-res'),btns=box.querySelectorAll('button');
+function circ(){var h='<circle cx="100" cy="100" r="70" fill="none" stroke="#e3e6eb" stroke-width="22"/>';
+ h+='<path d="M100,30 A70,70 0 0 1 100,170" fill="none" stroke="'+B+'" stroke-opacity="0.25" stroke-width="22" transform="rotate(-90 100 100)"/>';
+ h+='<path d="M100,30 A70,70 0 0 1 100,170" fill="none" stroke="'+O+'" stroke-opacity="0.25" stroke-width="22" transform="rotate(90 100 100)"/>';
+ h+='<text x="100" y="14" font-size="11" text-anchor="middle" fill="#5b6474">0</text><text x="100" y="196" font-size="11" text-anchor="middle" fill="#5b6474">48</text>';
+ if(last){var a=last.d/q*2*Math.PI,x=100+70*Math.sin(a),y=100-70*Math.cos(a);h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" fill="'+(last.dec==0?B:O)+'"/><text x="100" y="105" font-size="14" font-weight="bold" text-anchor="middle" fill="#1b1f27">d = '+last.d+'</text>';}
+ svg.innerHTML=h;}
+function showPk(){var h='<div style="color:#5b6474;margin-bottom:4px">비밀 s = ['+s.join(', ')+'] (받는 사람만 앎)</div>';
+ for(var j=0;j<m;j++){var on=last?last.rows.indexOf(j)>=0:false;h+='<div style="padding:1px 6px;border-radius:4px;background:'+(on?'#eef3ff':'transparent')+'">'+(j<9?'0':'')+(j+1)+'. a = ['+pk[j].a.join(', ')+'], b = '+pk[j].b+'<span style="color:'+O+'"> (e = '+(pk[j].e>0?'+':'')+pk[j].e+')</span></div>';}
+ pkd.innerHTML=h;}
+function render(){showPk();circ();
+ if(!last){res.innerHTML='';return;}
+ var ok=last.dec==last.bit;
+ res.innerHTML='고른 방정식 '+last.rows.length+'개 → u = ['+last.u.join(', ')+'], v = '+last.v+'<br>복호화 d = v − u·s mod 97 = <b>'+last.d+'</b> (오차의 합 '+(last.es>0?'+':'')+last.es+(last.bit?' + 48':'')+') → '+(Math.min(last.d,q-last.d)<24?'0 근처':'48 근처')+'라서 <b>'+last.dec+'</b>로 읽음 '+
+ '<span style="display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;color:#fff;font-weight:bold;background:'+(ok?GR:'#dc2626')+'">'+(ok?'성공':'실패')+'</span>';}
+rg.addEventListener('input',function(){noise=+rg.value;nz.textContent=noise;keygen();last=null;render();});
+for(var i=0;i<btns.length;i++){btns[i].addEventListener('click',function(){var a=this.getAttribute('data-a');
+ if(a=='key'){keygen();last=null;render();return;}
+ if(a=='run'){var ok=0;for(var k=0;k<1000;k++){keygen();var b=ri(0,1);var r=enc(b);if(r.dec==b){ok++;}}last=null;render();res.innerHTML='오차 최대 ±'+noise+': 매번 새 키로 1,000번 보내서 <b>'+ok+'번</b> 제대로 읽었습니다 ('+(ok/10).toFixed(1)+'%).';return;}
+ last=enc(+a);render();});}
+keygen();render();
+})();</script>
+<p style="margin: 0 0 16px; line-height: 1.85;">같은 실험을 파이썬으로 돌려 보면 숫자로 확인할 수 있습니다. 공개 방정식 12개 중 평균 6개를 더하므로, 오차 최대 ±10에서는 오차 합이 24를 넘는 경우가 꽤 생깁니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ toy_lwe.py · 교육용 장난감 LWE 암호 (보안용으로 쓰면 안 됩니다)</p>
+<pre id="code_1796978436847" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import random
+
+q = 97          # 모듈러스 (실제 ML-KEM은 3329)
+n = 4           # 비밀 벡터 길이 (실제 ML-KEM-768은 3 x 256 = 768)
+m = 12          # 공개키에 담을 방정식 개수
+
+def keygen(noise):
+    s = [random.randrange(q) for _ in range(n)]                  # 비밀키
+    pk = []
+    for _ in range(m):
+        a = [random.randrange(q) for _ in range(n)]
+        e = random.randint(-noise, noise)                        # 작은 오차
+        b = (sum(ai * si for ai, si in zip(a, s)) + e) % q
+        pk.append((a, b))
+    return s, pk
+
+def encrypt(pk, bit):
+    rows = [r for r in pk if random.random() &lt; 0.5]              # 방정식 몇 개를 무작위로 골라
+    u = [sum(a[i] for a, _ in rows) % q for i in range(n)]       # 왼쪽끼리 더하고
+    v = (sum(b for _, b in rows) + bit * (q // 2)) % q           # 오른쪽끼리 더한 뒤 비트를 싣는다
+    return u, v
+
+def decrypt(s, u, v):
+    d = (v - sum(ui * si for ui, si in zip(u, s))) % q           # 오차의 합 (+ 비트 x 48)
+    return 0 if min(d, q - d) &lt; q // 4 else 1                    # 0 근처면 0, 48 근처면 1
+
+for noise in (1, 3, 10):
+    random.seed(7)
+    ok = 0
+    for t in range(1000):
+        s, pk = keygen(noise)
+        bit = random.randint(0, 1)
+        ok += decrypt(s, *encrypt(pk, bit)) == bit
+    print(f"오차 최대 ±{noise:&gt;2}: 1000번 중 {ok}번 복호화 성공")</code></pre>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실행 결과 (Python 3.13)</p>
+<pre id="code_1796978436848" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>오차 최대 ± 1: 1000번 중 1000번 복호화 성공
+오차 최대 ± 3: 1000번 중 1000번 복호화 성공
+오차 최대 ±10: 1000번 중 872번 복호화 성공</code></pre>
+
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>ML-KEM은 이것을 어떻게 실용화했나</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> ML-KEM은 LWE의 숫자 대신 다항식을 써서 키를 작게 만들고(Module-LWE), 한 번에 32바이트 비밀 키를 통째로 캡슐에 담아 보내는 키 캡슐화 방식(KEM)입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">앞의 장난감은 비트 하나를 보내는 데 공개 방정식 여러 개가 필요해서, 그대로 쓰면 공개키가 수백 KB를 넘습니다. ML-KEM은 세 가지로 이 문제를 풉니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">장치</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">하는 일</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">ML-KEM에서의 값</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">다항식 링</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">숫자 하나 대신 256개 계수를 가진 다항식을 한 덩어리로 다룹니다. 곱셈이 빨라지고(NTT), 공개키가 크게 줄어듭니다</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">x²⁵⁶ + 1로 나눈 나머지, q = 3329</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">모듈 랭크 k</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">다항식을 k개 묶어 보안 수준을 조절합니다</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ML-KEM-512/768/1024 = k 2/3/4</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">KEM + FO 변환</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">메시지 대신 무작위 비밀을 담아 보내고, 받은 암호문을 다시 암호화해 검사해서 조작된 암호문 공격을 막습니다</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">공유 비밀 32바이트</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">키를 "섞어서 만드는" Diffie-Hellman과 달리, KEM은 한쪽이 비밀을 만들어 상대 공개키로 잠가 보내는 방식입니다. 흐름은 아래와 같습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK9</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">실제 라이브러리로 확인해 보겠습니다. 파이썬 cryptography 패키지는 48 버전부터 ML-KEM과 ML-DSA를 지원합니다. 아래 코드는 cryptography 50.0.1(OpenSSL 4.0.2 내장)에서 직접 실행한 것입니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ mlkem_demo.py · ML-KEM-768 키 교환과 ML-DSA-65 서명</p>
+<pre id="code_1796978436849" class="python" data-ke-language="python" data-ke-type="codeblock"><code>from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM768PrivateKey
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+
+# 1) 받는 사람: ML-KEM-768 키 쌍 만들기
+dk = MLKEM768PrivateKey.generate()          # 개인키(보관)
+ek = dk.public_key()                         # 공개키(상대에게 보냄)
+
+# 2) 보내는 사람: 공개키로 "캡슐화" → 공유 비밀 + 암호문
+shared_a, ciphertext = ek.encapsulate()
+
+# 3) 받는 사람: 개인키로 "역캡슐화" → 같은 공유 비밀
+shared_b = dk.decapsulate(ciphertext)
+
+print("공개키 크기   :", len(ek.public_bytes_raw()), "바이트")
+print("암호문 크기   :", len(ciphertext), "바이트")
+print("공유 비밀 크기:", len(shared_a), "바이트")
+print("두 비밀이 같은가?", shared_a == shared_b)
+
+# 비교: 지금 TLS가 쓰는 X25519 공개키
+x = X25519PrivateKey.generate().public_key().public_bytes_raw()
+print("X25519 공개키 :", len(x), "바이트")
+
+# 전자서명 ML-DSA-65
+sk = MLDSA65PrivateKey.generate()
+sig = sk.sign(b"hello pqc")
+sk.public_key().verify(sig, b"hello pqc")   # 틀리면 예외
+print("ML-DSA-65 공개키:", len(sk.public_key().public_bytes_raw()), "바이트, 서명:", len(sig), "바이트")</code></pre>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실행 결과</p>
+<pre id="code_1796978436850" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>공개키 크기   : 1184 바이트
+암호문 크기   : 1088 바이트
+공유 비밀 크기: 32 바이트
+두 비밀이 같은가? True
+X25519 공개키 : 32 바이트
+ML-DSA-65 공개키: 1952 바이트, 서명: 3309 바이트</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">자바는 JDK 24부터 표준 API로 ML-KEM(JEP 496)과 ML-DSA(JEP 497)를 제공합니다. 아래는 JEP 496 문서의 예제를 한데 모은 것으로, 파라미터를 지정하지 않으면 ML-KEM-768이 기본입니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ JDK 24 이상 · JEP 496 예제</p>
+<pre id="code_1796978436851" class="java" data-ke-language="java" data-ke-type="codeblock"><code>KeyPairGenerator g = KeyPairGenerator.getInstance("ML-KEM");
+KeyPair kp = g.generateKeyPair();                 // 기본값 ML-KEM-768
+
+// 보내는 쪽: 공개키로 캡슐화
+KEM ks = KEM.getInstance("ML-KEM");
+KEM.Encapsulator enc = ks.newEncapsulator(kp.getPublic());
+KEM.Encapsulated encap = enc.encapsulate();
+byte[] msg = encap.encapsulation();               // 상대에게 보낼 암호문
+SecretKey sks = encap.key();
+
+// 받는 쪽: 개인키로 역캡슐화
+KEM kr = KEM.getInstance("ML-KEM");
+KEM.Decapsulator dec = kr.newDecapsulator(kp.getPrivate());
+SecretKey skr = dec.decapsulate(msg);             // sks와 같은 키</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">실행 결과에서 보듯 양자내성암호의 가장 눈에 띄는 비용은 크기입니다. X25519 공개키는 32바이트인데 ML-KEM-768 공개키는 1,184바이트로 약 37배입니다. 서명은 더 커서, 인증서 체인에 ML-DSA 서명이 여러 개 들어가면 TLS 핸드셰이크가 눈에 띄게 무거워집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK10</p>
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">8</span>NIST 표준과 2026년 전환 지침</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 2024년 8월 13일 FIPS 203·204·205가 확정됐고, 2026년 10월 최종 확정된 NIST IR 8547은 키 길이와 상관없이 모든 RSA·ECC를 2030년 이후 사용 자제(deprecated), 2035년 이후 사용 금지(disallowed)로 정했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">미국 국립표준기술연구소(NIST)는 2016년 말 양자내성암호 공모를 시작해 2022년 7월 네 알고리즘을 골랐고, 그중 세 개를 2024년 8월 13일 연방 정보처리 표준(FIPS)으로 확정했습니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">표준</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">알고리즘 (원래 이름)</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">용도</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">기본 문제</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">FIPS 203</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ML-KEM (CRYSTALS-Kyber)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">키 캡슐화 (키 교환)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Module-LWE (격자)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">FIPS 204</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ML-DSA (CRYSTALS-Dilithium)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">전자서명</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Module-LWE, Module-SIS (격자)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">FIPS 205</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">SLH-DSA (SPHINCS+)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">전자서명 (예비용)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">해시 함수</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">FIPS 206 (준비 중)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">FN-DSA (Falcon)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">작은 서명</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">NTRU 격자</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">(작성 중)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">HQC</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ML-KEM의 예비 KEM</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">오류정정 부호</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">격자 쪽이 깨질 경우에 대비해 가정이 다른 예비 알고리즘도 함께 준비하는 구조입니다. 서명에는 해시 기반 SLH-DSA가, 키 교환에는 부호 기반 HQC가 그 역할을 맡습니다. 2026년 12월 현재 FIPS 206(FN-DSA)과 HQC 표준은 아직 공개 초안이 나오지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK11</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">표준이 생긴 뒤의 질문은 "언제까지 바꿔야 하는가"였습니다. NIST는 2024년 11월 초안을 거쳐 2026년 10월 최종본 IR 8547 "Transition to Post-Quantum Cryptography Standards"를 냈습니다. 최종본에서 눈여겨볼 내용은 다음과 같습니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">항목</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">최종본(2026-10) 내용</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">전자서명</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">양자 공격에 취약한 모든 서명(RSA, ECDSA, EdDSA)을 2030년 이후 deprecated, 2035년 이후 disallowed</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">키 수립</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">유한체·타원곡선 DH/MQV, RSA 키 수립도 같은 일정. 초안은 112비트 강도만 2030년에 걸었지만 최종본은 모든 강도에 적용</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">기본 파라미터</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ML-KEM-768을 기본 파라미터 세트로 권고</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">하이브리드</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">SP 800-56C의 복합 키 수립 방식으로 ML-KEM과 기존 알고리즘을 섞는 방법을 허용</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">우선순위</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">거의 모든 시스템의 전송 데이터를 지키는 TLS를 초기 우선 대상으로 지목</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">대칭키</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">128비트 이상 고전 보안의 승인된 대칭 알고리즘은 전환 대상이 아닐 것으로 봄</td></tr>
+</table>
+</div>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">한국도 자체 표준을 준비하고 있습니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">한국은 양자내성암호 연구단(KpqC) 공모전을 열어 2025년 1월 서명 HAETAE, AIMer와 키 교환 SMAUG-T, NTRU+ 네 알고리즘을 최종 선정했습니다. HAETAE와 SMAUG-T는 NIST 표준과 같은 Module-LWE 계열입니다.</p>
+</div>
+
+<h2 id="s9" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">9</span>2026년 11월, AI가 찾은 격자 양자 알고리즘</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> Anthropic이 2026년 11월 30일 공개한 논문은 구조화된 격자 문제에 대한 새 양자 알고리즘을 보였지만, 링 차수가 매우 클 때만 이득이 있어 ML-KEM·ML-DSA에는 실용적인 위협이 아니라고 Anthropic과 외부 평가 그룹 모두 밝혔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글을 쓰는 2026년 12월 초, 격자 암호를 둘러싼 큰 소식이 있었습니다. Anthropic은 내부 연구용 Claude 모델이 발견한 결과라며 격자 문제에 관한 논문 4편과 Lean 4로 작성한 기계 검증 증명을 공개했습니다. 핵심 논문은 모듈 격자(ML-KEM·ML-DSA가 쓰는 구조)에서 근사 SVP·CVP와 Module-LWE를, 랭크에 대해 준다항식(quasi-polynomial) 시간에 푸는 양자 알고리즘을 제시합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그렇다면 ML-KEM이 위험해졌을까요? 공개된 설명을 종합하면 답은 "현재로서는 아니다"입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK12</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">질문</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">공개된 내용</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">무엇이 빨라졌나</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">다항식 길이(링 차수 n)가 아주 큰 2의 거듭제곱일 때의 점근적 속도. 논문 스스로 이 알고리즘이 "galactic(실용과 거리가 먼)"하며 ML-KEM과 ML-DSA 파라미터에는 실용적이지 않다고 적었습니다</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">ML-KEM에는</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ML-KEM과 ML-DSA는 n = 256에 고정하고 랭크 k를 늘려 보안을 높입니다. 외부 평가 그룹 CIRG(Cryptography Incident Review Group)는 ML-KEM-512와 ML-DSA-44에 대해서도 공격자에게 유리하게 가정했을 때 비용이 2¹⁰⁰⁰번의 양자 연산보다도 훨씬 크다고 평가했습니다</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">무엇이 영향 없나</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">RSA, ECC, AES, SHA-2와 격자가 아닌 양자내성 방식은 이번 결과와 무관하다고 Trail of Bits가 정리했고, CIRG는 구조 없는 일반 격자에서는 양자 개선이 없다고 보고했습니다</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">권고</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Anthropic, CIRG, Trail of Bits 모두 양자내성 전환을 계속하고, 가능한 높은 파라미터와 하이브리드, 알고리즘을 쉽게 바꿀 수 있는 구조(crypto-agility)를 권했습니다</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">다만 Anthropic은 이 결과가 "구조화된 격자에 대한 장기적인 신뢰를 낮춘다"고도 밝혔고, CIRG도 공격이 개선될 가능성은 열어 두었습니다. 2장의 Rainbow와 SIKE처럼, 양자내성암호의 안전성은 공개 검증을 통해 계속 다시 확인되는 것이라는 점을 보여 주는 사례입니다. 그리고 바로 이 이유 때문에 다음 장의 하이브리드 방식과 가정이 다른 예비 표준(HQC, SLH-DSA)이 중요합니다.</p>
+
+<h2 id="s10" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">10</span>Harvest Now, Decrypt Later · 왜 지금 바꿀까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 공격자는 지금 암호문을 모아 두었다가 양자컴퓨터가 나온 뒤에 풀 수 있습니다. 그래서 오래 비밀이어야 하는 데이터는 양자컴퓨터가 나오기 전에, 전환 기간까지 계산해서 미리 바꿔야 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">NIST IR 8547도 서론에서 이 위협을 직접 언급합니다. 이름 그대로 "지금 수집하고 나중에 해독한다(Harvest Now, Decrypt Later, HNDL)"는 공격입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK13</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK14</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">예를 들어 국가 기밀이나 의료 기록은 20년이 지나도 여전히 민감할 수 있습니다. 양자컴퓨터가 RSA-2048을 실제로 풀 수 있게 되는 날 암호를 바꾸면, 그 전에 오간 데이터는 이미 늦습니다. 특히 키 교환이 문제입니다. 서명은 나중에 바꿔도 과거의 서명을 위조해 얻을 것이 적지만, 키 교환이 깨지면 과거 통신 내용이 통째로 풀립니다. NIST IR 8547도 전송 중인 데이터를 지키는 TLS를 초기 우선 대상으로 꼽았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">얼마나 서둘러야 하는지는 미셸 모스카(Michele Mosca)가 제시한 간단한 부등식으로 따져 볼 수 있습니다. NIST IR 8547도 "Mosca's theorem"으로 인용합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK15</p>
+<div id="sd-mosca" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 16px 18px; margin: 20px 0; background: #fbfcfe;"><p style="margin: 0; font-size: 13px; color: #8b95a1;">이 자리의 직접 해 보기 상자는 PC 웹 브라우저에서 동작합니다. 바로 위 그림이 같은 내용을 보여 줍니다.</p></div>
+<script>(function(){
+var box=document.getElementById('sd-mosca');if(!box)return;
+var v={x:10,y:5,z:12};
+box.innerHTML='<p style="margin:0 0 4px;font-size:15px;font-weight:bold;color:#1b1f27">직접 해 보기 · 우리 서비스는 지금 시작해야 할까 (모스카 부등식)</p>'+
+'<p style="margin:0 0 10px;font-size:13px;color:#5b6474;line-height:1.6">세 값을 우리 서비스에 맞게 옮겨 보세요. z는 아무도 모르는 값이라, 여러 값으로 바꿔 보는 것이 이 도구의 쓰임새입니다.</p>'+
+['x|데이터가 비밀이어야 하는 기간 x (년)|0|30','y|양자내성암호로 전환하는 데 걸리는 기간 y (년)|0|15','z|큰 양자컴퓨터가 나오기까지 z (년, 가정)|1|30'].map(function(r){var p=r.split('|');return '<div style="display:flex;align-items:center;gap:10px;margin:0 0 6px;flex-wrap:wrap"><span style="flex:0 0 260px;font-size:13px">'+p[1]+'</span><input data-k="'+p[0]+'" type="range" min="'+p[2]+'" max="'+p[3]+'" value="'+v[p[0]]+'" style="flex:1;min-width:120px"><b data-o="'+p[0]+'" style="min-width:30px;text-align:right">'+v[p[0]]+'</b></div>';}).join('')+
+'<div class="sd-bars" style="margin-top:12px"></div><div class="sd-v" style="margin-top:10px;font-size:14px;line-height:1.7"></div>';
+var bars=box.querySelector('.sd-bars'),vd=box.querySelector('.sd-v'),ins=box.querySelectorAll('input');
+function draw(){var M=Math.max(45,v.x+v.y,v.z),pc=function(a){return (a/M*100).toFixed(2)+'%';};
+ var red=Math.max(0,v.x+v.y-v.z);
+ bars.innerHTML='<div style="position:relative;height:30px;background:#f4f6fa;border-radius:6px;margin:0 0 8px"><div style="position:absolute;left:0;width:'+pc(v.y)+';height:30px;background:#163c9e;border-radius:6px 0 0 6px"></div><div style="position:absolute;left:'+pc(v.y)+';width:'+pc(v.x)+';height:30px;background:#2357d9"></div>'+(red>0?'<div style="position:absolute;left:'+pc(v.z)+';width:'+pc(red)+';height:30px;background:#dc2626"></div>':'')+'<span style="position:absolute;left:8px;top:5px;font-size:12px;color:#fff;font-weight:bold">y 전환 + x 비밀 유지</span></div>'+
+ '<div style="position:relative;height:30px;background:#f4f6fa;border-radius:6px"><div style="position:absolute;left:0;width:'+pc(v.z)+';height:30px;background:#e8890c;border-radius:6px"></div><span style="position:absolute;left:8px;top:5px;font-size:12px;color:#fff;font-weight:bold">z 양자컴퓨터 등장</span></div>';
+ vd.innerHTML=red>0?'<b style="color:#dc2626">x + y = '+(v.x+v.y)+' ＞ z = '+v.z+'</b>. 전환을 마친 직후 보낸 데이터도 마지막 '+red+'년 동안은 해독될 수 있습니다. 지금 시작해도 늦은 구간이 생기는 경우입니다.':'<b style="color:#16a34a">x + y = '+(v.x+v.y)+' ≤ z = '+v.z+'</b>. 이 가정이 맞다면 지금 시작해서 제때 끝낼 수 있습니다. 다만 z는 추정일 뿐이라 여유는 '+(v.z-v.x-v.y)+'년입니다.';}
+for(var i=0;i<ins.length;i++){ins[i].addEventListener('input',function(){var k=this.getAttribute('data-k');v[k]=+this.value;box.querySelector('[data-o="'+k+'"]').textContent=v[k];draw();});}
+draw();
+})();</script>
+<p style="margin: 0 0 16px; line-height: 1.85;">그럼 z는 얼마일까요? 아무도 모릅니다. 다만 필요한 양자컴퓨터 크기 추정은 계속 내려가고 있습니다. 구글의 크레이그 기드니(Craig Gidney)와 마르틴 에케로(Martin Ekerå)는 2019년에 RSA-2048을 약 8시간에 풀려면 물리 큐비트 약 2,000만 개가 필요하다고 추정했는데, 기드니는 2025년 5월 논문에서 100만 개 미만으로 일주일 안쪽이면 된다고 다시 계산했습니다. 2026년 3월에는 구글 연구진이 256비트 타원곡선 이산로그를 50만 개 미만의 물리 큐비트로 풀 수 있다는 추정을 냈다는 보도도 있었습니다. 반대로, 이만한 오류 정정 능력을 갖추고 RSA-2048을 실제로 푼 양자컴퓨터는 아직 공개적으로 입증된 적이 없고, 언제 나올지도 확실하지 않습니다.</p>
+
+<h2 id="s11" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">11</span>이미 바뀌고 있는 것들 · 하이브리드 키 교환</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 주요 브라우저와 OpenSSH는 기존 X25519와 ML-KEM-768을 함께 쓰는 하이브리드 키 교환을 이미 기본으로 켰습니다. 둘 중 하나만 버텨도 안전합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">새 알고리즘을 바로 단독으로 쓰지 않고 기존 알고리즘과 겹쳐 쓰는 이유는 2장과 9장에서 본 것과 같습니다. 양자컴퓨터가 나오면 X25519가 깨지지만, 반대로 ML-KEM에 아직 모르는 약점이 있을 수도 있습니다. 두 비밀을 모두 키 유도 함수에 넣으면 공격자는 둘 다 깨야 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK16</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">소프트웨어</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">하이브리드 양자내성 키 교환 기본 적용</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Chrome, Edge</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">131 이상에서 X25519MLKEM768 기본</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Firefox</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">데스크톱 132 이상 기본</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Safari</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">iOS·iPadOS·visionOS 26 이상, macOS Tahoe 이상 (운영체제 버전을 따름)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">OpenSSH</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">9.0(2022년 4월)에 sntrup761x25519 기본, 10.0(2025년 4월)부터 mlkem768x25519-sha256 기본. 10.1은 양자내성이 아닌 키 교환에 경고 표시</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">OpenSSL</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">3.5(2025년 4월 8일)에서 ML-KEM, ML-DSA, SLH-DSA 추가</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Java</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">JDK 24에서 ML-KEM(JEP 496), ML-DSA(JEP 497) API 추가</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">최신 브라우저 쪽은 이미 준비가 끝난 셈이고, 실제로 하이브리드 키 교환이 이뤄지는지는 서버와 CDN이 이 그룹을 지원하느냐에 달려 있습니다. 반면 서버 사이의 내부 통신, 오래된 자바 런타임, 사내 VPN, IoT 장비처럼 업데이트가 느린 곳은 여전히 기존 방식에 머물러 있는 경우가 많습니다.</p>
+
+<h2 id="s12" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">12</span>개발자가 지금 확인할 것</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 우리 시스템이 어디서 어떤 공개키 암호를 쓰는지 목록부터 만들고, 오래 비밀이어야 하는 데이터가 오가는 TLS·SSH 구간의 키 교환을 하이브리드로 바꾸는 것이 첫걸음입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">먼저 내 환경이 무엇을 지원하는지 확인합니다. 아래 명령은 각각 OpenSSL 3.5 이상, OpenSSH 10.0 이상에서 의미가 있습니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 1단계 · 버전과 지원 알고리즘 확인</p>
+<pre id="code_1796978436852" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>openssl version                          # 3.5 이상이어야 ML-KEM 사용 가능
+openssl list -kem-algorithms | grep -i mlkem
+ssh -V                                   # OpenSSH 10.0 이상이면 기본이 mlkem768x25519-sha256
+ssh -Q kex | grep -i mlkem</code></pre>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 2단계 · 서버가 하이브리드 키 교환을 받아 주는지 확인 (OpenSSL 3.5 이상)</p>
+<pre id="code_1796978436853" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>openssl s_client -connect example.com:443 -tls1_3 \
+  -groups X25519MLKEM768 &lt; /dev/null 2&gt;/dev/null | grep -i "group"
+# 출력에 X25519MLKEM768이 보이면 서버가 하이브리드 키 교환을 지원합니다.</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">그다음은 조직 차원의 준비입니다. NIST IR 8547이 TLS를 초기 우선 대상으로 꼽은 것처럼, 전송 구간의 키 교환이 HNDL에 가장 직접 노출되어 있습니다.</p>
+<div style="border: 2px solid #1b1f27; padding: 18px 22px; margin: 0 0 24px; box-shadow: 4px 4px 0 #1b1f27;">
+<p style="margin: 0 0 8px; font-weight: bold; color: #e8890c;">체크리스트</p>
+<p style="margin: 0 0 4px;">☐ 암호 사용처 목록 만들기: TLS 종단(로드밸런서, CDN, API 게이트웨이), SSH, VPN, 코드 서명, JWT 서명, DB 암호화 키 래핑에서 RSA·ECDH·ECDSA를 쓰는 곳</p>
+<p style="margin: 0 0 4px;">☐ 데이터별 비밀 유지 기간 x 정하기: 개인정보, 의료·금융 기록처럼 10년 이상 비밀이어야 하는 데이터가 오가는 구간부터 우선순위</p>
+<p style="margin: 0 0 4px;">☐ TLS 라이브러리·CDN·클라우드 로드밸런서의 X25519MLKEM768 지원 여부와 기본값 확인</p>
+<p style="margin: 0 0 4px;">☐ 대칭키는 AES-256, 해시는 SHA-256 이상인지 확인 (키 길이만으로 대응 가능)</p>
+<p style="margin: 0 0 4px;">☐ 알고리즘 이름과 키 길이를 코드에 박아 두지 말고 설정으로 바꿀 수 있게(crypto-agility) 하기. 9장처럼 새 결과가 나왔을 때 빨리 갈아탈 수 있습니다</p>
+<p style="margin: 0 0 0px;">☐ 공개키·서명 크기가 수십 배 커지므로 패킷 크기 제한, 인증서 체인 길이, 저장 공간에 영향이 없는지 점검</p>
+</div>
+
+<h2 id="s13" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">13</span>양자컴퓨터로도 넘을 수 없는 것</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 양자컴퓨터는 어떤 문제를 "얼마나 빨리" 푸느냐(계산 복잡도)를 바꿀 수 있지만, 원리적으로 풀 수 없는 문제(계산 가능성의 한계)를 풀 수 있게 만들지는 못합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글에서 본 것은 모두 "빠르냐 느리냐"의 이야기였습니다. 쇼어는 소인수분해를 압도적으로 빠르게 만들었고, 격자 문제에서는 아직 그런 방법이 없습니다. 그런데 컴퓨터 과학에는 이와 전혀 다른 종류의 한계도 있습니다. 어떤 컴퓨터로도, 시간을 무한히 줘도 일반적으로는 답할 수 없는 질문들입니다. 튜링의 정지 문제와 괴델의 불완전성 정리가 대표적이고, 표준적인 계산 모델에서 양자컴퓨터도 이 한계는 넘지 못합니다. 이 이야기는 괴델의 불완전성 정리를 다루는 다음 글에서 이어 가겠습니다.</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">함께 읽으면 좋은 글</p>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">양자 입문편</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/93" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">양자컴퓨터는 무엇이 빠를까: 그로버와 쇼어, 그리고 규칙 없는 문제의 한계</a></p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">영지식 증명 1편</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/119" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">비밀을 숨긴 채 증명하는 원리와 양자컴퓨터 앞의 영지식 증명</a></p></div>
+</div>
+
+<h2 id="faq" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">양자내성암호를 쓰려면 양자컴퓨터가 필요한가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">필요하지 않습니다. 양자내성암호는 일반 컴퓨터에서 돌아가는 소프트웨어 알고리즘이며, 양자컴퓨터로도 빨리 풀 수 없다고 여겨지는 수학 문제(격자, 해시 등)를 쓴다는 점만 다릅니다. Chrome 131 이상, Firefox 132 이상, OpenSSH 10.0 이상은 이미 ML-KEM을 섞은 하이브리드 키 교환을 기본으로 사용합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">RSA와 ECC는 언제까지 쓸 수 있나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">NIST가 2026년 10월 확정한 IR 8547에 따르면, 키 길이와 상관없이 RSA·ECDSA·EdDSA·ECDH 등 양자 공격에 취약한 공개키 알고리즘은 2030년 이후 사용 자제(deprecated), 2035년 이후 사용 금지(disallowed)입니다. 미국 연방 기준이지만, 많은 제품과 규제가 NIST 기준을 따르므로 사실상의 업계 일정으로 받아들여지고 있습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">2026년 11월 Anthropic의 격자 논문으로 ML-KEM이 깨졌나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">아닙니다. 논문 스스로 알고리즘이 ML-KEM과 ML-DSA 파라미터에는 실용적이지 않다고 밝혔고, 외부 평가 그룹 CIRG는 가장 작은 ML-KEM-512에 대해서도 공격 비용이 2¹⁰⁰⁰번의 양자 연산보다 훨씬 크다고 평가했습니다. 다만 구조화된 격자에 대한 장기적 신뢰를 낮춘 결과이므로, 하이브리드 사용과 알고리즘 교체가 쉬운 설계가 권고됩니다.</p>
+
+<h2 id="refs" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 자료</h2>
+<p style="margin: 8px 0 0;">
+<a href="https://csrc.nist.gov/pubs/ir/8547/final" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">NIST IR 8547 최종본 (2026-10) ↗</a>
+<a href="https://en.wikipedia.org/wiki/NIST_Post-Quantum_Cryptography_Standardization" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">NIST PQC 표준화 경과 ↗</a>
+<a href="https://openjdk.org/jeps/496" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">JEP 496 ML-KEM ↗</a>
+<a href="https://www.openssh.org/pq.html" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">OpenSSH 양자내성 키 교환 ↗</a>
+<a href="https://openssl-library.org/post/2025-04-08-openssl-35-final-release" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">OpenSSL 3.5 릴리스 ↗</a>
+<a href="https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/browsers-and-post-quantum-cryptography/4579454" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">브라우저별 X25519MLKEM768 지원 ↗</a>
+<a href="https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Trail of Bits · Anthropic 격자 결과 Q&amp;A ↗</a>
+<a href="https://www.technologyreview.com/2026/12/01/1150237/anthropics-bombshell-cryptography-breakthrough-is-kind-of-fine-actually/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">MIT Technology Review (2026-12-01) ↗</a>
+<a href="https://thequantuminsider.com/2026/03/31/q-day-just-got-closer-three-papers-in-three-months-are-rewriting-the-quantum-threat-timeline/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">RSA·ECC 양자 자원 추정 정리 ↗</a>
+<a href="https://pqshield.com/?p=7048" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">KpqC 최종 선정 (2025-01) ↗</a>
+<a href="https://blog.trailofbits.com/2026/06/30/shipping-post-quantum-cryptography-to-python/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Python cryptography의 ML-KEM·ML-DSA ↗</a>
+</p>

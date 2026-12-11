@@ -1,0 +1,19 @@
+{
+ "title": "양자내성암호(PQC)란? 격자 암호 원리와 NIST 전환 일정 (ML-KEM, LWE)",
+ "tags": [
+  "양자내성암호",
+  "PQC",
+  "격자암호",
+  "LWE",
+  "MLKEM",
+  "MLDSA",
+  "NIST",
+  "하이브리드TLS",
+  "HarvestNowDecryptLater",
+  "양자컴퓨터"
+ ],
+ "category": "보안·암호학",
+ "visibility": "public",
+ "n": 16,
+ "reserve": "2026-12-13 10:00"
+}
