@@ -176,7 +176,7 @@ o.innerHTML='소인수분해: '+parts.join(' × ')+'<br>지수를 기호로 읽�
 draw();w.querySelector('.db').onclick();})();</script>
 <p style="margin: 0 0 16px; line-height: 1.85;">같은 계산을 코드로 쓰면 이렇습니다. 실행하면 181197947700과 1+1=2가 그대로 나옵니다.</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ godel_number.py · 인코딩과 디코딩</p>
-<pre id="code_1796978491726" class="python" data-ke-language="python" data-ke-type="codeblock"><code>SYM = {"0": 1, "1": 2, "2": 3, "+": 4, "=": 5, "¬": 6, "∃": 7, "x": 8}
+<pre id="code_1796978801695" class="python" data-ke-language="python" data-ke-type="codeblock"><code>SYM = {"0": 1, "1": 2, "2": 3, "+": 4, "=": 5, "¬": 6, "∃": 7, "x": 8}
 INV = {v: k for k, v in SYM.items()}
 
 def primes():
@@ -217,7 +217,7 @@ print(decode(n))    # 1+1=2</code></pre>
 <p data-ke-size="size16">&nbsp;</p>
 <p style="margin: 0 0 16px; line-height: 1.85;">체계 T에 다음과 같은 증명 검사 함수가 있다고 해 보겠습니다. 숫자 proofId가 statementId 명제의 올바른 증명을 인코딩하고 있는지 확인하는 함수입니다.</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 개념 코드 · 증명 검사기</p>
-<pre id="code_1796978491727" class="java" data-ke-language="java" data-ke-type="codeblock"><code>// 증명 한 개를 검사: 각 줄이 공리이거나 앞 줄에서 규칙으로 나왔는지 확인
+<pre id="code_1796978801696" class="java" data-ke-language="java" data-ke-type="codeblock"><code>// 증명 한 개를 검사: 각 줄이 공리이거나 앞 줄에서 규칙으로 나왔는지 확인
 // 유한한 기호열을 한 줄씩 보는 일이라 언제나 끝난다
 boolean isValidProof(BigInteger proofId, BigInteger statementId);
 
@@ -251,7 +251,7 @@ boolean existsProof(BigInteger statementId) {
 </div>
 <p style="margin: 0 0 16px; line-height: 1.85;">풀어 읽으면 "나를 인코딩한 숫자에 해당하는 명제는 체계 T에서 증명될 수 없다"입니다. 말장난처럼 보이지만, 실제로는 자연수와 덧셈, 곱셈, 논리 기호로만 쓰인 엄밀한 산술 명제입니다. 자기 자신의 번호가 식 안에 들어가는 문장을 어떻게 만드는지가 대각화의 핵심인데, 프로그래머에게는 <b>자기 자신의 소스 코드를 출력하는 프로그램(콰인, Quine)</b>을 떠올리면 가장 가깝습니다.</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ quine.py · 자기 자신을 출력하는 두 줄</p>
-<pre id="code_1796978491728" class="python" data-ke-language="python" data-ke-type="codeblock"><code>s = 's = %r\nprint(s %% s)'
+<pre id="code_1796978801697" class="python" data-ke-language="python" data-ke-type="codeblock"><code>s = 's = %r\nprint(s %% s)'
 print(s % s)</code></pre>
 <p style="margin: 0 0 16px; line-height: 1.85;">이 두 줄을 실행하면 정확히 이 두 줄이 출력됩니다. 문자열 s는 "나머지 코드의 틀"이고, s % s는 그 틀 안에 자기 자신을 끼워 넣습니다. 대각화 보조정리도 같은 구조입니다. "x번 수식에 x 자신을 대입한 결과는 증명할 수 없다"는 틀을 만들고, 그 틀의 번호를 틀 자신에게 넣으면 자기 자신에 대해 말하는 문장 G가 완성됩니다.</p>
 
@@ -370,7 +370,7 @@ reset();})();</script>
 <p style="margin: 0; color: #1b2a4a; line-height: 1.8;">시작 숫자 하나를 정하면 "이 수열은 끝난다"는 PA 안에서도 증명할 수 있습니다. 끝날 때까지 계산해 보이면 되기 때문입니다. PA가 증명하지 못하는 것은 <b>모든 자연수에 대해 반드시 끝난다</b>는 일반 명제입니다. 같은 자연수 문제인데, 더 강한 관점(서수)에서 바라보면 풀리고 PA 안에서는 풀리지 않습니다.</p>
 </div>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ goodstein.py · 처음 몇 단계 직접 계산</p>
-<pre id="code_1796978491729" class="python" data-ke-language="python" data-ke-type="codeblock"><code>def bump(n, b):
+<pre id="code_1796978801698" class="python" data-ke-language="python" data-ke-type="codeblock"><code>def bump(n, b):
     """n을 밑 b의 유전적 표기로 쓴 뒤 밑을 b+1로 바꾼 값"""
     total, e = 0, 0
     while n:
@@ -441,7 +441,7 @@ for start in (3, 4):
 <p data-ke-size="size16">&nbsp;</p>
 <p style="margin: 0 0 16px; line-height: 1.85;">AI로 디버깅하거나 QA를 자동화하는 일을 떠올리면 괴델의 정리는 꽤 직접적인 이야기가 됩니다. 다만 프로그램 쪽 한계는 괴델의 정리 자체라기보다, 1936년 앨런 튜링(Alan Turing)이 증명한 <b>정지 문제(Halting Problem)</b>와 직접 연결됩니다. 두 결과는 서로 다른 정리지만, 자기참조와 대각화라는 같은 뼈대를 공유합니다.</p>
 <p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 정지 문제 · 만능 판정기가 있다고 가정하면</p>
-<pre id="code_1796978491730" class="python" data-ke-language="python" data-ke-type="codeblock"><code>def halts(program, data) -&gt; bool:
+<pre id="code_1796978801699" class="python" data-ke-language="python" data-ke-type="codeblock"><code>def halts(program, data) -&gt; bool:
     """program(data)가 언젠가 끝나면 True. 이런 함수가 있다고 가정해 보자."""
     ...
 
@@ -494,7 +494,7 @@ def troll(program):
 <p data-ke-size="size16">&nbsp;</p>
 <p>IMGMARK12</p>
 <p data-ke-size="size16">&nbsp;</p>
-<p style="margin: 0 0 16px; line-height: 1.85;">반대로 "빨리 풀 수 있게 되는 것"만으로도 세상이 크게 바뀌는 분야가 암호입니다. 소인수분해와 이산로그에 기대는 RSA와 타원곡선 암호는 충분히 큰 양자컴퓨터 앞에서 깨질 수 있어서, 양자컴퓨터로도 효율적으로 풀리지 않는 문제 위에 새 암호를 짓는 작업이 이미 표준이 되고 있습니다. 이 이야기는 양자내성암호 글에서 이어집니다. 양자컴퓨터가 어떻게 계산하는지는 <a href="https://dongseodong.tistory.com/93" style="color: #2357d9;">양자컴퓨터 입문편</a>에서 다뤘습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">반대로 "빨리 풀 수 있게 되는 것"만으로도 세상이 크게 바뀌는 분야가 암호입니다. 소인수분해와 이산로그에 기대는 RSA와 타원곡선 암호는 충분히 큰 양자컴퓨터 앞에서 깨질 수 있어서, 양자컴퓨터로도 효율적으로 풀리지 않는 문제 위에 새 암호를 짓는 작업이 이미 표준이 되고 있습니다. 이 이야기는 <a href="https://dongseodong.tistory.com/123" style="color: #2357d9;">양자내성암호 글</a>에서 이어집니다. 양자컴퓨터가 어떻게 계산하는지는 <a href="https://dongseodong.tistory.com/93" style="color: #2357d9;">양자컴퓨터 입문편</a>에서 다뤘습니다.</p>
 
 <h2 id="s13" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">13</span>흩어진 질문들을 한 줄로 이어 보면</h2>
 <p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> AI 내부, 의식, 영지식 증명, 괴델의 정리는 모두 "어떤 시스템이 무엇을 표현하고, 알고, 검증할 수 있는가"라는 같은 질문의 다른 얼굴입니다.</p>
@@ -524,7 +524,7 @@ def troll(program):
 
 <div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
 <p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">함께 읽으면 좋은 글</p>
-<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">양자내성암호</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">양자컴퓨터가 와도 버티는 암호: 격자 암호와 NIST 표준, 지금 수집하고 나중에 해독하는 공격<span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #5b6474; border: 1px solid #d5dae1; border-radius: 999px; padding: 0 8px; vertical-align: middle;">곧 공개</span></p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">양자내성암호</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/123" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">양자컴퓨터가 와도 버티는 암호: 격자 암호와 NIST 표준, 지금 수집하고 나중에 해독하는 공격</a></p></div>
 <div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">영지식 증명</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/119" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">비밀을 보여 주지 않고 '알고 있다'는 사실만 증명하는 방법</a></p></div>
 <div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">LLM 뚜껑 열기 3편 · 의식</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/114" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">AI는 빨간색을 '느낄' 수 있을까: 감정, 퀄리아, 의식의 어려운 문제</a></p></div>
 <div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">AI가 뒤집어놓은 수학계</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/81" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">AI가 수학자의 일을 어디까지 바꾸고 있는지 따라간 시리즈</a></p></div>
