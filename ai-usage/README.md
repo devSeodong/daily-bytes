@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-11 · [AI에게 일 잘 시키는 프롬프트 쓰는 법 (프롬프트 엔지니어링)](2026/12/2026-12-11-prompt-engineering-practice.md) · [티스토리](https://dongseodong.tistory.com/120)
 - 2026-12-02 · [5편 원칙: 커리어원장으로 이름을 바꾸며 다시 세운 원칙 (UI 디자인, LLM)](2026/12/2026-12-02-job-helper-05-principles.md) · [티스토리](https://dongseodong.tistory.com/96)
 - 2026-12-02 · [AI에게 숫자를 맡기지 않는 기업 분석 (OpenDART, 공공데이터 API)](2026/12/2026-12-02-job-helper-company-analysis.md) · [티스토리](https://dongseodong.tistory.com/99)
 - 2026-12-02 · [AI 자기소개서와 자동 입력, 다 된 척하지 않게 (프롬프트, Chrome 확장)](2026/12/2026-12-02-job-helper-essay-and-autofill.md) · [티스토리](https://dongseodong.tistory.com/98)
