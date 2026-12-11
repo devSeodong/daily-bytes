@@ -1,0 +1,373 @@
+<p>IMGMARK0</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">금고 비밀번호를 알고 있다는 사실을, 비밀번호는 물론 힌트 한 글자도 알려 주지 않고 상대에게 확신시킬 수 있을까요? 보통 무언가를 증명하려면 증거를 보여 줘야 합니다. 비밀번호를 안다는 걸 증명하려면 비밀번호를 말해야 할 것 같습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 암호학에는 <b>비밀에 관한 어떤 사실이 참이라는 것만 증명하고, 비밀 자체에 대해서는 아무것도 더 알려 주지 않는 방법</b>이 있습니다. 바로 영지식 증명(Zero-Knowledge Proof, ZKP)입니다. 1985년 논문에서 처음 정의된 개념인데, 지금은 개인정보를 드러내지 않는 성인 인증, 블록체인, 그리고 "남이 한 계산이 맞는지"를 확인하는 연산 검증까지 쓰임새가 넓어지고 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글은 수학 없이 동굴 비유로 직관을 잡은 뒤, 아주 작은 숫자로 실제 암호 프로토콜(Schnorr)을 손으로 계산해 보고, "정말 아무 정보도 안 새는지"를 어떻게 증명하는지까지 따라갑니다. 마지막에는 해시·암호화·전자서명과 무엇이 다른지, 실제 서비스에서는 어떻게 쓰이는지, 그리고 양자컴퓨터가 나오면 영지식 증명은 어떻게 되는지까지 정리합니다.</p>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span>영지식 증명은 "나는 비밀을 안다" 같은 사실이 참이라는 것만 상대에게 확신시키고, 비밀 자체에 대한 정보는 하나도 넘기지 않는 증명 방식입니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span>핵심은 증명자가 먼저 값을 하나 던져 두고(커밋), 검증자가 그 뒤에 무작위 문제를 내는 순서입니다. 비밀이 없으면 예측할 수 없는 문제에 계속 맞힐 수 없습니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span>2⁷ mod 23 = 13 같은 작은 숫자로 Schnorr 프로토콜을 직접 계산해 보면, 검증자가 받는 숫자는 8, 4, 9뿐인데도 검증식 2⁹ ≡ 8 × 13⁴ (mod 23)이 성립합니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">4</span>해시는 값을 숨길 뿐 "19세 이상인가" 같은 조건은 증명하지 못합니다. 영지식 증명은 값을 숨긴 채 조건을 증명하며, 이미 성인 인증과 블록체인에서 쓰이고 있습니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 알리바바의 동굴 · 수학 없이 먼저 이해하기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 영지식 증명이 갖춰야 할 세 가지 조건</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 작은 숫자로 Schnorr 프로토콜 직접 계산하기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 정말 아무 정보도 안 샐까 · 시뮬레이터</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 해시·암호화·전자서명과 무엇이 다를까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. 실제 서비스 · 개인정보 없는 성인 인증</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 매번 주고받아야 할까 · 비대화형 증명과 Fiat-Shamir</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. zk-SNARK, zk-STARK, Bulletproofs 한눈에 보기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s9q" style="color: #2357d9; text-decoration: none;">9. 양자컴퓨터가 나오면 영지식 증명도 깨질까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s9" style="color: #2357d9; text-decoration: none;">10. 왜 단순한 암호학을 넘어서는 이야기일까</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>알리바바의 동굴 · 수학 없이 먼저 이해하기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 검증자가 "나중에" 무작위로 요구하고, 그 요구를 계속 맞히는 사람은 비밀을 알고 있을 수밖에 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">영지식 증명을 설명할 때 가장 유명한 비유는 1989년 장자크 키스케터(Jean-Jacques Quisquater) 등이 쓴 글 "How to Explain Zero-Knowledge Protocols to Your Children"에 나온 알리바바의 동굴입니다. 동굴 입구에서 길이 A와 B 두 갈래로 갈라지고, 두 길은 가장 깊은 곳에서 문 하나로 이어져 있습니다. 이 문은 비밀 주문을 아는 사람만 열 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">증명자(비밀을 안다고 주장하는 사람)와 검증자(확인하려는 사람)는 이렇게 실험합니다.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px;">
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">1단계</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">검증자는 동굴 밖에서 기다립니다. 증명자가 어느 길로 들어가는지 볼 수 없습니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">2단계</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">증명자는 A와 B 중 아무 길로 들어갑니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">3단계</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">그 뒤에 검증자가 입구로 와서 무작위로 "A로 나와" 또는 "B로 나와"라고 외칩니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">4단계</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">증명자는 요구한 길로 나와야 합니다.</p></div>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">주문을 아는 사람은 어느 길로 들어갔든 상관없습니다. 반대쪽을 요구받으면 문을 열고 건너가면 됩니다. 주문을 모르는 사람은 처음 들어간 길과 같은 쪽을 요구받았을 때만 성공합니다. 한 번 속일 확률이 1/2이라는 뜻입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">검증자가 매번 독립적으로 동전을 던져 방향을 정한다면, 거짓말쟁이가 n번 연속 통과할 확률은 (1/2)ⁿ입니다. 숫자로 보면 얼마나 빨리 작아지는지 실감이 납니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">반복 횟수 n</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">거짓말쟁이가 모두 통과할 확률</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">감으로 말하면</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">1회</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1/2 = 50%</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">동전 던지기</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">10회</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1/1,024 ≈ 0.0977%</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">천 번에 한 번</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">25회</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1/33,554,432</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">약 3,355만 분의 1</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">50회</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1/1,125,899,906,842,624</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">약 1,126조 분의 1</td></tr>
+</table>
+</div>
+<p>IMGMARK2</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">중요한 점은 실험이 50번 끝난 뒤에도 <b>검증자는 주문을 한 글자도 모른다</b>는 것입니다. 검증자가 본 것은 "증명자가 요구한 쪽으로 나왔다"는 사실뿐입니다. 비밀은 한 번도 공개되지 않았는데, 검증자는 증명자가 비밀을 안다는 것을 거의 확신하게 됩니다. 이것이 영지식 증명의 직관 전부입니다.</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">순서가 핵심입니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">이 실험이 성립하는 이유는 "증명자가 먼저 들어가고, 검증자가 나중에 방향을 정한다"는 순서 때문입니다. 만약 검증자가 방향을 미리 알려 주면 주문을 모르는 사람도 그쪽으로 들어갔다 나오면 그만입니다. 뒤에서 볼 Schnorr 프로토콜의 커밋 → 도전 → 응답 순서도 같은 이유로 정해져 있습니다.</p>
+</div>
+
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>영지식 증명이 갖춰야 할 세 가지 조건</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 정직하면 통과하고(완전성), 거짓이면 거의 통과 못 하고(건전성), 통과 과정에서 비밀이 새지 않아야(영지식성) 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">동굴 실험을 암호학 용어로 옮기면 세 가지 조건이 나옵니다. 1985년 샤피 골드와서(Shafi Goldwasser), 실비오 미칼리(Silvio Micali), 찰스 래코프(Charles Rackoff)가 논문 "The Knowledge Complexity of Interactive Proof Systems"에서 이 개념을 정의했고, 골드와서와 미칼리는 이 연구를 포함한 업적으로 2012년 튜링상을 받았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK3</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">조건</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">영문</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">뜻</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">동굴에서는</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">완전성</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Completeness</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">참인 명제를 정직하게 증명하면 검증에 성공함</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">주문을 아는 사람은 매번 요구한 길로 나옴</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">건전성</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Soundness</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">거짓 명제로 검증자를 속일 확률이 무시할 만큼 작음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모르는 사람이 50번 연속 맞힐 확률은 약 1,126조 분의 1</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">영지식성</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Zero-Knowledge</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">검증자가 "참이다" 외에 비밀에 대한 정보를 얻지 못함</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">검증자는 끝까지 주문을 모름</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">"비밀을 알고 있다"를 증명하는 프로토콜에서는 건전성을 한 단계 더 강하게 요구하기도 합니다. 단지 "그런 비밀이 존재한다"가 아니라 "증명자가 실제로 그 비밀을 가지고 있다"까지 보장하는 성질로, 지식 건전성(Knowledge Soundness) 또는 지식 증명(Proof of Knowledge)이라고 부릅니다. 뒤의 Schnorr 예제에서 이 성질을 숫자로 직접 확인해 보겠습니다.</p>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>작은 숫자로 Schnorr 프로토콜 직접 계산하기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 공개값 y = 2ˣ mod 23의 x를 안다는 것을, x를 보내지 않고 숫자 세 개(8, 4, 9)만 주고받아 증명합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이제 동굴 대신 진짜 암호 프로토콜을 보겠습니다. 클라우스 슈노르(Claus-Peter Schnorr)가 1989년 발표한 Schnorr 식별 프로토콜이고, 오늘날 비트코인의 Schnorr 서명(BIP-340)과 IETF 문서 RFC 8235(Schnorr 비대화형 영지식 증명)의 뿌리이기도 합니다. 숫자는 손으로 계산할 수 있을 만큼 작게 잡았습니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">준비: 모두가 아는 숫자</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">소수 p = 23과 밑 g = 2를 공개합니다. 2를 계속 곱하면서 23으로 나눈 나머지를 보면 1, 2, 4, 8, 16, 9, 18, 13, 3, 6, 12, 그리고 다시 1로 돌아옵니다. 11개 값이 한 바퀴를 도는 셈이라 지수는 11로 나눈 나머지만 의미가 있습니다. 이 11을 q라고 부르겠습니다(수학 용어로는 g가 만드는 부분군의 크기, 위수입니다).</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">STEP 1. 비밀 x와 공개값 y</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">증명자는 비밀 숫자 x = 7을 정하고, 공개값 y를 계산해 모두에게 알립니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">y = 2⁷ mod 23 = 128 mod 23 = 13</code> (128 = 23 × 5 + 13)</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">개발자에게 익숙한 표현으로 쓰면 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">pow(2, 7) % 23 == 13</code>입니다. 실제 암호에서는 p가 수백 자리(2048비트 이상)이거나 타원곡선을 쓰기 때문에, y만 보고 x를 찾는 일이 현실적으로 불가능합니다. 이 역산 문제를 <b>이산로그 문제(Discrete Logarithm Problem)</b>라고 합니다. 물론 23은 너무 작아서 위 표만 봐도 x = 7이 바로 보입니다. 지금은 원리를 보기 위한 장난감 숫자입니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">STEP 2. 커밋: 무작위 r로 가린 값 t를 먼저 보내기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">증명자는 새 무작위 숫자 r = 3을 고르고, 이것은 숨긴 채 다음 값만 보냅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">t = 2³ mod 23 = 8</code></p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 단계가 커밋(commitment)입니다. 동굴에서 "일단 한쪽 길로 들어가 버리는" 동작에 해당합니다. 한 번 보낸 t는 바꿀 수 없습니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">STEP 3. 도전: 검증자가 무작위 c 내기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">t를 받은 <b>뒤에</b> 검증자가 무작위 숫자 c = 4를 보냅니다. 이것이 도전값(challenge)이고, 동굴에서 "A로 나와"라고 외치는 순간입니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">STEP 4. 응답: 비밀을 써서 s 계산하기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">증명자는 r과 x를 섞어 응답 s를 만듭니다. 지수 계산이므로 q = 11로 나눈 나머지를 씁니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">s = (r + c × x) mod 11 = (3 + 4 × 7) mod 11 = 31 mod 11 = 9</code></p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">증명자가 보내는 것은 9뿐입니다. x = 7도, r = 3도 보내지 않습니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">STEP 5. 검증: 등식 하나 확인하기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">검증자는 자신이 가진 숫자(y = 13, t = 8, c = 4, s = 9)만으로 다음 등식을 확인합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">2ˢ ≡ t × yᶜ (mod 23)</code></p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">왼쪽은 2⁹ = 512이고 512 mod 23 = 6입니다. 오른쪽은 13⁴ mod 23 = 18이고 8 × 18 = 144, 144 mod 23 = 6입니다. 양쪽이 6으로 같으니 검증 성공입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK5</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">왜 항상 맞을까요? 2ˢ = 2^(r + c·x) = 2ʳ × (2ˣ)ᶜ = t × yᶜ이기 때문입니다. x를 아는 사람은 어떤 c가 와도 맞는 s를 만들 수 있습니다(완전성). 직접 돌려 볼 수 있게 코드로도 옮겼습니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ schnorr_toy.py · 작은 숫자로 돌려 보는 Schnorr 식별 프로토콜 (교육용, 실제 보안 용도 금지)</p>
+<pre id="code_1796887361439" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import secrets
+
+p, q, g = 23, 11, 2          # 공개 파라미터 (실제로는 2048비트 이상이나 타원곡선 사용)
+
+# 증명자
+x = 7                        # 비밀
+y = pow(g, x, p)             # 공개값 13
+
+r = secrets.randbelow(q)     # 매 증명마다 새 난수! (예제에서는 3)
+t = pow(g, r, p)             # 커밋 → 검증자에게 전송
+
+# 검증자
+c = secrets.randbelow(q)     # t를 받은 뒤에 도전값 결정 (예제에서는 4)
+
+# 증명자
+s = (r + c * x) % q          # 응답 → 검증자에게 전송
+
+# 검증자
+assert pow(g, s, p) == (t * pow(y, c, p)) % p
+print(f"t={t}, c={c}, s={s} → 검증 성공")</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">비밀을 4로, 난수를 7로, 도전값을 4로 바꿔 보면 y = 16, t = 13, s = (7 + 16) mod 11 = 1이 나오고, 2¹ mod 23 = 2, 13 × 16⁴ mod 23 = 2로 역시 성립합니다. 어떤 비밀이든 검증식은 맞습니다. 반대로 s를 하나만 틀리게 보내면 왼쪽 값이 달라져 바로 실패합니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">지식 건전성: 비밀을 모르면 왜 못 통과할까</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">이번에는 거꾸로 생각해 보겠습니다. 어떤 증명자가 같은 t = 8에 대해 서로 다른 두 도전값에 모두 답할 수 있다고 해 봅시다. c = 4일 때 s = 9, c = 6일 때 s = (3 + 42) mod 11 = 1입니다. 두 응답을 빼면 r이 사라집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">x = (9 − 1) ÷ (4 − 6) mod 11 = 8 × (−2)⁻¹ mod 11 = 8 × 5 mod 11 = 7</code></p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">비밀 7이 그대로 튀어나옵니다. 즉 "두 가지 도전에 모두 답할 수 있는 사람"은 사실상 x를 가진 사람입니다. x를 모르는 사람은 기껏해야 도전값 하나를 미리 찍어서 맞히는 수밖에 없고, 실제 크기(q가 2²⁵⁶ 정도)에서는 그 확률이 무시할 만큼 작습니다. 이 성질을 특수 건전성(special soundness)이라고 하며, 앞에서 말한 지식 건전성의 근거가 됩니다.</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">실무에서 이게 왜 무서운가</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">위 계산은 반대로 읽으면 경고문입니다. <b>같은 난수 r을 두 번 쓰면 비밀키가 계산으로 나옵니다.</b> Schnorr 계열과 같은 구조인 ECDSA 서명에서 실제로 이 사고가 났습니다. 2010년 말 fail0verflow 팀은 소니 PS3가 서명마다 같은 난수를 쓰는 것을 발견해 펌웨어 서명 키를 복구했습니다. 암호 라이브러리를 직접 구현하지 말고 검증된 라이브러리를 써야 하는 대표적인 이유입니다.</p>
+</div>
+
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>정말 아무 정보도 안 샐까 · 시뮬레이터</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 비밀 없이도 진짜와 똑같은 분포의 대화 기록을 만들어 낼 수 있다면, 그 기록에는 비밀에 대한 정보가 들어 있을 수 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">여기까지 읽으면 이런 의문이 듭니다. "검증자는 8, 4, 9를 받았잖아. 이 숫자들을 잘 분석하면 결국 7을 알아낼 수 있지 않을까?"</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">암호학은 이 질문에 시뮬레이터(simulator)라는 사고 실험으로 답합니다. 논리는 이렇습니다. 비밀을 모르는 누군가가 진짜 증명 기록과 <b>구별할 수 없는</b> 기록을 혼자 만들어 낼 수 있다면, 검증자가 받은 기록은 검증자 혼자서도 만들 수 있었던 것입니다. 혼자 만들 수 있는 것에서 새로운 정보가 나올 리 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK6</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">동굴로 다시 가 보겠습니다. 진짜 증명자를 촬영한 영상과, 나올 방향을 미리 정해 두고 그 길로 들어갔다 나온 사람의 영상을 편집해 이어 붙이면 둘은 구분되지 않습니다. 하지만 실시간 실험에서는 검증자가 방향을 나중에 정하기 때문에 가짜는 매번 성공할 수 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">Schnorr에서도 똑같은 일을 할 수 있습니다. 비밀 x 없이 도전값 c와 응답 s를 먼저 아무렇게나 정한 다음, 커밋을 거꾸로 계산합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">t = gˢ × y⁻ᶜ mod p</code></p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">예를 들어 c = 7, s = 6을 먼저 고르면 t = 2⁶ × 13⁻⁷ mod 23 = 2가 됩니다. 확인해 보면 2⁶ mod 23 = 18이고 2 × 13⁷ mod 23 = 18이라 검증식이 성립합니다. x를 전혀 쓰지 않고 통과하는 기록 (t, c, s) = (2, 7, 6)을 만든 것입니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ simulator.py · 비밀 없이 '통과하는 기록' 만들기</p>
+<pre id="code_1796887361440" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import secrets
+
+p, q, g, y = 23, 11, 2, 13   # 공개값만 사용 (x = 7은 모름)
+
+def simulate():
+    c = secrets.randbelow(q)
+    s = secrets.randbelow(q)
+    t = pow(g, s, p) * pow(pow(y, c, p), -1, p) % p   # 커밋을 거꾸로 계산
+    return t, c, s
+
+t, c, s = simulate()
+assert pow(g, s, p) == t * pow(y, c, p) % p
+print("비밀 없이 만든 기록:", (t, c, s))</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">진짜 증명에서 r과 c가 무작위이면 s도 0~10에 고르게 퍼지고, 시뮬레이터가 만든 기록도 c와 s가 고르게 퍼진 상태에서 t가 그에 맞게 정해집니다. 두 기록 묶음의 분포가 똑같기 때문에, 기록만 보는 사람은 둘을 구분할 수 없습니다.</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">정확히 말하면</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">이 논증은 검증자가 도전값을 정직하게 무작위로 고른다고 가정한 경우(정직한 검증자 영지식, HVZK)에 성립합니다. 검증자가 t를 보고 나서 교묘하게 c를 고르는 악의적인 경우까지 막으려면 추가 구성이 필요합니다. 실무에서는 대부분 뒤에서 볼 Fiat-Shamir 변환으로 도전값을 해시로 만들어 이 문제를 다룹니다.</p>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">정리하면 두 사실이 동시에 성립합니다. 기록만 보는 사람은 비밀에 대해 아무것도 더 알 수 없고, 실시간으로 예측할 수 없는 도전에 답해야 하는 증명자는 비밀이 있어야만 안정적으로 통과합니다. <b>증명의 힘은 비밀을 보여 주는 데서 나오는 것이 아니라, 미리 알 수 없는 질문에 비밀을 써서 올바르게 답하는 능력에서 나옵니다.</b></p>
+
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>해시·암호화·전자서명과 무엇이 다를까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 해시와 암호화는 값을 "숨기고", 영지식 증명은 값을 숨긴 채 그 값에 대한 "조건이 참임"을 보여 줍니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">비밀번호를 저장할 때 BCrypt 같은 해시를 써 본 개발자라면 "숨긴다"는 점에서 비슷해 보일 수 있습니다. 하지만 목적과 상대가 얻는 것이 다릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK7</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">기술</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">목적</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">상대가 받는 것</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">상대가 할 수 있는 것</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">암호화</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">내용을 못 읽게 보호</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">암호문</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">키가 있으면 원문 복원</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">해시</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">데이터의 지문</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">고정 길이 해시값</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">같은 값인지 비교</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">전자서명</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">출처와 무결성 확인</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">데이터 + 서명</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">누가 썼고 변조되지 않았는지 확인</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">영지식 증명</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">숨긴 값에 대한 조건 확인</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">증명 데이터</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">"조건이 참이다"만 확인</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">27세인 사람이 성인 인증을 한다고 해 봅시다. 나이를 해시해서 보내면 숫자 27은 가려지지만, 해시값만으로는 "19 이상인가"를 판단할 수 없습니다. 게다가 나이처럼 가능한 값이 몇백 개뿐인 데이터는 해시가 사실상 보호가 되지 않습니다. 전부 해시해 보고 비교하면 바로 나오기 때문입니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ age_hash_bruteforce.py · 가능한 값이 적으면 해시는 금방 뚫립니다</p>
+<pre id="code_1796887361441" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import hashlib
+
+leaked = hashlib.sha256(b"27").hexdigest()   # 서버가 받은 '숨긴' 나이
+
+for age in range(0, 150):                     # 150번만 해 보면 끝
+    if hashlib.sha256(str(age).encode()).hexdigest() == leaked:
+        print("원래 나이:", age)               # 원래 나이: 27
+        break</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">영지식 증명은 이 문제를 정면으로 풉니다. 나이를 공개하지 않고 "나이 ≥ 19"라는 조건만 증명할 수 있습니다. 이렇게 숨긴 값이 어떤 범위 안에 있음을 보이는 증명을 <b>범위 증명(Range Proof)</b>이라고 합니다. 범위 증명은 숫자를 비트로 쪼개 "각 비트가 0 또는 1이다"와 "비트를 조합하면 그 숫자다"를 각각 영지식으로 증명하는 식으로 만들 수 있고, 뒤에서 볼 Bulletproofs가 이 일을 작게 해내는 대표적인 방식입니다.</p>
+
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>실제 서비스 · 개인정보 없는 성인 인증</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> "믿을 수 있는 기관이 서명한 생년월일"과 "그 생년월일로 계산하면 성인"을 함께 증명하면, 사이트는 이름도 생년월일도 받지 않고 성인 여부만 확인합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">지금의 성인 인증은 보통 이름, 생년월일, 전화번호 같은 정보를 넘기고 서비스(또는 인증 대행사)가 확인하는 방식입니다. 필요한 건 "성인인가" 한 비트인데 넘어가는 정보는 훨씬 많습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK8</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">여기서 하나 짚어야 할 점이 있습니다. 내가 생년월일을 마음대로 1990년이라고 입력하고 "19세 이상"을 증명하면 어떻게 될까요? 증명 자체는 수학적으로 완벽하게 통과합니다. 그래서 실제 구조에서는 두 가지를 함께 증명합니다.</p>
+<div style="border: 2px solid #1b1f27; padding: 18px 22px; margin: 0 0 24px; box-shadow: 4px 4px 0 #1b1f27;">
+<p style="margin: 0 0 8px; font-weight: bold; color: #e8890c;">체크리스트</p>
+<p style="margin: 0 0 4px;">☐ 내 생년월일은 신뢰할 수 있는 기관이 전자서명한 값임 (서명 검증도 영지식 안에서 수행)</p>
+<p style="margin: 0 0 0px;">☐ 그 생년월일로 오늘 날짜 기준 나이를 계산하면 19세 이상임</p>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">영지식 증명은 입력값이 현실에서 진짜인지를 스스로 판단하는 기술이 아닙니다. <b>신뢰할 수 있는 원본 데이터에 대해 어떤 조건이 성립한다는 것을 증명하는 기술</b>입니다. 그래서 늘 "누가 원본에 서명했는가"라는 발급 체계와 짝을 이룹니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이건 미래 이야기만은 아닙니다. 구글은 2025년 7월 3일 구글 월렛의 연령 확인에 쓰는 영지식 증명 라이브러리를 longfellow-zk라는 이름으로 오픈소스로 공개했습니다. 구글은 공식 블로그에서 "웹사이트 방문자가 다른 정보는 전혀 공유하지 않고 18세 이상임을 증명할 수 있다"고 설명했고, 2026년 시행되는 EU의 eIDAS 규정이 회원국에 유럽 디지털 신원 지갑(EUDI Wallet)에 영지식 증명 같은 개인정보 보호 기술을 넣도록 권장한다고 밝혔습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">공공서비스 자격 확인에도 쓸 수 있을까</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">공공서비스를 개발하다 보면 감면 대상자나 지원 사업 신청자의 자격을 확인하려고 행정 정보를 연계하는 일이 많습니다. 영지식 증명을 이런 자격 확인에 적용한다고 상상해 보면 다음과 같은 그림이 그려집니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">확인 항목</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">증명하는 조건</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">공개하지 않아도 되는 정보</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">관내 거주</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">해당 지자체 거주 여부</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">상세 주소</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">연령 제한</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">특정 연령 이상인지</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">생년월일, 정확한 나이</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">소득 요건</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">기준 소득 이하인지</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">정확한 소득</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">다자녀 혜택</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">자녀 수 기준 충족 여부</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">자녀의 이름과 생년월일</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">복지 사업 신청</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">신청 자격 충족 여부</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">판정에 쓰인 세부 개인정보</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">물론 이는 가상의 적용 예시입니다. 국내 행정 시스템이 지금 영지식 증명을 지원한다는 뜻이 아니며, 실제로 쓰려면 발급 기관의 서명 체계, 법적 근거, 기존 시스템과의 연계가 먼저 갖춰져야 합니다. 다만 "필요한 판정 결과만 받고 원본 개인정보는 받지 않는다"는 방향은 개인정보 최소 수집 원칙과 잘 맞습니다.</p>
+
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>매번 주고받아야 할까 · 비대화형 증명과 Fiat-Shamir</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 검증자의 무작위 도전값을 해시 함수로 대신 만들면, 증명자가 혼자 만든 증명 파일 하나를 누구든 나중에 검증할 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">동굴과 Schnorr는 검증자와 증명자가 여러 번 메시지를 주고받는 대화형 증명(Interactive Proof)이었습니다. 하지만 블록체인처럼 수많은 사람이 나중에 같은 증명을 확인해야 하는 곳에서는 매번 대화할 수 없습니다. 그래서 증명 데이터를 한 번 만들어 두면 누구나 검증할 수 있는 <b>비대화형 영지식 증명(NIZK)</b>이 필요합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK9</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">가장 널리 쓰는 방법은 1986년 아모스 피아트(Amos Fiat)와 아디 샤미르(Adi Shamir)가 제안한 <b>Fiat-Shamir 변환</b>입니다. 아이디어는 간단합니다. 검증자가 내던 무작위 c를 "지금까지의 공개값을 해시한 값"으로 바꿉니다. 해시 결과는 미리 예측할 수 없으므로, t를 정하기 전에 c를 알 수 없다는 순서 조건이 그대로 지켜집니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ schnorr_nizk.py · Fiat-Shamir로 만든 비대화형 Schnorr 증명 (교육용)</p>
+<pre id="code_1796887361442" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import hashlib, secrets
+
+p, q, g = 23, 11, 2
+x = 7
+y = pow(g, x, p)
+
+def challenge(*vals):
+    # 공개 파라미터, 공개키, 커밋을 '전부' 해시에 넣어야 안전합니다
+    h = hashlib.sha256("|".join(map(str, vals)).encode()).digest()
+    return int.from_bytes(h, "big") % q
+
+# 증명자: 혼자서 증명 (t, s) 생성
+r = secrets.randbelow(q)
+t = pow(g, r, p)
+c = challenge(p, q, g, y, t)
+s = (r + c * x) % q
+proof = (t, s)
+
+# 검증자: 나중에, 누구든
+t, s = proof
+c = challenge(p, q, g, y, t)
+assert pow(g, s, p) == t * pow(y, c, p) % p
+print("비대화형 증명 검증 성공:", proof)</code></pre>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">해시에 무엇을 넣는지가 보안을 가릅니다</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">Fiat-Shamir에서 해시에 공개키나 공개 파라미터를 빼먹으면, 공격자가 해시값을 먼저 보고 거기에 맞춰 공개값을 조작해 가짜 증명을 만들 수 있습니다. 2022년 보안 회사 Trail of Bits는 이런 약한 Fiat-Shamir 구현 문제를 "Frozen Heart"라는 이름으로 공개했고, 여러 영지식 증명 라이브러리에서 실제로 발견되었습니다. RFC 8235도 해시 입력에 생성자, 공개키, 커밋, 사용자 ID를 넣도록 규정합니다.</p>
+</div>
+
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">8</span>zk-SNARK, zk-STARK, Bulletproofs 한눈에 보기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 셋 다 "임의의 계산"을 영지식으로 증명하는 범용 도구이고, 증명 크기와 신뢰 설정 필요 여부, 안전성 가정이 다릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">Schnorr는 "이산로그를 안다"는 한 가지 사실만 증명합니다. 그런데 "이 거래의 잔액이 음수가 아니다", "이 프로그램을 이 입력으로 실행하면 이 결과가 나온다"처럼 임의의 계산을 증명하고 싶을 때가 많습니다. 이럴 때는 계산을 덧셈과 곱셈으로 이루어진 회로(제약식)로 바꾼 뒤, 그 회로를 만족하는 값을 안다는 것을 증명합니다. 이 범용 증명 시스템의 대표 주자가 세 가지입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK10</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">기술</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">증명 크기</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">신뢰 설정</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">안전성 가정</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">대표 사용처</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">zk-SNARK</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">수백 바이트 수준으로 매우 작음, 검증 빠름</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">방식에 따라 필요 (Groth16 등)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">타원곡선 페어링 등</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Zcash, 이더리움 롤업</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">zk-STARK</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">수십~수백 KB로 큰 편</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">필요 없음 (투명)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">해시 함수 (양자 내성 기대)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">StarkNet 등 롤업</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Bulletproofs</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">범위 증명 1KB 미만, 대상 크기에 대해 로그로 커짐</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">필요 없음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">이산로그</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Monero 기밀 거래 금액</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">'신뢰 설정(trusted setup)'은 증명 시스템을 처음 만들 때 생성한 비밀 값을 모두가 확실히 폐기해야 하는 의식입니다. 이 값이 새면 가짜 증명을 만들 수 있기 때문에, Zcash는 여러 참가자가 나눠서 값을 만들고 각자 폐기하는 다자간 의식을 치렀습니다. STARK와 Bulletproofs는 이 절차 자체가 필요 없다는 점이 장점입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 기술들은 개인정보 보호에만 쓰이지 않습니다. 이더리움의 zk-롤업은 수천 건의 거래를 블록체인 밖에서 처리한 뒤 "이 거래들을 규칙대로 처리했다"는 짧은 증명만 올립니다. 모두가 거래를 다시 계산하는 대신 증명 하나만 확인하면 되므로 비용이 크게 줄어듭니다. "남이 한 무거운 계산을 짧은 증명 하나로 믿는다"는 이 쓰임새는 다음 글에서 다룰 AI 연산 검증(zkML)으로 그대로 이어집니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">연도</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">사건</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">1985</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">골드와서·미칼리·래코프, 영지식 증명 정의 (STOC 1985)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">1986</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Fiat-Shamir 변환 제안</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">1989</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Schnorr 식별 프로토콜 발표, "동굴" 비유 논문</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">2016</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Groth16 SNARK 발표, Zcash 출시 (10월)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">2018</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Bulletproofs, zk-STARK 발표</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">2025</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">구글, 연령 확인용 영지식 증명 라이브러리 longfellow-zk 오픈소스 공개 (7월)</td></tr>
+</table>
+</div>
+
+<h2 id="s9q" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">9</span>양자컴퓨터가 나오면 영지식 증명도 깨질까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 이산로그나 타원곡선에 기대는 방식(Schnorr, Groth16 SNARK, Bulletproofs)은 깨질 수 있고, 해시에 기대는 STARK는 버틸 것으로 기대됩니다. 이유는 "양자컴퓨터가 뭐든 빨라서"가 아니라, 이 문제들 안에 양자컴퓨터가 잘 찾아내는 숨은 구조가 있기 때문입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">여기까지 읽으면 자연스럽게 이런 궁금증이 생깁니다. "양자컴퓨터가 나오면 암호가 위험하다던데, 그럼 영지식 증명도 끝인가? 그게 계산이 엄청 빨라서인가?"</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">먼저 "빨라서"는 절반만 맞는 말입니다. 양자컴퓨터는 모든 계산을 빠르게 하는 기계가 아닙니다. 아무 단서 없이 정답을 찾는 문제(정렬 안 된 검색)에서는 제곱근만큼, 즉 조금만 빨라지고, 그 이상은 불가능하다는 것이 증명되어 있습니다. 반대로 문제 안에 <b>반복되는 패턴(주기)</b> 같은 구조가 숨어 있으면 지수적으로 빨라집니다. 1994년 피터 쇼어(Peter Shor)의 알고리즘이 바로 그 경우입니다. 그로버와 쇼어 알고리즘이 어떻게 다른지, 쇼어가 소인수분해를 주기 찾기로 바꾸는 과정은 <a href="https://dongseodong.tistory.com/93" style="color: #2357d9;">양자 입문편</a>에 그림과 코드로 정리해 두었습니다. 여기서는 영지식 증명과 이어지는 부분만 보겠습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">이산로그도 '주기 찾기' 문제입니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">쇼어의 1994년 논문 제목은 "Algorithms for Quantum Computation: <b>Discrete Logarithms</b> and Factoring"입니다. 소인수분해뿐 아니라 이 글의 Schnorr가 기대는 이산로그도 같은 방법으로 풉니다. 3장의 표를 다시 보면 이유가 보입니다. 2ᵏ mod 23은 1, 2, 4, 8, … , 12를 지나 11칸마다 똑같이 반복됩니다. 이산로그 문제는 이렇게 숨어 있는 반복 구조 위에 놓여 있고, 쇼어 알고리즘은 이 구조를 이용해 y = 13에서 x = 7을 찾아냅니다. 우리가 23이라는 작은 수에서 표를 보고 7을 바로 찾았던 일을, 양자컴퓨터는 수백 자리 수에서 해낼 수 있다는 뜻입니다. 타원곡선 위의 이산로그도 마찬가지입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK11</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그러면 무엇이 깨질까요? 여기서 영지식 증명만의 재미있는 점이 있습니다. 앞에서 본 세 조건 중 <b>어느 조건이 깨지는지</b>를 나눠서 봐야 합니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">무엇이 위험한가</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">내용</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">비밀 자체</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Schnorr에서는 공개값 y만 있으면 쇼어 알고리즘으로 x를 바로 계산할 수 있습니다. 증명 기록이 아니라 공개키에서 비밀이 새는 것입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">건전성 (가짜 증명)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Groth16 같은 SNARK와 Bulletproofs는 이산로그·타원곡선 페어링 같은 가정 위에 서 있어서, 그 가정이 무너지면 비밀 없이도 통과하는 가짜 증명을 만들 수 있게 됩니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">영지식성 (이미 낸 증명)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">방식에 따라 다릅니다. 예를 들어 Bulletproofs의 바탕인 페더슨 커밋먼트(Pedersen commitment)는 계산 능력과 상관없이 숨김이 보장되는(perfectly hiding) 구조라, 양자컴퓨터로도 이미 낸 커밋에서 숨긴 값을 알아낼 수 없습니다. 대신 "커밋한 값을 나중에 바꿀 수 없다"는 성질(binding)은 이산로그에 기대므로 깨집니다.</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">정리하면 "양자컴퓨터 = 모든 영지식 증명 붕괴"는 아닙니다. 위협받는 것은 주로 앞으로 만들어질 가짜 증명(건전성)이고, 이미 공개한 증명의 비밀 보호가 어떻게 되는지는 구조마다 따로 따져야 합니다. 그래서 8장에서 본 STARK가 주목받습니다. STARK는 해시 함수에만 기대기 때문에, 해시를 충분히 긴 출력으로 쓰면 양자컴퓨터에도 버틸 것으로 기대됩니다. 해시에 대해서는 양자컴퓨터도 그로버 수준의 제곱근 속도 향상밖에 얻지 못하기 때문입니다. 격자(lattice) 문제처럼 양자내성암호가 쓰는 가정 위에 영지식 증명을 새로 짓는 연구도 진행 중입니다.</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">지금 당장 걱정해야 할까</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">RSA나 이산로그를 실제로 깰 만큼 큰 양자컴퓨터는 아직 없습니다. 다만 블록체인처럼 한 번 올린 증명과 공개키가 수십 년 남는 시스템은 미리 대비해야 한다는 논의가 활발합니다. 새로 영지식 증명 시스템을 고른다면 "어떤 수학 가정에 기대는가"를 증명 크기·속도와 함께 비교 항목에 넣어 두는 것이 좋습니다.</p>
+</div>
+
+<h2 id="s9" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">10</span>왜 단순한 암호학을 넘어서는 이야기일까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;">우리는 보통 무언가를 확신하려면 그 근거를 직접 봐야 한다고 생각합니다. 영지식 증명은 이 둘을 분리했습니다. <b>어떤 것이 참이라는 사실을 아는 것과, 그것이 왜 참인지에 해당하는 비밀을 아는 것은 서로 다른 문제</b>라는 것입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그렇다면 반대 방향의 질문도 떠오릅니다. 영지식 증명은 근거를 보여 주지 않고도 참임을 증명했습니다. 거꾸로, 참인 것이 분명한데 어떤 수학 체계 안에서는 아무리 노력해도 증명할 수 없는 명제도 있을까요? 놀랍게도 충분히 강력한 수학 체계에는 실제로 그런 명제가 존재한다는 것이 1931년 쿠르트 괴델(Kurt Gödel)의 불완전성 정리입니다. 두 이야기는 서로 다른 수학이지만, 지식과 진실과 증명 사이의 관계에 대한 직관을 뒤집는다는 점에서 닮았습니다. 괴델의 정리는 다른 글에서 따로 다뤄 보겠습니다.</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">다음 글</p>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">영지식 증명 2편 · AI</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">AI가 계산을 제대로 했다는 사실을 영지식 증명으로 검증하는 zkML<span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #5b6474; border: 1px solid #d5dae1; border-radius: 999px; padding: 0 8px; vertical-align: middle;">곧 공개</span></p></div>
+</div>
+
+<h2 id="faq" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">영지식 증명이란 무엇인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">어떤 명제가 참이라는 사실만 상대에게 확신시키고, 그 명제를 참으로 만드는 비밀(비밀번호, 나이, 개인키 등)에 대해서는 아무 정보도 주지 않는 증명 방식입니다. 완전성, 건전성, 영지식성 세 조건을 만족해야 하며, 1985년 골드와서·미칼리·래코프가 처음 정의했습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">영지식 증명과 해시는 무엇이 다른가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">해시는 값을 고정 길이 지문으로 바꿔 숨기거나 같은 값인지 비교하는 도구일 뿐, "이 값이 19 이상이다" 같은 조건은 증명하지 못합니다. 또 나이처럼 가능한 값이 적으면 전부 해시해 보는 방식으로 쉽게 원래 값을 찾을 수 있습니다. 영지식 증명은 값을 숨긴 채 그 값에 대한 조건이 참임을 증명합니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">양자컴퓨터가 나오면 영지식 증명도 쓸 수 없게 되나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">방식에 따라 다릅니다. 쇼어 알고리즘은 소인수분해뿐 아니라 이산로그도 풀기 때문에, 이산로그·타원곡선에 기대는 Schnorr, Groth16 SNARK, Bulletproofs는 충분히 큰 양자컴퓨터 앞에서 가짜 증명이 가능해집니다. 반면 해시 함수에만 기대는 zk-STARK는 양자컴퓨터에도 버틸 것으로 기대됩니다.</p>
+
+<h2 id="refs" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 자료</h2>
+<p style="margin: 8px 0 0;">
+<a href="https://dl.acm.org/doi/10.1145/22145.22178" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Goldwasser, Micali, Rackoff · The Knowledge Complexity of Interactive Proof Systems (1985) ↗</a>
+<a href="https://link.springer.com/chapter/10.1007/0-387-34805-0_60" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Quisquater 외 · How to Explain Zero-Knowledge Protocols to Your Children (1989) ↗</a>
+<a href="https://datatracker.ietf.org/doc/html/rfc8235" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">IETF RFC 8235 · Schnorr Non-interactive Zero-Knowledge Proof ↗</a>
+<a href="https://ethereum.org/zero-knowledge-proofs/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">ethereum.org · Zero-knowledge proofs ↗</a>
+<a href="https://blog.google/technology/safety-security/opening-up-zero-knowledge-proof-technology-to-promote-privacy-in-age-assurance/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Google · Opening up Zero-Knowledge Proof technology (2025) ↗</a>
+<a href="https://github.com/google/longfellow-zk" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">google/longfellow-zk ↗</a>
+<a href="https://blog.trailofbits.com/2022/04/13/part-1-coordinated-disclosure-of-vulnerabilities-affecting-girault-bulletproofs-and-plonk/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Trail of Bits · Frozen Heart 취약점 공개 (2022) ↗</a>
+<a href="https://arxiv.org/abs/quant-ph/9508027" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Shor · Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms (1994/1997) ↗</a>
+<a href="https://eprint.iacr.org/2017/1066" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Bünz 외 · Bulletproofs (2018) ↗</a>
+</p>

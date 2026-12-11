@@ -1,0 +1,18 @@
+{
+ "title": "영지식 증명이란? 비밀을 숨긴 채 증명하는 원리 (Schnorr 예제)",
+ "tags": [
+  "영지식증명",
+  "ZKP",
+  "암호학",
+  "Schnorr",
+  "이산로그",
+  "범위증명",
+  "FiatShamir",
+  "zkSNARK",
+  "zkSTARK",
+  "성인인증"
+ ],
+ "category": "보안·암호학",
+ "visibility": "public",
+ "n": 11
+}
