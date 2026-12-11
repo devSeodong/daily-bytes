@@ -1,0 +1,216 @@
+<p>IMGMARK0</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">AI 서비스에 돈을 내고 "가장 큰 모델"로 답을 받았다고 생각해 봅시다. 그런데 서버가 정말 그 모델을 돌렸는지, 비용을 아끼려고 더 작은 모델로 바꿔치기했는지 사용자는 어떻게 알 수 있을까요? 은행이 AI로 대출 심사를 했다면, 정말 신고한 그 모델로 내 정보를 넣어 계산했는지는 또 어떻게 확인할까요?</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">보통은 "모델과 입력을 다 공개하고 다시 계산해 보면 된다"고 생각합니다. 하지만 모델 가중치는 회사의 핵심 자산이고, 입력은 고객의 개인정보입니다. 둘 다 공개할 수 없습니다. 이 딜레마를 풀려는 분야가 <b>zkML(Zero-Knowledge Machine Learning)</b>입니다. 앞 글에서 다룬 영지식 증명을 AI 연산에 적용해서, 모델이나 입력을 숨긴 채 "이 결과는 이 모델로 정해진 대로 계산한 것이다"를 증명합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글은 영지식 증명의 기본(커밋, 도전, 응답, 시뮬레이터)을 안다고 가정합니다. 처음이라면 아래 1편을 먼저 읽으시면 훨씬 수월합니다. 여기서는 AI 모델을 어떻게 증명 가능한 회로로 바꾸는지 작은 숫자로 직접 따라가 보고, 2024년 130억 파라미터 LLM 증명 결과와 2026년 공개된 "속이 빈 모델" 공격까지, 지금 어디까지 되고 무엇이 아직 안 되는지 정리합니다.</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">먼저 읽으면 좋은 글</p>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">영지식 증명 1편 · 원리</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/119" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">비밀을 보여 주지 않고 '알고 있다'는 사실만 증명하는 방법</a></p></div>
+</div>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span>zkML은 AI 모델의 계산을 영지식 증명으로 감싸, 모델 가중치나 입력을 공개하지 않고도 "이 출력은 약속한 모델로 정해진 대로 계산한 결과"임을 증명하는 기술입니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span>방법의 핵심은 모델을 정수 곱셈·덧셈 등식(회로)으로 바꾸고, 가중치는 해시 같은 커밋으로 고정한 뒤, 그 등식을 모두 만족하는 값을 안다는 것을 증명하는 것입니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span>2024년 zkLLM 논문은 130억 파라미터 LLM의 추론 전체를 15분 안에, 200KB 미만 증명으로 만들었습니다. 일반 추론보다 훨씬 비싸지만 "불가능"에서 "비싸다"로 넘어온 상태입니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">4</span>한계도 분명합니다. 계산이 정확하다는 것과 판단이 옳고 공정하다는 것은 다른 문제이고, 2026년 Hollow-LLM 연구는 겉만 큰 모델로도 증명이 통과할 수 있음을 보였습니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. AI 결과는 왜 검증이 필요할까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. zkML의 구조 · 무엇을 숨기고 무엇을 증명하나</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 모델을 회로로 바꾸기 · 작은 숫자로 따라가기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 대출 심사 시나리오 · 증명되는 것과 아닌 것</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 얼마나 비쌀까 · 130억 파라미터 LLM 증명</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. 겉만 큰 모델 · Hollow-LLM 공격</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 정리 · zkML을 볼 때 확인할 것</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>AI 결과는 왜 검증이 필요할까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> AI를 남의 서버에서 돌리는 순간, 사용자는 "무엇으로 어떻게 계산했는지"를 볼 수 없고 결과만 믿어야 하기 때문입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">우리가 쓰는 AI는 대부분 API나 웹 서비스 너머에서 돌아갑니다. 사용자가 받는 것은 출력뿐이고, 그 출력이 어떤 모델과 어떤 입력으로 만들어졌는지는 서비스 제공자의 말을 믿을 수밖에 없습니다. 상황별로 보면 확인하고 싶은 것이 조금씩 다릅니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">상황</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">확인하고 싶은 것</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">공개하기 어려운 것</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">유료 AI API</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">약속한 모델로 계산했는가</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모델 가중치 (회사 자산)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">AI 대출·보험 심사</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">신고한 버전의 모델에 내 정보를 넣어 계산했는가</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모델 가중치, 다른 고객 데이터</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">의료 AI 진단</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">승인받은 모델로 판정했는가</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">환자 데이터</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">블록체인 위 AI</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">스마트 계약에 넣은 AI 결과가 조작되지 않았는가</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">연산 전체를 체인에서 다시 돌리는 비용</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">공통점은 <b>"계산을 다시 해 보지 않고, 계산이 맞았다는 것을 확인하고 싶다"</b>입니다. 1편 마지막에서 본 zk-롤업이 수천 건 거래를 다시 계산하지 않고 증명 하나로 믿게 해 준 것처럼, zkML은 같은 일을 AI 추론에 대해 하려는 시도입니다.</p>
+
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>zkML의 구조 · 무엇을 숨기고 무엇을 증명하나</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 모델 가중치에 대한 커밋(지문), 입력, 출력을 묶어서 "이 커밋의 모델에 이 입력을 넣으면 이 출력이 나온다"를 증명하고, 그중 무엇을 공개할지는 설계로 정합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">구성 요소는 세 가지입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>① 모델 커밋.</b> 가중치 자체 대신 가중치의 지문(해시 등)을 미리 공개합니다. 1편의 커밋 t처럼 "나중에 바꿀 수 없게 못 박아 두는" 역할입니다. 규제 기관에 신고한 모델 버전을 이 지문으로 지정할 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>② 회로.</b> 모델의 연산(행렬 곱, 활성화 함수 등)을 영지식 증명 시스템이 다룰 수 있는 등식 묶음으로 바꾼 것입니다. 1편에서 본 SNARK·STARK 같은 범용 증명 시스템이 이 회로를 증명합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>③ 증명.</b> "커밋된 가중치와 이 입력으로 회로를 계산하면 이 출력이 나온다"를 담은 짧은 데이터입니다. 검증자는 이것만 확인합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">어떤 값을 숨길지는 쓰임새에 따라 고릅니다. 오픈소스 zkML 도구인 EZKL의 설명도 "공개 데이터에 비공개 신경망을 돌렸더니 이 결과가 나왔다" 같은 예를 들며, 모델 쪽이나 입력 쪽을 비공개로 둘 수 있다고 소개합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK2</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">모델</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">입력</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">예시</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">공개</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">공개</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">연산만 위임: 무거운 계산을 남에게 맡기고 결과가 맞는지만 확인 (블록체인 위 AI)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">비공개</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">공개</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">유료 API: 가중치는 숨기고 "약속한 모델로 돌렸다"를 증명</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">공개</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">비공개</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">개인정보 판정: 공개된 심사 모델에 내 정보를 넣었다는 것만 증명</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">비공개</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">비공개</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">대출 심사: 은행 모델과 고객 정보를 모두 숨기고 감독 기관에 계산의 정확성만 증명</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">2026년 3월 갱신된 zkML 서베이 논문(A Survey of Zero-Knowledge Proof Based Verifiable Machine Learning)은 이 분야를 세 갈래로 나눕니다. 선언한 데이터와 절차로 학습했는지(검증 가능한 학습), 선언한 테스트셋으로 정확도를 쟀는지(검증 가능한 테스트), 선언한 모델과 입력으로 예측했는지(검증 가능한 추론)입니다. 이 글은 가장 활발한 마지막 갈래, 추론 검증을 중심으로 봅니다.</p>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>모델을 회로로 바꾸기 · 작은 숫자로 따라가기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 실수를 정수로 바꾸고, 계산 한 줄 한 줄을 "곱셈 결과 = 이 값" 같은 등식으로 쓴 뒤, 그 등식을 모두 만족하는 숨은 값을 안다는 것을 증명합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">가장 단순한 모델로 해 보겠습니다. 소득 점수 x₁과 부채 비율 x₂로 대출 승인 여부를 정하는 선형 모델입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">점수 z = 0.5 × x₁ + (−1.2) × x₂ + (−0.3),  z ≥ 0 이면 승인</code></p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">입력이 x₁ = 8.0, x₂ = 2.5라면 z = 4.0 − 3.0 − 0.3 = 0.7이므로 승인입니다. 이제 이 계산을 증명 가능한 형태로 바꿉니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">1단계: 실수를 정수로 (양자화)</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">영지식 증명 시스템은 아주 큰 소수로 나눈 나머지 세계, 즉 정수만 다룹니다. 1편에서 mod 23으로 계산했던 것과 같은 세계입니다. 그래서 소수점 값을 일정 배율을 곱해 정수로 바꿉니다. 배율을 100으로 잡으면 가중치는 50과 −120, 입력은 800과 250이 됩니다. 곱하면 배율이 100 × 100이 되므로 편향 −0.3은 −3,000으로 맞춥니다. 음수는 "큰 소수 − 3,000" 같은 값으로 표현됩니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">2단계: 계산 한 줄을 등식 하나로</h3>
+<p>IMGMARK3</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">등식</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">숫자를 넣으면</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">m₁ = w₁ × x₁</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">50 × 800 = 40,000</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">m₂ = w₂ × x₂</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">−120 × 250 = −30,000</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">z = m₁ + m₂ + b</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">40,000 − 30,000 − 3,000 = 7,000 (실수로 0.70)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">z ≥ 0</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">z를 비트로 쪼개 범위 안에 있음을 확인 (1편의 범위 증명)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">H(w₁, w₂, b) = 공개된 모델 커밋</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">숨긴 가중치가 약속한 그 모델임을 확인</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">마지막 줄이 중요합니다. 가중치를 숨기더라도 "아무 가중치나 넣은 게 아니라 미리 지문을 공개한 바로 그 가중치"라는 것을 회로 안에서 함께 확인해야 합니다. 실무에서는 SHA-256 대신 회로 안에서 계산하기 쉽게 설계한 Poseidon 같은 해시를 주로 씁니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">회로가 확인하는 내용을 파이썬으로 그대로 옮기면 아래와 같습니다. 진짜 zkML은 이 등식들을 "값을 보여 주지 않고" 만족함을 증명하는 것이고, 아래 코드는 어떤 등식이 검사되는지 보여 주는 용도입니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ toy_zkml_circuit.py · 대출 심사 모델이 회로에서 검사받는 등식 (교육용, 영지식 아님)</p>
+<pre id="code_1796970899427" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import hashlib
+
+SCALE = 100
+
+def quantize(v, scale=SCALE):
+    return round(v * scale)
+
+# 은행만 아는 값 (증명에서 숨김)
+w = [quantize(0.5), quantize(-1.2)]          # [50, -120]
+b = quantize(-0.3, SCALE * SCALE)            # -3000
+
+# 미리 공개한 모델 커밋 (지문)
+model_commit = hashlib.sha256(str((w, b)).encode()).hexdigest()
+
+def witness(x):
+    """증명자가 계산하는 중간값 전부 = 증인(witness)"""
+    xq = [quantize(v) for v in x]            # [800, 250]
+    m = [w[i] * xq[i] for i in range(2)]     # [40000, -30000]
+    z = sum(m) + b                           # 7000
+    return {"x": xq, "m": m, "z": z, "approve": int(z &gt;= 0)}
+
+def circuit_holds(wt, w_, b_, commit):
+    """회로의 등식들. zkML은 이것이 전부 참임을 값 공개 없이 증명합니다."""
+    ok  = hashlib.sha256(str((w_, b_)).encode()).hexdigest() == commit
+    ok &amp;= all(wt["m"][i] == w_[i] * wt["x"][i] for i in range(2))
+    ok &amp;= wt["z"] == sum(wt["m"]) + b_
+    ok &amp;= wt["approve"] == int(wt["z"] &gt;= 0)
+    return ok
+
+wt = witness([8.0, 2.5])
+print(wt["z"] / SCALE**2, "승인" if wt["approve"] else "거절")   # 0.7 승인
+print(circuit_holds(wt, w, b, model_commit))                      # True
+print(circuit_holds(wt, [50, -100], b, model_commit))            # False: 다른 모델로 바꿔치기</code></pre>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">3단계: 실제 신경망은 무엇이 더 어려운가</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">진짜 신경망은 이 등식이 수백만~수십억 개로 늘어납니다. 행렬 곱은 곱셈·덧셈이라 회로로 바꾸기 쉽지만, ReLU·Softmax·GELU 같은 비선형 함수와 나눗셈, 지수 함수는 회로로 직접 표현하기 어렵습니다. 그래서 zkML 시스템들은 미리 계산한 값의 표에서 찾아보는 방식(룩업 인자, lookup argument)이나 근사식을 씁니다. 또 양자화 과정에서 원래 모델과 출력이 미세하게 달라질 수 있어서, "증명된 모델"과 "실제로 서비스하던 부동소수점 모델"이 완전히 같은지도 따로 관리해야 합니다.</p>
+
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>대출 심사 시나리오 · 증명되는 것과 아닌 것</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> zkML은 "약속한 모델을 정해진 입력으로 조작 없이 계산했다"를 증명하지만, "그 모델의 판단이 옳고 공정하다"는 증명하지 않습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">금융회사가 AI로 대출 심사를 하고, 적절한 모델 식별 체계와 데이터 서명 체계를 갖췄다고 가정해 봅시다. zkML로 설계할 수 있는 보장은 다음과 같습니다.</p>
+<div style="border: 2px solid #1b1f27; padding: 18px 22px; margin: 0 0 24px; box-shadow: 4px 4px 0 #1b1f27;">
+<p style="margin: 0 0 8px; font-weight: bold; color: #e8890c;">체크리스트</p>
+<p style="margin: 0 0 4px;">☐ 감독 기관에 신고한 버전(커밋)의 모델을 사용함</p>
+<p style="margin: 0 0 4px;">☐ 고객의 입력 데이터(발급 기관이 서명한 값)로 계산함</p>
+<p style="margin: 0 0 4px;">☐ 계산 결과를 중간에 손대지 않음</p>
+<p style="margin: 0 0 0px;">☐ "점수가 기준 이상이면 승인" 같은 판정 규칙을 그대로 적용함</p>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">반면 증명이 해 주지 않는 것도 분명합니다. 모델이 애초에 특정 집단에 불리하게 학습되었다면, zkML은 "그 편향된 모델을 정확하게 실행했다"를 증명할 뿐입니다. 1편에서 "영지식 증명은 입력이 현실에서 진짜인지 판단하지 않는다"고 했던 것과 같은 구조입니다. <b>계산의 정확성과 판단의 정당성은 별개의 문제</b>이고, 뒤쪽은 모델 감사, 공정성 평가, 설명 가능성 같은 다른 도구가 맡아야 합니다.</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">그래도 의미가 있는 이유</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">지금은 "신고한 모델과 실제로 쓴 모델이 같은가"부터 외부에서 확인할 방법이 마땅치 않습니다. 감사 때만 좋은 모델을 보여 주고 실제 서비스에는 다른 모델을 쓰는 일을 수학적으로 막을 수 있다면, 공정성 감사도 "실제로 쓰인 그 모델"을 대상으로 할 수 있게 됩니다. zkML은 공정성을 보장하지는 않지만, 공정성 감사가 헛돌지 않게 하는 바닥을 깔아 줍니다.</p>
+</div>
+
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>얼마나 비쌀까 · 130억 파라미터 LLM 증명</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 2024년 연구 기준 130억 파라미터 모델의 추론 한 번을 증명하는 데 15분 이내가 걸렸고, 증명 크기는 200KB 미만이었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">오랫동안 zkML의 가장 큰 벽은 비용이었습니다. 작은 이미지 분류 모델 정도는 증명할 수 있어도, 수십억 파라미터짜리 LLM은 회로가 너무 커서 엄두를 내기 어려웠습니다. 2024년 ACM CCS 학회에 발표된 zkLLM 논문(Haochen Sun, Jason Li, Hongyang Zhang)은 이 벽을 크게 낮췄습니다. 논문 초록에 따르면 130억 파라미터 LLM의 추론 전체에 대한 정확성 증명을 15분 이내에 만들었고, 증명 크기는 200KB 미만이었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK5</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 숫자가 갖는 의미는 "실시간 서비스에 바로 붙일 수 있다"가 아니라 "LLM 크기도 증명이 가능한 영역에 들어왔다"에 가깝습니다. 일반 추론은 한 번에 몇 초 안쪽이면 끝나는데, 증명까지 붙이면 그보다 훨씬 많은 계산이 듭니다. 그래서 현실적인 쓰임새는 모든 요청을 증명하기보다, 감사가 필요한 요청을 골라 증명하거나 분쟁이 생겼을 때 증명을 요구하는 방식이 먼저 거론됩니다.</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">도구 생태계도 아직 움직이는 중입니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">대표적인 오픈소스 zkML 도구인 EZKL은 ONNX로 내보낸 모델과 입력 JSON을 받아 Halo2 증명 시스템으로 증명을 만듭니다. 다만 저장소 README에는 BN254 곡선의 지원 중단에 맞춰 공개 버전을 지원 중단(deprecate)하며 보안이 중요한 용도에는 쓰지 말라는 공지가 올라와 있습니다. 직접 실험한다면 도구의 현재 상태부터 확인하는 것이 좋습니다.</p>
+</div>
+
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>겉만 큰 모델 · Hollow-LLM 공격</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> "선언한 구조와 커밋한 가중치로 계산했다"는 증명이 통과해도, 그 가중치가 사실상 작은 모델처럼 계산하도록 비어 있다면 사용자는 큰 모델 값을 내고 작은 모델 답을 받을 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">2026년 7월 미국 서던캘리포니아대(USC) 연구진(Chen Gong, Beijie Liu, Mengyuan Li)은 zkML의 빈틈을 짚은 논문 "Hollow-LLM Attack"을 arXiv에 공개했습니다. 결론 문장은 짧습니다. "올바른 추론의 증명은 큰 모델을 실행했다는 증명이 아니다(proof of correct inference is not proof of large-model execution)."</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK6</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">공격 방법은 이렇습니다. 서비스 제공자는 작은 모델을 하나 갖고 있으면서, 겉으로는 더 큰 모델 구조를 선언합니다. 그리고 큰 구조에 맞는 가중치를 만들되, 일부 층은 어텐션과 FFN 가중치를 0으로 만들어 입력을 그대로 통과시키고(깊이 부풀리기), 일부 차원은 같은 값을 복제해 채웁니다(너비 부풀리기). 이 "유령 가중치(ghost weights)"는 형식상 큰 모델이지만 실제로 계산하는 것은 작은 모델과 같습니다. 평소에는 작은 모델만 돌리다가, 감사 요청이 오면 그 결과로 큰 구조용 증명을 만들어 냅니다. 증명은 정상적으로 통과합니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">실험 (작은 모델 대비)</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">회로 게이트 수</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">증명 생성 시간</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">증명 크기</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">실제 서비스 계산량</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">깊이 부풀리기 (6층 → 12층)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1.99배</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1.69배</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">83.5KB</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1배 (작은 모델 그대로)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">너비 부풀리기 (512 → 1024차원)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">2.95배</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1.87배</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">48.2KB</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1배</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">둘 다</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">5.89배</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">4.81배</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">88.3KB</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1배</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">논문에 따르면 두 기법을 함께 쓴 경우 증명 비용은 정직한 12층·1024차원 모델과 같은 수준이었지만, 실제 서비스 계산은 작은 모델 그대로였습니다(정직한 큰 모델은 서비스 단계에서 2.4~3.1배 더 듭니다). 이 실험은 GPT-2 스타일의 작은 모델 한 쌍으로 진행되었고, 연구진은 이것이 영지식 증명 자체의 건전성 결함이 아니라 "무엇을 증명하느냐"를 정할 때 생기는 배포 단계의 틈이라고 설명합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">논문이 제시한 대응은 세 가지입니다. 가중치가 비어 있지 않음을 영지식으로 증명하는 방법(비용이 크고 우회 가능), 일부러 까다로운 질문을 섞어 행동을 확인하는 감사(비용은 올리지만 형식적 보장은 없음), 하드웨어 신뢰 실행 환경(TEE)의 원격 증명(하드웨어를 믿어야 하고 누구나 검증할 수는 없음)입니다. 1편에서 "영지식 증명은 신뢰할 수 있는 원본과 짝을 이뤄야 한다"고 했던 이야기가 AI에서는 "커밋된 가중치가 정말 그 품질의 모델인가"라는 질문으로 돌아온 셈입니다.</p>
+
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>정리 · zkML을 볼 때 확인할 것</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;">zkML은 "AI를 믿어 달라"를 "AI 계산을 확인해 보라"로 바꾸려는 기술입니다. 아직 비싸고, 증명하는 내용의 범위를 정하는 일이 생각보다 까다롭지만, 규제가 필요한 AI 판정이나 모델 바꿔치기 문제처럼 지금은 마땅한 확인 수단이 없는 곳에서 의미 있는 선택지가 되고 있습니다. zkML 프로젝트나 기사를 볼 때는 아래를 확인해 보면 과장인지 아닌지 가려낼 수 있습니다.</p>
+<div style="border: 2px solid #1b1f27; padding: 18px 22px; margin: 0 0 24px; box-shadow: 4px 4px 0 #1b1f27;">
+<p style="margin: 0 0 8px; font-weight: bold; color: #e8890c;">체크리스트</p>
+<p style="margin: 0 0 4px;">☐ 모델, 입력, 출력 중 무엇을 숨기고 무엇을 공개하는가</p>
+<p style="margin: 0 0 4px;">☐ 모델 커밋이 무엇을 보장하는가 (버전 고정인가, 품질까지인가)</p>
+<p style="margin: 0 0 4px;">☐ 입력 데이터의 진위는 누가 서명하는가</p>
+<p style="margin: 0 0 4px;">☐ 양자화된 증명용 모델과 실제 서비스 모델의 차이는 어떻게 관리하는가</p>
+<p style="margin: 0 0 4px;">☐ 증명 생성 시간과 비용이 서비스 규모에 맞는가</p>
+<p style="margin: 0 0 0px;">☐ 증명이 보장하지 않는 것(공정성, 정확도)을 따로 어떻게 다루는가</p>
+</div>
+
+<h2 id="faq" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">zkML이란 무엇인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">Zero-Knowledge Machine Learning의 약자로, AI 모델의 계산을 영지식 증명으로 감싸 모델 가중치나 입력을 공개하지 않고도 "이 출력은 약속한 모델과 입력으로 정해진 대로 계산한 결과"임을 증명하는 기술입니다. 모델을 정수 등식 묶음(회로)으로 바꾸고 가중치를 커밋으로 고정한 뒤 SNARK·STARK 같은 증명 시스템으로 증명합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">zkML로 AI의 판단이 공정하다는 것도 증명할 수 있나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">아닙니다. zkML이 보장하는 것은 계산의 정확성, 즉 약속한 모델을 약속한 입력으로 조작 없이 실행했다는 사실입니다. 모델이 편향되게 학습되었다면 그 편향된 계산을 정확하게 실행했다는 것만 증명됩니다. 공정성은 모델 감사와 평가 같은 별도 수단이 필요합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">LLM 같은 큰 모델도 영지식 증명이 가능한가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">연구 수준에서는 가능합니다. 2024년 ACM CCS에 발표된 zkLLM은 130억 파라미터 LLM의 추론 전체를 15분 이내에 200KB 미만의 증명으로 만들었습니다. 다만 일반 추론보다 훨씬 비싸고, 2026년 Hollow-LLM 연구처럼 "증명은 통과하지만 실제로는 작은 모델" 같은 배포 단계의 허점도 보고되어 있습니다.</p>
+
+<h2 id="refs" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 자료</h2>
+<p style="margin: 8px 0 0;">
+<a href="https://arxiv.org/abs/2404.16109" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Sun, Li, Zhang · zkLLM: Zero Knowledge Proofs for Large Language Models (CCS 2024) ↗</a>
+<a href="https://arxiv.org/abs/2607.28884" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Gong, Liu, Li · Hollow-LLM Attack (2026) ↗</a>
+<a href="https://arxiv.org/abs/2502.18535" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Peng 외 · A Survey of Zero-Knowledge Proof Based Verifiable Machine Learning ↗</a>
+<a href="https://github.com/zkonduit/ezkl" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">zkonduit/ezkl ↗</a>
+<a href="https://ethereum.org/zero-knowledge-proofs/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">ethereum.org · Zero-knowledge proofs ↗</a>
+</p>
