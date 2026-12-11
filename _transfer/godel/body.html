@@ -1,0 +1,543 @@
+<p>IMGMARK0</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">어떤 명제가 분명히 참인데, 우리가 쓰는 수학의 규칙을 아무리 열심히 적용해도 절대로 증명할 수 없다면 어떨까요?</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아직 아무도 증명 방법을 찾지 못했다는 이야기가 아닙니다. 수학자 전원이 수천 년 동안 매달리고, 미래의 슈퍼컴퓨터와 인공지능을 모두 동원해도 <b>그 수학 체계 안에는 증명 자체가 존재하지 않는다</b>는 이야기입니다. 1930년 가을, 스물네 살의 수학자 쿠르트 괴델(Kurt Gödel)은 일정한 조건을 갖춘 수학 체계라면 이런 명제가 반드시 생긴다는 사실을 증명했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><a href="https://dongseodong.tistory.com/112" style="color: #2357d9;">LLM 뚜껑 열기</a> 시리즈에서는 AI가 안에서 어떻게 계산하는지를, <a href="https://dongseodong.tistory.com/119" style="color: #2357d9;">영지식 증명 글</a>에서는 비밀을 숨긴 채 무언가가 참임을 증명하는 방법을 살펴봤습니다. 이번 글은 정반대 방향의 질문입니다. <b>증명이라는 도구 자체에는 어떤 한계가 있을까요?</b> 개발자에게 익숙한 비유와 직접 눌러 볼 수 있는 예제로 괴델의 두 정리를 따라가고, 마지막에는 이것이 AI와 양자컴퓨터의 한계와 어떻게 이어지는지 정리합니다.</p>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span>괴델의 제1 불완전성 정리: 자연수 산술을 표현할 수 있고 공리를 알고리즘으로 나열할 수 있는 무모순 체계에는, 그 체계 안에서 참이라고도 거짓이라고도 증명할 수 없는 명제가 반드시 있습니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span>비결은 수식과 증명을 숫자로 바꾸는 괴델 넘버링입니다. 수학이 숫자에 대해 말하면서 동시에 자기 자신의 증명에 대해서도 말하게 되고, 여기서 "나는 증명될 수 없다"는 문장이 만들어집니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span>억지로 만든 문장만의 문제가 아닙니다. 굿스타인 수열은 4로 시작하면 4, 26, 41, 60, 83으로 커지다가 결국 0이 되는데, 이 사실은 표준 산술 체계(PA) 안에서는 증명할 수 없습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">4</span>제2 정리는 체계가 자기 자신의 무모순성을 스스로 증명할 수 없다고 말합니다. 이 결과는 튜링의 정지 문제와 같은 뿌리를 가지며, AI도 양자컴퓨터도 넘지 못하는 계산 가능성의 경계로 이어집니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 완벽한 수학을 꿈꾼 사람들</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. '참'과 '증명할 수 있음'은 다릅니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 거짓말쟁이 역설에서 괴델 문장으로</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 괴델의 사고실험 · G를 어떻게 처리할까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 수식이 자기 자신을 말하는 법 · 괴델 넘버링</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. 개발자 관점에서 보는 증명 구조</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 제1 불완전성 정리 · 패치해도 끝나지 않는 이유</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. 평범한 숫자 문제에서도 생깁니다 · 굿스타인 정리</a></p>
+<p style="margin: 0 0 2px;"><a href="#s9" style="color: #2357d9; text-decoration: none;">9. 제2 불완전성 정리 · 스스로의 무모순성</a></p>
+<p style="margin: 0 0 2px;"><a href="#s10" style="color: #2357d9; text-decoration: none;">10. 그렇다면 인간은 컴퓨터보다 뛰어날까 · 루카스-펜로즈 논증</a></p>
+<p style="margin: 0 0 2px;"><a href="#s11" style="color: #2357d9; text-decoration: none;">11. AI와 소프트웨어에는 어떤 의미가 있을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s12" style="color: #2357d9; text-decoration: none;">12. 양자컴퓨터라면 이 한계를 넘을 수 있을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s13" style="color: #2357d9; text-decoration: none;">13. 흩어진 질문들을 한 줄로 이어 보면</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>완벽한 수학을 꿈꾼 사람들</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 20세기 초 수학자들은 모든 수학을 공리와 규칙 위에 세우고, 그 체계가 모순 없이 모든 질문에 답한다는 것을 증명하려 했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">19세기 말, 수학은 집합론의 역설들 때문에 흔들리고 있었습니다. 이를 바로잡기 위해 독일의 수학자 다비트 힐베르트(David Hilbert)는 1920년대에 거대한 계획을 내놓습니다. 흔히 <b>힐베르트 프로그램</b>이라고 부르는 이 계획의 목표는 두 가지였습니다. 수학 전체를 정확한 기호와 규칙으로 형식화하는 것, 그리고 그렇게 만든 체계에 모순이 없다는 것을 아주 확실한(유한한) 방법으로 증명하는 것입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">개발자에게 익숙한 말로 바꾸면, 수학을 하나의 거대한 프레임워크로 만들려는 시도였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이런 체계가 가질 수 있는 성질 가운데 특히 중요한 것이 세 가지입니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">성질</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">의미</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">개발자 비유</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">무모순성 (Consistency)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">어떤 명제와 그 부정을 동시에 증명할 수 없음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">같은 입력에 true와 false를 동시에 내지 않음</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">완전성 (Completeness)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모든 명제에 대해 그 명제나 그 부정 중 하나는 증명할 수 있음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">어떤 질문에도 "모름" 없이 답이 나옴</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">효과적 공리화</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">공리 목록을 알고리즘으로 나열할 수 있음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">설정 파일이 유한한 규칙으로 생성됨</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">수학자들이 원한 이상적인 체계는 모순이 없으면서, 모든 수학적 질문에 답을 주고, 그 규칙을 기계적으로 다룰 수 있는 체계였습니다. 힐베르트는 이 꿈을 확신했습니다. 1930년 9월 8일 쾨니히스베르크 강연에서 그는 이렇게 말합니다. "우리는 알아야 한다. 우리는 알게 될 것이다(Wir müssen wissen. Wir werden wissen)." 이 문장은 그의 묘비에도 새겨졌습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 바로 전날인 9월 7일, 같은 도시에서 열린 학회의 토론 자리에서 스물네 살의 괴델이 지나가듯 한 가지 결과를 언급합니다. 그 결과가 힐베르트의 꿈을 무너뜨린 첫 번째 불완전성 정리였습니다. 논문은 1931년 1월에 출판됐습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK2</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">괴델이 보인 것은 간단히 말해 이렇습니다. 기본적인 자연수 산술을 표현할 수 있을 만큼 강력한 체계는 무모순성, 완전성, 효과적 공리화를 <b>동시에</b> 가질 수 없습니다. 이것은 컴퓨터 성능이나 인간 지능의 한계가 아니라, <b>규칙으로 만든 체계 자체의 구조적 한계</b>입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK3</p>
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>'참'과 '증명할 수 있음'은 다릅니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 참은 실제로 성립한다는 뜻이고, 증명 가능은 정해진 규칙으로 도출할 수 있다는 뜻입니다. 괴델은 이 둘이 반드시 일치하지는 않는다는 것을 보였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">우리는 보통 두 말을 거의 같은 뜻으로 씁니다. 하지만 엄밀히는 다릅니다.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px;">
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">참 (True)</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">자연수의 세계에서 실제로 성립하는 명제입니다. 예를 들어 2 + 3 = 5.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">증명 가능 (Provable)</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">주어진 공리와 추론 규칙만 써서 유한한 단계로 도출할 수 있는 명제입니다.</p></div>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">2 + 3 = 5는 참이고, 일반적인 산술 체계에서 증명도 할 수 있습니다. 대부분의 경우 둘은 겹칩니다. 그래서 오랫동안 수학자들은 "참이면 언젠가는 증명할 수 있다"고 믿었습니다. 괴델은 이 믿음이 틀렸다는 것을 보였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">여기서 꼭 구분해야 할 것이 있습니다. "아직 증명하지 못했다"와 "증명할 수 없다는 것이 증명됐다"는 완전히 다른 말입니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">구분</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">의미</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">예</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">미해결 문제</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">증명이 있을 수도 있지만 아직 발견하지 못함</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">골드바흐 추측, 쌍둥이 소수 추측</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">증명 불가능한 명제</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">그 체계 안에는 증명이 존재하지 않음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">체계 T의 괴델 문장</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">독립적인 명제</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">그 체계에서 명제와 부정 모두 증명할 수 없음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">PA에서의 굿스타인 정리, ZFC에서의 연속체 가설</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">그렇다면 괴델은 어떻게 "증명할 수 없는 참인 명제"를 실제로 찾아냈을까요? 출발점은 아주 오래된 말장난입니다.</p>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>거짓말쟁이 역설에서 괴델 문장으로</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 괴델은 "이 문장은 거짓이다"의 '거짓'을 '증명할 수 없다'로 바꿨습니다. 그러면 역설이 아니라 체계의 한계가 드러납니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">유명한 거짓말쟁이 역설부터 보겠습니다.</p>
+<blockquote style="margin: 28px 0; padding: 4px 0 4px 20px; border-left: 4px solid #2357d9; font-size: 18px; font-weight: bold; line-height: 1.6;">이 문장은 거짓이다.</blockquote>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 문장이 참이라고 하면, 내용대로 거짓이어야 합니다. 거짓이라고 하면, "나는 거짓이다"라는 주장이 틀렸으니 참이어야 합니다. 어느 쪽을 골라도 모순이 생깁니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">괴델의 발상은 여기서 단어 하나를 바꾸는 것이었습니다. '거짓이다'를 '증명할 수 없다'로 바꿉니다. 어떤 수학 체계를 T라고 부르고, 그 안에 다음과 같은 뜻을 가진 명제 G를 만들어 넣습니다.</p>
+<blockquote style="margin: 28px 0; padding: 4px 0 4px 20px; border-left: 4px solid #2357d9; font-size: 18px; font-weight: bold; line-height: 1.6;">G: 이 명제는 체계 T 안에서 증명할 수 없다.</blockquote>
+<p style="margin: 0 0 16px; line-height: 1.85;">'참/거짓'은 문장의 의미에 관한 말이라 체계 안에서 직접 다루기 어렵습니다. 하지만 '증명할 수 있다/없다'는 규칙에 맞는 기호열이 존재하느냐의 문제라서, 뒤에서 보듯 숫자에 관한 명제로 바꿀 수 있습니다. 이 차이 덕분에 역설이 체계 안으로 들어올 수 있게 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK5</p>
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>괴델의 사고실험 · G를 어떻게 처리할까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 체계가 무모순이라면 G를 증명할 수 없고, 그렇다면 G가 말하는 내용은 사실이므로 G는 참입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">여러분이 체계 T를 설계한 개발자라고 해 보겠습니다. T에 "G를 증명하라"는 요청이 들어왔습니다. 가능한 결과는 세 가지뿐입니다. 아래에서 하나씩 눌러 보시기 바랍니다.</p>
+<div id="sd-choice" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #be185d; font-weight: bold;">직접 해 보기 · 괴델의 사고실험</div>
+<div style="margin: 0 0 14px; font-size: 17px; font-weight: bold; color: #1b1f27;">명제 G: "나는 체계 T에서 증명될 수 없다." 체계 T는 G를 어떻게 처리할까요?</div>
+<div class="sd-static">
+<div style="border-left: 4px solid #e8890c; background: #fff4e5; padding: 12px 16px; margin: 0 0 10px; border-radius: 0 10px 10px 0; line-height: 1.75;"><b>A. G를 증명한다</b><br>T가 G를 증명했다면 그 증명은 실제로 존재합니다. 증명 검사는 기계적인 계산이라 T는 "G의 증명이 있다"도 증명할 수 있습니다. 그런데 G 자신은 "G의 증명은 없다"고 말합니다. T가 서로 반대되는 두 명제를 모두 증명했으니 <b>T는 모순</b>입니다.</div>
+<div style="border-left: 4px solid #e8890c; background: #fff4e5; padding: 12px 16px; margin: 0 0 10px; border-radius: 0 10px 10px 0; line-height: 1.75;"><b>B. G가 거짓임을 증명한다</b><br>¬G는 "G의 증명이 있다"는 뜻입니다. 하지만 T가 무모순이면 G의 증명은 실제로 없으므로(A에서 봤듯이), T는 사실이 아닌 존재 명제를 증명한 셈입니다. 괴델은 이런 경우를 ω-무모순성이라는 조건으로 막았고, 1936년 로서는 이 조건 없이도 막는 방법을 찾았습니다.</div>
+<div style="border-left: 4px solid #2357d9; background: #eef3ff; padding: 12px 16px; margin: 0; border-radius: 0 10px 10px 0; line-height: 1.75;"><b>C. 어느 쪽도 증명하지 못한다</b><br>남는 유일한 선택지입니다. 그런데 G가 증명되지 않는다면 G가 한 말("나는 증명될 수 없다")은 사실이므로 <b>G는 참</b>입니다. 참인데 T 안에서 증명할 수 없는 명제가 생겼습니다. 이것이 불완전성입니다.</div>
+</div>
+<div style="margin: 12px 0 0; font-size: 12px; color: #8b95a1;">논리의 직관을 잡기 위한 사고실험입니다. 엄밀한 조건은 아래 상자에 정리했습니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-choice');if(!box)return;var st=box.querySelector('.sd-static');var cards=st.children;var labs=['A. G를 증명한다','B. G가 거짓임을 증명한다','C. 어느 쪽도 증명하지 못한다'];
+var w=document.createElement('div');var bar=document.createElement('div');bar.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px';
+var out=document.createElement('div');out.style.cssText='min-height:120px';
+labs.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='color:#1b1f27;flex:1 1 200px;padding:12px 14px;border:2px solid #1b1f27;background:#fff;font-size:15px;font-weight:bold;cursor:pointer;border-radius:10px;box-shadow:3px 3px 0 #1b1f27;font-family:inherit';
+b.onclick=function(){Array.prototype.forEach.call(bar.children,function(x){x.style.background='#fff';x.style.color='#1b1f27'});b.style.background=i==2?'#2357d9':'#e8890c';b.style.color='#fff';out.innerHTML='';var c=cards[i].cloneNode(true);c.style.margin='0';out.appendChild(c);};bar.appendChild(b);});
+var hint=document.createElement('div');hint.style.cssText='padding:14px 16px;border:1px dashed #c9d2e3;border-radius:10px;color:#5b6474;font-size:14px';hint.textContent='위 버튼 중 하나를 골라 보시기 바랍니다. 각 선택이 어떤 결과로 이어지는지 보여 드립니다.';out.appendChild(hint);
+w.appendChild(bar);w.appendChild(out);box.insertBefore(w,st);st.style.display='none';})();</script>
+<p style="margin: 0 0 16px; line-height: 1.85;">정리하면, 체계가 무모순인 한 G는 증명되지 않고, 그래서 G의 내용("나는 증명될 수 없다")은 사실이 됩니다. 거짓말쟁이 역설은 참과 거짓 사이에서 모순을 일으키지만, 괴델 문장은 <b>무모순성을 지키려면 증명 능력에 빈틈이 있어야 한다</b>는 사실을 보여 줍니다.</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">엄밀하게 말하면</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">괴델의 원래 증명에서 "G를 증명할 수 없다"는 결론은 무모순성만으로 얻습니다. 하지만 "G의 부정도 증명할 수 없다"는 결론에는 ω-무모순성이라는 조금 더 강한 조건이 쓰였습니다. 1936년 존 바클리 로서(J. Barkley Rosser)가 문장을 살짝 바꾼 로서 문장("내 부정에 대한 더 짧은 증명이 없다면, 나에 대한 증명도 없다")을 써서 보통의 무모순성만으로 불완전성을 보일 수 있게 개선했습니다.</p>
+</div>
+
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>수식이 자기 자신을 말하는 법 · 괴델 넘버링</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 괴델은 기호, 수식, 증명을 전부 자연수로 바꿨습니다. 그러면 숫자에 관한 수학이 곧 수식과 증명에 관한 수학이 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">개인적으로 괴델의 정리에서 가장 흥미로운 부분이 여기입니다. 지금까지는 "이 명제는 증명할 수 없다"를 우리말로 썼습니다. 그런데 산술 체계의 언어에는 자연수, 덧셈, 곱셈, 등호, 논리 기호 정도밖에 없습니다. '이 명제'나 '증명' 같은 단어는 없습니다. 수식이 어떻게 자기 자신을 가리킬 수 있을까요?</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">괴델의 답은 <b>수식 자체를 숫자로 바꾸는 것</b>이었습니다. 원리를 보기 위해 교육용으로 아주 작은 기호 표를 만들어 보겠습니다. (괴델이 실제로 쓴 번호 체계와는 다릅니다.)</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">기호</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">0</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">1</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">2</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">+</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">=</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">¬ (부정)</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">∃ (존재한다)</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">x</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">번호</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">2</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">3</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">4</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">5</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">6</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">7</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">8</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 표대로 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">1+1=2</code>를 바꾸면 기호 번호 배열 2, 4, 2, 5, 3이 됩니다. 이제 이 배열을 숫자 하나로 합칩니다. k번째 기호의 번호를 k번째 소수의 지수로 올려서 모두 곱하는 방식입니다.</p>
+<div style="background: #fdf2f8; border: 1px solid #f9c6e0; border-radius: 14px; padding: 18px 22px; margin: 22px 0; text-align: center;"><p style="margin: 0 0 6px; font-size: 13px; color: #9d174d; font-weight: bold;">1+1=2의 괴델 수</p><p style="margin: 0; font-size: 21px; color: #1b1f27; font-family: 'Times New Roman', serif; line-height: 1.6;">2<sup>2</sup> × 3<sup>4</sup> × 5<sup>2</sup> × 7<sup>5</sup> × 11<sup>3</sup> = 4 × 81 × 25 × 16,807 × 1,331 = <b>181,197,947,700</b></p></div>
+<p>IMGMARK6</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">왜 하필 소수의 거듭제곱일까요? <b>소인수분해는 한 가지 방법으로만 됩니다</b>(산술의 기본 정리). 181,197,947,700을 소인수분해하면 반드시 2², 3⁴, 5², 7⁵, 11³이 나오고, 지수만 읽으면 2, 4, 2, 5, 3, 즉 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">1+1=2</code>가 그대로 복원됩니다. 서로 다른 수식이 같은 숫자가 될 일이 없으니, 숫자가 곧 수식의 고유 주소가 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아래 상자에서 직접 수식을 만들어 인코딩하고, 숫자를 넣어 다시 수식으로 풀어 볼 수 있습니다.</p>
+<div id="sd-godel" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe;">
+<div style="margin: 0 0 10px; font-size: 13px; color: #be185d; font-weight: bold;">직접 해 보기 · 괴델 수 인코더 / 디코더</div>
+<div class="sd-static" style="line-height: 1.8; font-size: 15px;">
+<div style="padding: 10px 0; border-top: 1px solid #e3e6eb;"><b>¬1=2</b> (1은 2가 아니다) → 번호 6, 2, 5, 3 → 2<sup>6</sup> × 3<sup>2</sup> × 5<sup>5</sup> × 7<sup>3</sup> = <b>617,400,000</b></div>
+<div style="padding: 10px 0; border-top: 1px solid #e3e6eb;"><b>x+0=x</b> → 번호 8, 4, 1, 5, 8 → 2<sup>8</sup> × 3<sup>4</sup> × 5<sup>1</sup> × 7<sup>5</sup> × 11<sup>8</sup> = <b>373,531,016,640,418,560</b></div>
+<div style="padding: 10px 0; border-top: 1px solid #e3e6eb;">거꾸로 617,400,000을 소인수분해하면 2<sup>6</sup> · 3<sup>2</sup> · 5<sup>5</sup> · 7<sup>3</sup>이 나오고, 지수 6, 2, 5, 3을 기호로 읽으면 다시 ¬1=2입니다.</div>
+</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-godel');if(!box)return;var st=box.querySelector('.sd-static');
+var S=['0','1','2','+','=','¬','∃','x'];var P=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n,41n,43n,47n,53n];var PS=['2','3','5','7','11','13','17','19','23','29','31','37','41','43','47','53'];
+var cur=['1','+','1','=','2'];
+function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+var w=document.createElement('div');
+w.innerHTML='<div style="font-size:14px;color:#5b6474;margin:0 0 8px">1. 기호를 눌러 수식을 만들면 괴델 수가 바로 계산됩니다. (최대 16기호)</div>'+
+'<div class="k" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px"></div>'+
+'<div class="f" style="font-size:28px;font-weight:bold;letter-spacing:4px;min-height:44px;padding:6px 12px;border:2px solid #1b1f27;border-radius:10px;background:#fff;font-family:monospace"></div>'+
+'<div class="c" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0"></div>'+
+'<div style="font-size:13px;color:#5b6474">괴델 수</div><div class="n" style="font-size:20px;font-weight:bold;color:#be185d;word-break:break-all;line-height:1.5"></div>'+
+'<div style="height:1px;background:#e3e6eb;margin:18px 0 14px"></div>'+
+'<div style="font-size:14px;color:#5b6474;margin:0 0 8px">2. 거꾸로, 숫자를 넣으면 소인수분해해서 수식으로 되돌립니다.</div>'+
+'<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="di" value="617400000" style="color:#1b1f27;background:#fff;flex:1 1 220px;font-size:16px;padding:8px 10px;border:1px solid #c9d2e3;border-radius:8px;font-family:monospace"><button type="button" class="db" style="padding:8px 16px;border:2px solid #1b1f27;background:#2357d9;color:#fff;font-weight:bold;border-radius:8px;cursor:pointer;font-family:inherit">디코딩</button></div>'+
+'<div class="do" style="margin:10px 0 0;font-size:15px;line-height:1.7"></div>';
+box.insertBefore(w,st);st.style.display='none';
+var K=w.querySelector('.k'),F=w.querySelector('.f'),C=w.querySelector('.c'),N=w.querySelector('.n');
+function btn(t,bg,fn){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='color:#1b1f27;min-width:44px;padding:8px 10px;font-size:18px;font-weight:bold;border:2px solid #1b1f27;border-radius:8px;background:'+bg+';cursor:pointer;font-family:inherit';b.onclick=fn;K.appendChild(b);}
+S.forEach(function(s){btn(s,'#fff',function(){if(cur.length<16){cur.push(s);draw();}});});
+btn('←','#fff4e5',function(){cur.pop();draw();});btn('지우기','#fff4e5',function(){cur=[];draw();});
+function draw(){F.textContent=cur.join('')||' ';C.innerHTML='';var g=1n;
+cur.forEach(function(s,i){var id=S.indexOf(s)+1;g*=P[i]**BigInt(id);var d=document.createElement('div');d.style.cssText='text-align:center;border:1px solid #d6e0fb;background:#eef3ff;border-radius:8px;padding:4px 8px;min-width:52px';d.innerHTML='<div style="font-size:18px;font-weight:bold">'+s+'</div><div style="font-size:12px;color:#5b6474">번호 '+id+'</div><div style="font-size:14px;color:#2357d9;font-weight:bold">'+PS[i]+'<sup>'+id+'</sup></div>';C.appendChild(d);});
+N.textContent=cur.length?fmt(g)+'  ('+g.toString().length+'자리)':'(비어 있음)';}
+w.querySelector('.db').onclick=function(){var o=w.querySelector('.do');var v=w.querySelector('.di').value.replace(/[^0-9]/g,'');if(!v){o.textContent='숫자를 넣어야 합니다.';return;}
+var g=BigInt(v),out=[],parts=[];if(g<2n){o.textContent='1보다 큰 수를 넣어야 합니다.';return;}
+for(var i=0;i<P.length&&g>1n;i++){var e=0;while(g%P[i]===0n){g/=P[i];e++;}if(e<1||e>8){o.innerHTML='<b style="color:#e8890c">올바른 괴델 수가 아닙니다.</b> '+PS[i]+'의 지수가 '+e+'입니다. 연속한 소수 2, 3, 5, 7…의 지수가 모두 1~8이어야 기호로 읽을 수 있습니다.';return;}parts.push(PS[i]+'<sup>'+e+'</sup>');out.push(S[e-1]);}
+if(g>1n){o.innerHTML='<b style="color:#e8890c">올바른 괴델 수가 아닙니다.</b> 앞쪽 소수로 나누고 남은 인수 '+fmt(g)+'가 있습니다.';return;}
+o.innerHTML='소인수분해: '+parts.join(' × ')+'<br>지수를 기호로 읽으면 <b style="font-size:22px;color:#be185d;font-family:monospace">'+out.join('')+'</b>';};
+draw();w.querySelector('.db').onclick();})();</script>
+<p style="margin: 0 0 16px; line-height: 1.85;">같은 계산을 코드로 쓰면 이렇습니다. 실행하면 181197947700과 1+1=2가 그대로 나옵니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ godel_number.py · 인코딩과 디코딩</p>
+<pre id="code_1796978491726" class="python" data-ke-language="python" data-ke-type="codeblock"><code>SYM = {"0": 1, "1": 2, "2": 3, "+": 4, "=": 5, "¬": 6, "∃": 7, "x": 8}
+INV = {v: k for k, v in SYM.items()}
+
+def primes():
+    n = 2
+    while True:
+        if all(n % p for p in range(2, int(n ** 0.5) + 1)):
+            yield n
+        n += 1
+
+def encode(formula: str) -&gt; int:
+    g = 1
+    for p, ch in zip(primes(), formula):
+        g *= p ** SYM[ch]          # k번째 소수 ^ (k번째 기호 번호)
+    return g
+
+def decode(g: int) -&gt; str:
+    out = []
+    for p in primes():
+        if g == 1:
+            break
+        e = 0
+        while g % p == 0:          # 이 소수로 몇 번 나눠지는지 = 기호 번호
+            g //= p
+            e += 1
+        out.append(INV[e])
+    return "".join(out)
+
+n = encode("1+1=2")
+print(n)            # 181197947700
+print(decode(n))    # 1+1=2</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;"><a href="https://dongseodong.tistory.com/112" style="color: #2357d9;">LLM 뚜껑 열기 1편</a>에서 본 토크나이저도 글자를 숫자 ID로 바꿨습니다. 발상은 닮았지만 목적이 다릅니다. 토크나이저의 ID는 모델이 의미를 학습하기 위한 입력이고, 괴델 수는 수식과 증명을 <b>산술로 계산할 수 있는 대상</b>으로 만들기 위한 장치입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">같은 방법으로 수식 여러 줄로 이루어진 <b>증명 전체</b>도 숫자 하나로 바꿀 수 있습니다. 그러면 놀라운 일이 생깁니다. 수학은 원래 숫자에 관해 이야기하는 학문인데, 수식과 증명이 숫자가 되었으니 <b>수학이 숫자에 대해 말하면서 동시에 자기 자신의 수식과 증명에 대해서도 말할 수 있게</b> 됩니다. 오늘날 프로그래머에게는 "코드도 데이터다"라는 생각이 자연스럽지만, 괴델은 컴퓨터가 등장하기 전인 1931년에 이 자기참조 구조를 수학 안에 구현했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK7</p>
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>개발자 관점에서 보는 증명 구조</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 증명을 검사하는 일은 항상 끝나는 계산이지만, 증명이 없다는 것을 확인하는 일은 끝나지 않을 수 있습니다. 괴델은 이 비대칭 위에 자기참조 문장을 세웠습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">체계 T에 다음과 같은 증명 검사 함수가 있다고 해 보겠습니다. 숫자 proofId가 statementId 명제의 올바른 증명을 인코딩하고 있는지 확인하는 함수입니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 개념 코드 · 증명 검사기</p>
+<pre id="code_1796978491727" class="java" data-ke-language="java" data-ke-type="codeblock"><code>// 증명 한 개를 검사: 각 줄이 공리이거나 앞 줄에서 규칙으로 나왔는지 확인
+// 유한한 기호열을 한 줄씩 보는 일이라 언제나 끝난다
+boolean isValidProof(BigInteger proofId, BigInteger statementId);
+
+// 증명이 "존재하는지" 묻기: 모든 후보를 차례로 검사
+boolean existsProof(BigInteger statementId) {
+    for (BigInteger p = ONE; ; p = p.add(ONE)) {
+        if (isValidProof(p, statementId)) return true;   // 찾으면 끝
+    }
+    // 증명이 없다면? 이 반복문은 영원히 끝나지 않는다
+}</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">공리를 알고리즘으로 나열할 수 있는 체계라면 isValidProof는 숫자에 대한 계산이므로, 적절한 인코딩을 쓰면 이 관계를 산술 공식 하나로 표현할 수 있습니다. 그러면 "어떤 수 p가 있어서 p가 statementId의 증명이다"라는 말, 즉 <b>Prov<sub>T</sub>(x)</b>도 산술 공식이 됩니다. 다만 두 함수는 성격이 전혀 다릅니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">하려는 일</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">계산으로 가능한가</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">주어진 증명이 올바른지 검사</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">가능 (항상 끝남)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">증명이 있을 때 그 증명 찾기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">가능 (차례로 탐색하면 언젠가 찾음)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">증명이 없는 경우까지 항상 끝나며 판정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">충분히 강한 무모순 산술 체계에서는 불가능</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">이제 괴델은 대각화 보조정리(Diagonal Lemma)라는 기법으로, 다음 관계를 만족하는 문장 G를 실제로 만들어 냅니다.</p>
+<div style="background: #fdf2f8; border: 1px solid #f9c6e0; border-radius: 14px; padding: 18px 22px; margin: 22px 0; text-align: center;"><p style="margin: 0 0 6px; font-size: 13px; color: #9d174d; font-weight: bold;">괴델 문장의 정체</p><p style="margin: 0; font-size: 21px; color: #1b1f27; font-family: 'Times New Roman', serif; line-height: 1.6;">G ⟷ ¬ Prov<sub>T</sub>( ⌜G⌝ )</p></div>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">기호</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">의미</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">G</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">괴델 문장</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">⌜G⌝</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">G를 인코딩한 숫자 (G의 괴델 수)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Prov<sub>T</sub></td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">체계 T에서 증명 가능하다는 것을 표현하는 산술 공식</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">¬</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">논리적 부정</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">⟷</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">양쪽이 T 안에서 논리적으로 동치임</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">풀어 읽으면 "나를 인코딩한 숫자에 해당하는 명제는 체계 T에서 증명될 수 없다"입니다. 말장난처럼 보이지만, 실제로는 자연수와 덧셈, 곱셈, 논리 기호로만 쓰인 엄밀한 산술 명제입니다. 자기 자신의 번호가 식 안에 들어가는 문장을 어떻게 만드는지가 대각화의 핵심인데, 프로그래머에게는 <b>자기 자신의 소스 코드를 출력하는 프로그램(콰인, Quine)</b>을 떠올리면 가장 가깝습니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ quine.py · 자기 자신을 출력하는 두 줄</p>
+<pre id="code_1796978491728" class="python" data-ke-language="python" data-ke-type="codeblock"><code>s = 's = %r\nprint(s %% s)'
+print(s % s)</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 두 줄을 실행하면 정확히 이 두 줄이 출력됩니다. 문자열 s는 "나머지 코드의 틀"이고, s % s는 그 틀 안에 자기 자신을 끼워 넣습니다. 대각화 보조정리도 같은 구조입니다. "x번 수식에 x 자신을 대입한 결과는 증명할 수 없다"는 틀을 만들고, 그 틀의 번호를 틀 자신에게 넣으면 자기 자신에 대해 말하는 문장 G가 완성됩니다.</p>
+
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>제1 불완전성 정리 · 패치해도 끝나지 않는 이유</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> G를 공리로 추가하면 그 문제는 풀리지만, 새 체계에는 새 괴델 문장이 생깁니다. 모든 질문에 답하는 최종 버전은 만들 수 없습니다.</p>
+<div style="border: 2px solid #1b1f27; padding: 20px 24px; margin: 26px 0; box-shadow: 5px 5px 0 #EC4899;">
+<p style="margin: 0 0 8px; font-size: 13px; letter-spacing: 1px; color: #be185d; font-weight: bold;">FIRST INCOMPLETENESS THEOREM · 1931 (로서 개선 1936)</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.8; color: #1b1f27;">기본적인 자연수 산술을 표현할 수 있고, 효과적으로 공리화된 무모순 형식 체계는 불완전합니다. 즉, 그 체계 안에서 참이라고도 거짓이라고도 증명할 수 없는 명제가 반드시 존재합니다.</p>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">여기서 개발자라면 바로 이런 생각이 듭니다. <b>"증명할 수 없는 G를 찾았으면 그냥 공리에 추가하면 되지 않나?"</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">맞습니다. 그렇게 할 수 있습니다. T가 무모순이면 G는 참이므로, G를 새 공리로 넣은 T + G도 무모순이고 기존 문제는 해결됩니다. 그런데 T + G도 여전히 산술을 표현하고 공리를 나열할 수 있는 체계입니다. 그러니 정리가 그대로 적용되고, <b>T + G에 대한 새로운 괴델 문장</b>이 생깁니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK8</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">버전</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">추가한 공리</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">새로 생기는 한계</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">T v1.0</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">기존 공리</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">G₀ 증명 불가능</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">T v2.0</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">G₀ 추가</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">G₁ 증명 불가능</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">T v3.0</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">G₁ 추가</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">G₂ 증명 불가능</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">T v4.0</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">G₂ 추가</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">G₃ 증명 불가능</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">무한히 많은 G를 한꺼번에 넣으면 어떨까요? 그 목록을 알고리즘으로 만들 수 있다면 그 체계 역시 효과적으로 공리화된 체계라서 또 새 G가 생깁니다. 반대로 "참인 산술 명제 전부"를 공리로 넣으면 완전해지기는 하지만, 그 공리 목록은 어떤 알고리즘으로도 나열할 수 없어서 증명을 기계적으로 검사할 수 없게 됩니다. 결국 버그 하나를 고치면 다른 버그가 생기는 문제가 아니라, <b>모든 질문에 답하는 최종 버전이라는 개념 자체에 구조적인 제약</b>이 있는 것입니다.</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">모든 체계가 불완전한 것은 아닙니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">정리에는 "자연수 산술을 표현할 만큼 강하다"는 조건이 붙습니다. 1929년 모이제스 프레스버거(Mojżesz Presburger)가 다룬, 곱셈 없이 덧셈만 있는 자연수 체계(프레스버거 산술)는 완전하고 결정 가능합니다. 대신 곱셈이 없어서 표현할 수 있는 것이 크게 제한됩니다. 괴델 넘버링에 곱셈과 거듭제곱이 필요했다는 점을 떠올리면 이 차이가 이해됩니다.</p>
+</div>
+
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">8</span>평범한 숫자 문제에서도 생깁니다 · 굿스타인 정리</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 굿스타인 수열은 모든 시작 숫자에서 결국 0이 되지만, 이 사실은 표준 산술 체계 PA 안에서는 증명할 수 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">여기까지 읽으면 "자기 자신을 가리키도록 일부러 꼬아 만든 문장이라 생긴 특이한 현상 아닌가" 싶을 수 있습니다. 그런데 자기참조와 전혀 관계없어 보이는 평범한 숫자 놀이에서도 같은 현상이 발견됐습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">게임 규칙</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">숫자 하나를 정하고 다음을 반복합니다.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px;">
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">1. 쓰기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">숫자를 현재 밑(처음은 2)의 거듭제곱 합으로 씁니다. 지수도, 지수의 지수도 끝까지 같은 밑으로 씁니다. (유전적 표기)</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">2. 밑 올리기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">식에 나오는 밑을 모두 1씩 키웁니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">3. 1 빼기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">계산한 값에서 1을 뺍니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">4. 반복</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">0이 될 때까지 1~3을 되풀이합니다.</p></div>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">4로 시작해 보겠습니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">단계</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">밑</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">유전적 표기</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">값</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">시작</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">2</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">2<sup>2</sup></td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">4</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">1회</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">3</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">3<sup>3</sup> − 1 = 2·3<sup>2</sup> + 2·3 + 2</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">26</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">2회</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">4</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">2·4<sup>2</sup> + 2·4 + 2 − 1 = 2·4<sup>2</sup> + 2·4 + 1</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">41</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">3회</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">5</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">2·5<sup>2</sup> + 2·5 + 1 − 1 = 2·5<sup>2</sup> + 2·5</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">60</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">4회</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">6</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">2·6<sup>2</sup> + 2·6 − 1 = 2·6<sup>2</sup> + 6 + 5</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">83</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">5회</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">7</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">2·7<sup>2</sup> + 7 + 5 − 1 = 2·7<sup>2</sup> + 7 + 4</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">109</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">매번 1을 빼는데도 밑이 커지는 효과가 더 커서 값이 계속 늘어납니다. 그런데 <b>어떤 자연수로 시작해도 이 수열은 반드시 0에 도달합니다.</b> 이것이 1944년 루벤 굿스타인(Reuben Goodstein)이 증명한 굿스타인 정리입니다. 4에서 시작한 수열이 0에 닿는 것은 무려 3·2<sup>402,653,211</sup> − 3번째 단계입니다. 10<sup>10<sup>8</sup></sup>번째 항보다도 한참 뒤입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아래 상자에서 시작 숫자를 고르고 한 단계씩 넘겨 보시기 바랍니다. 3으로 시작하면 다섯 단계 만에 0이 되고, 4로 시작하면 한동안 계속 커집니다. 오른쪽 열의 서수 표기를 함께 보시면 다음 절의 비밀이 보입니다.</p>
+<div id="sd-goodstein" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe;">
+<div style="margin: 0 0 10px; font-size: 13px; color: #be185d; font-weight: bold;">직접 해 보기 · 굿스타인 수열 스텝퍼</div>
+<div class="sd-static" style="line-height: 1.8; font-size: 15px;">
+<div style="padding: 10px 0; border-top: 1px solid #e3e6eb;"><b>3으로 시작:</b> 3 → 3 → 3 → 2 → 1 → 0 (다섯 단계 만에 끝)</div>
+<div style="padding: 10px 0; border-top: 1px solid #e3e6eb;"><b>4로 시작 (값):</b> 4 → 26 → 41 → 60 → 83 → 109 → 139 → 173 → 211 → 253 → …</div>
+<div style="padding: 10px 0; border-top: 1px solid #e3e6eb;"><b>4로 시작 (서수):</b> ω<sup>ω</sup> &gt; ω<sup>2</sup>·2+ω·2+2 &gt; ω<sup>2</sup>·2+ω·2+1 &gt; ω<sup>2</sup>·2+ω·2 &gt; ω<sup>2</sup>·2+ω+5 &gt; … (매번 작아짐)</div>
+</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-goodstein');if(!box)return;var st=box.querySelector('.sd-static');
+function bump(n,b){var t=0n,e=0n;while(n>0n){var c=n%b;if(c>0n)t+=c*(b+1n)**bump(e,b);n/=b;e++;}return t;}
+function terms(n,b){var r=[],e=0n;while(n>0n){var c=n%b;if(c>0n)r.push([e,c]);n/=b;e++;}return r.reverse();}
+function rep(n,b,om){if(n===0n)return '0';if(!om&&n<b)return n.toString();var s=om?'ω':b.toString();
+return terms(n,b).map(function(t){var e=t[0],c=t[1];if(e===0n)return c.toString();var p=e===1n?s:s+'<sup>'+rep(e,b,om)+'</sup>';
+if(c===1n)return p;return om?p+'·'+c:c+'·'+p;}).join(' + ');}
+function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+var start=4n,n,b,k,hist;
+var w=document.createElement('div');
+w.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px"><span style="font-size:14px;color:#5b6474">시작 숫자</span><span class="s" style="display:flex;gap:6px"></span>'+
+'<span style="flex:1"></span><span class="a" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>'+
+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">'+
+'<div style="border:1px solid #e3e6eb;border-radius:10px;padding:10px 14px;background:#fff"><div style="font-size:12px;color:#5b6474">단계 · 밑</div><div class="kb" style="font-size:20px;font-weight:bold"></div></div>'+
+'<div style="border:1px solid #f3dfa6;border-radius:10px;padding:10px 14px;background:#fff8e6"><div style="font-size:12px;color:#7a4d00">값 (자연수)</div><div class="v" style="font-size:22px;font-weight:bold;color:#e8890c;word-break:break-all"></div></div></div>'+
+'<div style="border:1px solid #e3e6eb;border-radius:10px;padding:10px 14px;margin:10px 0 0;background:#fff"><div style="font-size:12px;color:#5b6474">유전적 표기 (밑 b)</div><div class="h" style="font-size:19px;line-height:1.8"></div></div>'+
+'<div style="border:1px solid #f9c6e0;border-radius:10px;padding:10px 14px;margin:10px 0 0;background:#fdf2f8"><div style="font-size:12px;color:#9d174d">밑을 ω로 바꾼 서수 (매 단계 반드시 작아짐)</div><div class="o" style="font-size:19px;line-height:1.8;font-weight:bold;color:#be185d"></div></div>'+
+'<div style="font-size:12px;color:#5b6474;margin:12px 0 4px">최근 값의 변화 (막대는 자연수 값)</div><div class="g" style="display:flex;align-items:flex-end;gap:3px;height:90px;border-bottom:1px solid #c9d2e3"></div>'+
+'<div class="m" style="font-size:13px;color:#5b6474;margin:8px 0 0;min-height:20px"></div>';
+box.insertBefore(w,st);st.style.display='none';
+function B(t,fn,bg){var x=document.createElement('button');x.type='button';x.textContent=t;x.style.cssText='color:#1b1f27;padding:7px 12px;font-size:14px;font-weight:bold;border:2px solid #1b1f27;border-radius:8px;background:'+(bg||'#fff')+';cursor:pointer;font-family:inherit';x.onclick=fn;return x;}
+var SS=w.querySelector('.s'),AA=w.querySelector('.a');
+[1n,2n,3n,4n].forEach(function(v){var x=B(v.toString(),function(){start=v;reset();});x.dataset.v=v.toString();SS.appendChild(x);});
+AA.appendChild(B('다음 단계 →',function(){go(1);},'#ffe7f3'));AA.appendChild(B('+10',function(){go(10);}));AA.appendChild(B('+100',function(){go(100);}));AA.appendChild(B('처음으로',function(){reset();},'#fff4e5'));
+function reset(){n=start;b=2n;k=0;hist=[n];Array.prototype.forEach.call(SS.children,function(x){x.style.background=x.dataset.v===start.toString()?'#1b1f27':'#fff';x.style.color=x.dataset.v===start.toString()?'#fff':'#1b1f27';});draw('');}
+function go(t){var msg='';for(var i=0;i<t;i++){if(n===0n){msg='0에 도달해서 수열이 끝났습니다.';break;}n=bump(n,b)-1n;b++;k++;hist.push(n);}if(hist.length>40)hist=hist.slice(-40);draw(msg);}
+function draw(msg){w.querySelector('.kb').textContent=k+'단계 · 밑 '+b;w.querySelector('.v').textContent=fmt(n);
+w.querySelector('.h').innerHTML=n===0n?'0':rep(n,b,false);w.querySelector('.o').innerHTML=rep(n,b,true);
+var G=w.querySelector('.g');G.innerHTML='';var mx=hist.reduce(function(a,x){return x>a?x:a},1n);var L=hist.slice(-30);
+L.forEach(function(x,i){var d=document.createElement('div');var h=Number(x*1000n/mx)/10;d.style.cssText='flex:1;min-width:4px;max-width:28px;background:'+(i===L.length-1?'#EC4899':'#f3b37a')+';height:'+Math.max(h,1)+'%;border-radius:3px 3px 0 0';d.title=x.toString();G.appendChild(d);});
+w.querySelector('.m').textContent=msg||(n===0n?'0에 도달해서 수열이 끝났습니다.':(start===4n?'4에서 시작한 수열은 3·2^402,653,211 − 3번째 단계에 0이 됩니다. 버튼으로는 끝까지 갈 수 없습니다.':''));}
+reset();})();</script>
+<p>IMGMARK9</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">계속 커지는 숫자가 어떻게 0이 될까</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">여기서 <b>서수(Ordinal)</b>가 등장합니다. 서수는 개수가 아니라 순서의 길이를 나타내는 수입니다. 0, 1, 2, …를 모두 지난 첫 번째 순서를 ω(오메가)라고 쓰고, 그 뒤로 ω+1, ω+2, …, ω·2, …, ω², …, ω<sup>ω</sup>, …가 이어집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">굿스타인 수열의 각 항에서 밑을 ω로 바꿔 보면 아주 흥미로운 일이 생깁니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">값</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">밑을 ω로 바꾼 서수</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">4</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ω<sup>ω</sup></td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">26</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ω<sup>2</sup>·2 + ω·2 + 2</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">41</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ω<sup>2</sup>·2 + ω·2 + 1</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">60</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ω<sup>2</sup>·2 + ω·2</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">83</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">ω<sup>2</sup>·2 + ω + 5</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">밑을 키우는 2단계는 서수 표기에 아무 영향을 주지 않습니다. 밑이 이미 ω라서 더 커질 것이 없기 때문입니다. 반면 1을 빼는 3단계는 서수를 반드시 줄입니다. ω·2에서 1을 빼면 ω + (밑−1)이 되는데, 아무리 큰 유한수가 붙어도 ω + 5는 ω·2보다 작습니다. 그리고 서수에는 <b>무한히 계속 줄어드는 수열이 존재하지 않는다</b>는 성질(정렬성)이 있습니다. 그러니 굿스타인 수열도 언젠가는 반드시 멈춰야 하고, 멈추는 곳은 0뿐입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 증명에는 ε₀(엡실론 제로)라는 서수까지의 초한 귀납법이 필요합니다. 1982년 로리 커비(Laurie Kirby)와 제프 패리스(Jeff Paris)는 바로 이 정리가 페아노 산술(Peano Arithmetic, PA) 안에서는 증명할 수 없다는 것을 보였습니다. PA는 자연수의 덧셈, 곱셈, 수학적 귀납법을 다루는 가장 대표적인 산술 체계입니다.</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">헷갈리기 쉬운 점</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">시작 숫자 하나를 정하면 "이 수열은 끝난다"는 PA 안에서도 증명할 수 있습니다. 끝날 때까지 계산해 보이면 되기 때문입니다. PA가 증명하지 못하는 것은 <b>모든 자연수에 대해 반드시 끝난다</b>는 일반 명제입니다. 같은 자연수 문제인데, 더 강한 관점(서수)에서 바라보면 풀리고 PA 안에서는 풀리지 않습니다.</p>
+</div>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ goodstein.py · 처음 몇 단계 직접 계산</p>
+<pre id="code_1796978491729" class="python" data-ke-language="python" data-ke-type="codeblock"><code>def bump(n, b):
+    """n을 밑 b의 유전적 표기로 쓴 뒤 밑을 b+1로 바꾼 값"""
+    total, e = 0, 0
+    while n:
+        c = n % b
+        if c:
+            total += c * (b + 1) ** bump(e, b)   # 지수도 재귀적으로 밑을 올린다
+        n //= b
+        e += 1
+    return total
+
+for start in (3, 4):
+    n, b, seq = start, 2, [start]
+    while n and len(seq) &lt; 8:
+        n = bump(n, b) - 1
+        b += 1
+        seq.append(n)
+    print(start, seq)
+# 3 [3, 3, 3, 2, 1, 0]
+# 4 [4, 26, 41, 60, 83, 109, 139, 173]</code></pre>
+
+<h2 id="s9" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">9</span>제2 불완전성 정리 · 스스로의 무모순성</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 충분히 강한 무모순 체계는 "나에게는 모순이 없다"는 명제를 스스로 증명할 수 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">괴델은 한 걸음 더 나아갔습니다. 체계 T에게 이번에는 이런 명제를 증명하라고 요청합니다.</p>
+<blockquote style="margin: 28px 0; padding: 4px 0 4px 20px; border-left: 4px solid #2357d9; font-size: 18px; font-weight: bold; line-height: 1.6;">체계 T에서는 어떠한 모순도 생기지 않는다.</blockquote>
+<p style="margin: 0 0 16px; line-height: 1.85;">모순이 있으면 무엇이든 증명할 수 있으니, "0 = 1을 증명할 수 없다"는 말로 바꿀 수 있습니다. 산술 명제로 쓰면 다음과 같습니다.</p>
+<div style="background: #fdf2f8; border: 1px solid #f9c6e0; border-radius: 14px; padding: 18px 22px; margin: 22px 0; text-align: center;"><p style="margin: 0 0 6px; font-size: 13px; color: #9d174d; font-weight: bold;">T의 무모순성</p><p style="margin: 0; font-size: 21px; color: #1b1f27; font-family: 'Times New Roman', serif; line-height: 1.6;">Con(T) ≡ ¬ Prov<sub>T</sub>( ⌜0 = 1⌝ )</p></div>
+<div style="border: 2px solid #1b1f27; padding: 20px 24px; margin: 26px 0; box-shadow: 5px 5px 0 #EC4899;">
+<p style="margin: 0 0 8px; font-size: 13px; letter-spacing: 1px; color: #be185d; font-weight: bold;">SECOND INCOMPLETENESS THEOREM · 1931</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.8; color: #1b1f27;">충분한 산술 표현 능력과 표준적인 증명 조건을 갖춘, 효과적으로 공리화된 무모순 형식 체계는 자기 자신의 무모순성 Con(T)를 증명할 수 없습니다.</p>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">왜 그런지는 제1 정리에서 바로 나옵니다. 앞에서 우리는 "T가 무모순이면 G는 증명되지 않는다", 즉 Con(T) → G를 보였습니다. 이 추론 자체를 T 안에서 그대로 따라 할 수 있습니다. 만약 T가 Con(T)까지 증명한다면, 두 가지를 합쳐 G를 증명하게 됩니다. 그런데 G는 증명할 수 없었습니다. 따라서 T는 Con(T)를 증명할 수 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이것이 힐베르트 프로그램에 결정타가 됐습니다. 힐베르트는 수학 전체의 무모순성을 아주 약하고 확실한 방법으로 증명하고 싶어 했는데, 그 약한 방법으로는 자기 자신의 무모순성조차 증명할 수 없다는 것이 드러났기 때문입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK10</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그렇다고 무모순성 증명이 불가능한 것은 아닙니다. 1936년 게르하르트 겐첸(Gerhard Gentzen)은 PA의 무모순성을 증명했습니다. 다만 PA 바깥의 원리, 바로 굿스타인 정리에서 본 ε₀까지의 초한 귀납법을 써야 했습니다. 개발자 비유로는 <b>테스트 코드가 테스트 대상 코드를 믿는다고 가정하면 의미가 없으니, 더 믿을 만한 바깥 도구로 검증하는 것</b>과 비슷합니다. 다만 그 바깥 도구를 검증하려면 또 그 바깥이 필요합니다.</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">수학을 믿을 수 없다는 뜻일까요?</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">아닙니다. 제2 정리는 수학에 모순이 있다고 말하지 않습니다. 수학자들은 PA나 ZFC가 무모순이라고 강하게 믿고, 그 믿음에는 좋은 근거가 많습니다. 제2 정리가 말하는 것은 <b>그 확신이 체계 내부의 증명만으로는 완결되지 않고, 어딘가의 출발점과 가정에 기대고 있다</b>는 사실입니다.</p>
+</div>
+
+<h2 id="s10" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">10</span>그렇다면 인간은 컴퓨터보다 뛰어날까 · 루카스-펜로즈 논증</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 괴델의 정리로 "인간의 마음은 기계가 아니다"를 증명하려는 시도가 있었지만, 철학계에서는 이 논증이 성공하지 못했다는 평가가 일반적입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이제 AI와 직접 연결되는 부분입니다. 철학자 존 루카스(J. R. Lucas)는 1961년 논문 「Minds, Machines and Gödel」에서, 물리학자 로저 펜로즈(Roger Penrose)는 1989년 『황제의 새 마음』과 1994년 『마음의 그림자』에서 괴델의 정리를 인간의 사고에 적용했습니다. 논증의 뼈대를 쉽게 다시 쓰면 이렇습니다.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px;">
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">가정</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">AI(기계)는 어떤 형식 체계 T에 따라 사고합니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">기계</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">T 안에서는 G를 증명할 수 없습니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">인간</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">그런데 인간은 "T가 무모순이면 G는 참"이라는 것을 알아봅니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">결론?</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">그러니 인간의 사고에는 알고리즘으로 구현할 수 없는 능력이 있을 것입니다.</p></div>
+</div>
+<p>IMGMARK11</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그럴듯하지만 중요한 반론들이 있습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">반론 1. 인간이 무모순이라는 보장이 없습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">G가 참이라고 "알아보는" 데에는 T가 무모순이라는 전제가 필요합니다. 그런데 인간이 임의의 복잡한 체계가 무모순인지 정확히 판단할 수 있다는 근거는 없습니다. 인간은 판단을 자주 틀리고, 서로 모순되는 믿음을 동시에 갖기도 합니다. 프레게의 체계가 러셀의 역설로 무너졌을 때처럼, 뛰어난 수학자도 자기 체계의 모순을 놓친 적이 있습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">반론 2. 기계도 체계 바깥에서 생각할 수 있습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">인간이 T 바깥에서 T의 한계를 분석할 수 있다면, 기계에게도 더 강한 체계 T′를 주어 T를 분석하게 만들 수 있습니다. "T가 무모순이면 G는 참"이라는 추론은 그 자체로 기계적으로 따라 할 수 있는 증명이기도 합니다. AI가 반드시 고정된 공리 체계 하나에 갇혀 있어야 할 이유는 없습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">반론 3. 인간도 자기 한계를 모를 수 있습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">만약 인간의 수학적 사고 전체가 어떤 계산 가능한 체계 H로 표현된다면, H에도 괴델의 정리가 적용됩니다. 다만 H가 너무 복잡해서 인간이 H의 괴델 문장을 구체적으로 써 내지 못할 뿐일 수 있습니다. 한계를 아직 발견하지 못했다는 사실만으로 한계가 없다고 말할 수는 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">스탠퍼드 철학 백과사전의 괴델 불완전성 정리 항목도 이런 반기계론 논증이 문제가 있으며 실패했다고 널리 여겨진다고 정리합니다. 다시 말해 <b>괴델의 정리가 "인간의 사고는 컴퓨터로 구현할 수 없다"를 증명한 것은 아닙니다.</b> 반대로 "구현할 수 있다"를 증명한 것도 아닙니다. 마음과 계산의 관계는 여전히 철학과 인지과학의 열린 질문이고, <a href="https://dongseodong.tistory.com/114" style="color: #2357d9;">LLM 뚜껑 열기 3편</a>에서 다룬 의식의 어려운 문제와도 맞닿아 있습니다.</p>
+
+<h2 id="s11" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">11</span>AI와 소프트웨어에는 어떤 의미가 있을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 모든 프로그램의 종료 여부나 모든 산술 명제의 참거짓을 항상 맞히는 범용 알고리즘은 없습니다. AI가 아무리 발전해도 이 경계는 그대로입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">AI로 디버깅하거나 QA를 자동화하는 일을 떠올리면 괴델의 정리는 꽤 직접적인 이야기가 됩니다. 다만 프로그램 쪽 한계는 괴델의 정리 자체라기보다, 1936년 앨런 튜링(Alan Turing)이 증명한 <b>정지 문제(Halting Problem)</b>와 직접 연결됩니다. 두 결과는 서로 다른 정리지만, 자기참조와 대각화라는 같은 뼈대를 공유합니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 정지 문제 · 만능 판정기가 있다고 가정하면</p>
+<pre id="code_1796978491730" class="python" data-ke-language="python" data-ke-type="codeblock"><code>def halts(program, data) -&gt; bool:
+    """program(data)가 언젠가 끝나면 True. 이런 함수가 있다고 가정해 보자."""
+    ...
+
+def troll(program):
+    if halts(program, program):   # 나 자신을 입력으로 주면 끝난다고?
+        while True:               # 그럼 영원히 돈다
+            pass
+    return                        # 안 끝난다고? 그럼 바로 끝낸다
+
+# troll(troll)은 끝날까?
+# 끝난다고 판정하면 영원히 돌고, 안 끝난다고 판정하면 바로 끝난다.
+# 어느 쪽이든 halts가 틀린다 → 모든 프로그램에 대해 맞는 halts는 존재할 수 없다.</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">troll이 자기 자신을 입력으로 받는 구조는 괴델 문장이 자기 자신의 번호를 품는 구조와 똑같습니다. 실제로 정지 문제가 풀리지 않는다는 사실에서 제1 불완전성 정리의 한 형태를 끌어낼 수도 있습니다. 만약 어떤 완전하고 무모순인 산술 체계가 있다면, "프로그램 P는 멈춘다"와 그 부정 중 하나를 반드시 증명할 테니 증명을 차례로 찾는 것만으로 정지 문제를 풀 수 있게 되기 때문입니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">목표</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">이론적으로 가능한가</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">특정 코드에서 오류 찾기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">가능</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">특정 프로그램이 명세를 지킨다는 것을 증명</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">가능 (형식 검증, 증명 보조기)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">제한된 종류의 프로그램에서 종료 여부 판정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">가능</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">모든 프로그램의 종료 여부를 항상 정확히 판정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">불가능 (정지 문제)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">모든 프로그램의 의미적 성질(버그 유무 등)을 항상 판정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">불가능 (라이스 정리)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">모든 산술 명제의 참거짓을 항상 정확히 판정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">불가능 (불완전성 정리)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">주어진 증명이 규칙에 맞는지 검증</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">적절한 형식 체계에서 가능</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">표의 마지막 줄이 요즘 AI 수학에서 특히 중요합니다. 2024년 7월 Google DeepMind의 AlphaProof는 AlphaGeometry 2와 함께 국제수학올림피아드(IMO) 2024 여섯 문제 중 네 문제를 풀어 은메달 수준의 성적을 냈고, 이 연구는 2025년 11월 Nature에 실렸습니다. AlphaProof는 증명을 <b>Lean</b>이라는 형식 증명 언어로 쓰기 때문에, 답이 맞는지 사람이 아니라 Lean의 증명 검사기가 기계적으로 확인합니다. 바로 위에서 본 isValidProof를 실물로 쓰는 셈입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 구조는 괴델의 정리가 AI에 주는 의미를 잘 보여 줍니다. AI가 찾은 증명은 검사기 덕분에 믿을 수 있지만, AI도 Lean이라는 형식 체계 <b>안에서</b> 증명을 찾으므로 그 체계에서 증명할 수 없는 명제는 찾지 못합니다. AI가 수학을 어떻게 바꾸고 있는지는 <a href="https://dongseodong.tistory.com/81" style="color: #2357d9;">AI가 뒤집어놓은 수학계</a> 시리즈에서 자세히 다뤘습니다.</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">한계가 있다는 것과 능력이 부족하다는 것은 다릅니다</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">어떤 AI도 모든 문제의 정답을 항상 내놓는 범용 알고리즘이 될 수는 없습니다. 하지만 이 한계는 인간에게도 똑같이 적용됩니다. 특정 문제를 푸는 능력에서는 AI가 인간을 크게 넘어설 수도 있습니다. 수학적 한계가 있다는 사실과 인간보다 못하다는 주장은 전혀 다른 이야기입니다.</p>
+</div>
+
+<h2 id="s12" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">12</span>양자컴퓨터라면 이 한계를 넘을 수 있을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 아닙니다. 양자컴퓨터는 일부 문제를 훨씬 빨리 풀지만(계산 복잡도), 원리적으로 풀 수 없는 문제를 풀 수 있게 만들지는 못합니다(계산 가능성).</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">양자컴퓨터가 등장하면 지금의 공개키 암호가 깨질 수 있다는 이야기를 많이 듣습니다. 그렇다면 정지 문제나 괴델의 한계도 양자컴퓨터라면 넘을 수 있지 않을까요?</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">문제</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">양자컴퓨터로는</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">소인수분해</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">효율적인 양자 알고리즘 존재 (쇼어 알고리즘)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">이산로그</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">효율적인 양자 알고리즘 존재 (쇼어 알고리즘)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">규칙 없는 탐색</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">제곱근 수준의 개선 (그로버 알고리즘)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">모든 NP-완전 문제</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">효율적으로 풀 수 있는지 밝혀지지 않음</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">튜링의 정지 문제</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">여전히 일반적으로 해결 불가능</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">괴델의 불완전성</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">여전히 그대로 적용</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">이유는 간단합니다. 양자컴퓨터가 하는 계산은 보통 컴퓨터로도 (훨씬 느리게라도) 그대로 흉내 낼 수 있습니다. 그러니 양자컴퓨터가 정지 문제를 풀 수 있다면 보통 컴퓨터도 풀 수 있다는 뜻이 되는데, 그것은 불가능하다고 이미 증명됐습니다. 양자컴퓨터는 <b>계산 복잡도(Computational Complexity)</b>, 즉 "얼마나 빨리"를 바꿀 수 있지만, 표준적인 계산 모델에서 <b>계산 가능성(Computability)</b>, 즉 "원리적으로 가능한가"의 경계는 바꾸지 못합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK12</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">반대로 "빨리 풀 수 있게 되는 것"만으로도 세상이 크게 바뀌는 분야가 암호입니다. 소인수분해와 이산로그에 기대는 RSA와 타원곡선 암호는 충분히 큰 양자컴퓨터 앞에서 깨질 수 있어서, 양자컴퓨터로도 효율적으로 풀리지 않는 문제 위에 새 암호를 짓는 작업이 이미 표준이 되고 있습니다. 이 이야기는 양자내성암호 글에서 이어집니다. 양자컴퓨터가 어떻게 계산하는지는 <a href="https://dongseodong.tistory.com/93" style="color: #2357d9;">양자컴퓨터 입문편</a>에서 다뤘습니다.</p>
+
+<h2 id="s13" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">13</span>흩어진 질문들을 한 줄로 이어 보면</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> AI 내부, 의식, 영지식 증명, 괴델의 정리는 모두 "어떤 시스템이 무엇을 표현하고, 알고, 검증할 수 있는가"라는 같은 질문의 다른 얼굴입니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">주제</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">발견한 사실</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;"><a href="https://dongseodong.tistory.com/113" style="color: #2357d9;">AI의 학습</a></td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">시스템을 설계한 사람도 학습으로 내부에 생긴 계산 구조를 미리 다 알지는 못함</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;"><a href="https://dongseodong.tistory.com/115" style="color: #2357d9;">감정 벡터와 스티어링</a></td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">시스템 내부를 관찰하고 개입해서 행동을 바꿀 수 있음</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;"><a href="https://dongseodong.tistory.com/114" style="color: #2357d9;">AI의 의식</a></td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">정보 처리 기능과 주관적 경험은 구분해야 함</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;"><a href="https://dongseodong.tistory.com/119" style="color: #2357d9;">영지식 증명</a></td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">비밀을 아는 것과, 비밀에 대한 증명을 검증하는 것은 다름</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">괴델의 불완전성 정리</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">참이라는 것과, 특정 체계에서 증명할 수 있다는 것은 다름</td></tr>
+</table>
+</div>
+<p>IMGMARK13</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">정리의 범위는 지켜야 합니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">괴델의 정리는 "세상 모든 진리는 증명할 수 없다"거나 "어떤 이론이든 불완전하다"는 말이 아닙니다. 정확히 정의된 형식 체계, 그중에서도 산술을 표현할 만큼 강하고 공리를 기계적으로 나열할 수 있는 체계에 관한 정리입니다. 인간관계나 사회, 법 체계에 그대로 가져다 쓰는 것은 비유일 뿐 정리의 결론이 아닙니다.</p>
+</div>
+
+<h2 id="faq" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">괴델의 불완전성 정리를 한 문장으로 말하면 무엇인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">자연수 산술을 표현할 수 있고 공리를 알고리즘으로 나열할 수 있는 무모순 형식 체계에는, 그 체계 안에서 증명도 반증도 할 수 없는 명제가 반드시 있다는 정리입니다(제1 정리, 1931년 발표, 1936년 로서 개선). 제2 정리는 그런 체계가 자기 자신의 무모순성을 스스로 증명할 수 없다고 말합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">증명할 수 없는 명제는 억지로 만든 문장뿐인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">아닙니다. 굿스타인 정리는 "모든 굿스타인 수열은 결국 0이 된다"는 평범한 자연수 명제인데, 1944년 굿스타인이 더 강한 방법(서수)으로 증명했고 1982년 커비와 패리스가 페아노 산술 안에서는 증명할 수 없음을 보였습니다. 4로 시작한 수열은 4, 26, 41, 60, 83으로 커지다가 3·2<sup>402,653,211</sup> − 3번째 단계에 0이 됩니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">괴델의 정리는 AI가 인간을 넘을 수 없다는 뜻인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">그렇게 해석하려는 루카스(1961)와 펜로즈(1989, 1994)의 논증이 있지만, 인간이 무모순이라는 보장이 없고 기계도 더 강한 체계에서 추론할 수 있다는 반론 때문에 성공하지 못했다는 평가가 일반적입니다. 정리가 말하는 한계는 정지 문제와 마찬가지로 인간과 AI 모두에게 똑같이 적용되며, 양자컴퓨터도 이 계산 가능성의 경계는 넘지 못합니다.</p>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">함께 읽으면 좋은 글</p>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">양자내성암호</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">양자컴퓨터가 와도 버티는 암호: 격자 암호와 NIST 표준, 지금 수집하고 나중에 해독하는 공격<span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #5b6474; border: 1px solid #d5dae1; border-radius: 999px; padding: 0 8px; vertical-align: middle;">곧 공개</span></p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">영지식 증명</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/119" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">비밀을 보여 주지 않고 '알고 있다'는 사실만 증명하는 방법</a></p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">LLM 뚜껑 열기 3편 · 의식</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/114" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">AI는 빨간색을 '느낄' 수 있을까: 감정, 퀄리아, 의식의 어려운 문제</a></p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">AI가 뒤집어놓은 수학계</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/81" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">AI가 수학자의 일을 어디까지 바꾸고 있는지 따라간 시리즈</a></p></div>
+</div>
+
+<h2 id="ref" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 자료</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글은 아래 자료를 바탕으로 정리했습니다. 더 깊이 읽고 싶다면 더글러스 호프스태터의 『괴델, 에셔, 바흐』(수학, 음악, 미술, 자기참조, 인공지능과 의식을 잇는 책)와 로저 펜로즈의 『황제의 새 마음』(인간의 사고와 계산 가능성에 관한 논쟁적인 주장)을 추천합니다.</p>
+<p style="margin: 8px 0 0;">
+<a href="https://plato.stanford.edu/entries/goedel-incompleteness/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Stanford Encyclopedia of Philosophy · Gödel's Incompleteness Theorems ↗</a>
+<a href="https://en.wikipedia.org/wiki/Second_Conference_on_the_Epistemology_of_the_Exact_Sciences" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">쾨니히스베르크 학회 (1930) ↗</a>
+<a href="https://maa.org/book/export/html/326610" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">MAA · David Hilbert's Radio Address ↗</a>
+<a href="https://oeis.org/A056193" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">OEIS A056193 · 4에서 시작한 굿스타인 수열 ↗</a>
+<a href="https://en.wikipedia.org/wiki/Goodstein%27s_theorem" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Goodstein's theorem ↗</a>
+<a href="https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Google DeepMind · AlphaProof IMO 2024 ↗</a>
+<a href="https://www.natureasia.com/en/info/press-releases/detail/9147" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Nature (2025) · AlphaProof 논문 보도자료 ↗</a>
+</p>
