@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-12 · [왜 모르는 것도 아는 척할까?](2026/12/2026-12-12-llm-inside-05-hallucination.md) · [티스토리](https://dongseodong.tistory.com/122)
 - 2026-12-11 · [같은 AI인데 왜 답변이 다를까 · 프롬프트, 문맥, 확률 (LLM 뚜껑 열기 4편)](2026/12/2026-12-11-llm-inside-04-prompting.md) · [티스토리](https://dongseodong.tistory.com/118)
 - 2026-12-10 · [AI는 어떻게 배울까 · 손실, 역전파, 회로 추적 (LLM 뚜껑 열기 2편)](2026/12/2026-12-10-llm-inside-02-training.md) · [티스토리](https://dongseodong.tistory.com/113)
 - 2026-12-10 · [AI는 빨간색을 느낄 수 있을까 · 감정, 퀄리아, 의식 (LLM 뚜껑 열기 3편)](2026/12/2026-12-10-llm-inside-03-consciousness.md) · [티스토리](https://dongseodong.tistory.com/114)

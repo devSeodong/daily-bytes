@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-60-7C5CFF) ![days](https://img.shields.io/badge/days-17-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--11-F59E0B)
+![posts](https://img.shields.io/badge/posts-61-7C5CFF) ![days](https://img.shields.io/badge/days-18-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--12-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -17,11 +17,15 @@
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 7 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 11 |
 | 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 7 |
-| 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 5 |
+| 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 6 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 17 |
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 5 |
 
 ## 🗓️ 최근 7일
+
+### 2026-12-12
+
+- 🌱 **AI 입문** · [왜 모르는 것도 아는 척할까?](ai-intro/2026/12/2026-12-12-llm-inside-05-hallucination.md) · [티스토리](https://dongseodong.tistory.com/122)
 
 ### 2026-12-11
 
@@ -55,12 +59,9 @@
 
 - 📈 **AI 트렌드** · [사흘 만에 별 8천 개, MCP 서버를 기본으로 달고 나오는 저장소들](ai-trend/2026/12/2026-12-05-github-trending-mcp-first-repos-forma-screenbench.md) · [티스토리](https://dongseodong.tistory.com/106)
 
-### 2026-12-04
-
-- 🛠️ **개발 이슈** · [장고 보안 릴리스 7건과 OpenSSL 4.1.1, 12월 첫 주 패치 정리](dev-issue/2026/12/2026-12-04-django-security-releases-openssl-411-dec-2026.md) · [티스토리](https://dongseodong.tistory.com/105)
-
 ## 🗄️ 지난 글
 
+- **2026-12-04** · [🛠️ 장고 보안 릴리스 7건과 OpenSSL 4.1.1, 12월 첫 주 패치 정리](dev-issue/2026/12/2026-12-04-django-security-releases-openssl-411-dec-2026.md)
 - **2026-12-03** · [🤖 논문 코드를 지우고 저자를 이겨야 통과, 버클리 FrontierCS 2 벤치마크 결과](ai-issue/2026/12/2026-12-03-frontiercs-2-benchmark-agents-beat-paper-authors.md) · [🛠️ CVSS 9.1 두 건, Actuator 보안 꺼짐과 경로 끝 슬래시 우회](dev-issue/2026/12/2026-12-03-spring-boot-november-2026-security-advisories.md) · [💻 TPS·응답 시간·백분위수 개념부터 JMeter 실습으로 병목 찾는 법까지](cs/2026/12/2026-12-03-load-test-jmeter-basics.md) · [💻 Docker Compose 실습과 PromQL 기초, 부하 테스트 함께 보기](cs/2026/12/2026-12-03-prometheus-grafana-monitoring.md)
 - **2026-12-02** · [📈 에이전트 작업판이 깃 저장소로 들어온 clara, 나흘 만에 네 배가 된 개인정보 삭제 스크립트](ai-trend/2026/12/2026-12-02-agent-task-board-in-git-repo.md) · [🧪 5편 원칙: 커리어원장으로 이름을 바꾸며 다시 세운 원칙 (UI 디자인, LLM)](ai-usage/2026/12/2026-12-02-job-helper-05-principles.md) · [🧪 AI에게 숫자를 맡기지 않는 기업 분석 (OpenDART, 공공데이터 API)](ai-usage/2026/12/2026-12-02-job-helper-company-analysis.md) · [🧪 AI 자기소개서와 자동 입력, 다 된 척하지 않게 (프롬프트, Chrome 확장)](ai-usage/2026/12/2026-12-02-job-helper-essay-and-autofill.md) · [🧪 한 경험, 두 얼굴: 이력서와 자기소개서를 하나의 장부로 (LLM, SQLite)](ai-usage/2026/12/2026-12-02-job-helper-ledger-two-faces.md)
 - **2026-12-01** · [🤖 챗GPT 맞춤형 GPT 12월 11일 종료, 플러그인 이전과 프로젝트로 옮기는 방법 총정리](ai-issue/2026/12/2026-12-01-chatgpt-custom-gpt-retirement-dec-11.md) · [🛠️ 구글 플레이 trader 선언 2027년 2월 1일 마감, 개인 계정이면 주소와 전화번호가 공개됩니다](dev-issue/2026/12/2026-12-01-google-play-trader-declaration-2027.md) · [🌱 사물함, 동전, 컴파일러로 이해하는 양자 알고리즘과 AI 수학 증명](ai-intro/2026/12/2026-12-01-ai-math-intro-quantum.md)
