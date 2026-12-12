@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-12 · [0.94M 체스 모델부터 8GB 아이폰 35B까지, 추론을 어디서 돌릴지의 분기](2026/12/2026-12-12-github-ai-trends-on-device-inference-december-2026.md) · [티스토리](https://dongseodong.tistory.com/127)
 - 2026-12-09 · [코드를 AI에게 어디까지 맡기나, rust-anything·fast-anything·FreeHand·sculta](2026/12/2026-12-09-ai-trend-rust-anything-fast-anything-freehand-sculta.md) · [티스토리](https://dongseodong.tistory.com/111)
 - 2026-12-05 · [사흘 만에 별 8천 개, MCP 서버를 기본으로 달고 나오는 저장소들](2026/12/2026-12-05-github-trending-mcp-first-repos-forma-screenbench.md) · [티스토리](https://dongseodong.tistory.com/106)
 - 2026-12-02 · [에이전트 작업판이 깃 저장소로 들어온 clara, 나흘 만에 네 배가 된 개인정보 삭제 스크립트](2026/12/2026-12-02-agent-task-board-in-git-repo.md) · [티스토리](https://dongseodong.tistory.com/100)
