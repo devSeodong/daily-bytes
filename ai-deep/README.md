@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-13 · [zkML이란? AI가 계산을 제대로 했는지 영지식 증명으로 검증하기](2026/12/2026-12-13-zkml-verifiable-ai-inference.md) · [티스토리](https://dongseodong.tistory.com/121)
 - 2026-12-11 · [Anthropic 기능적 감정 논문 정리 (2026)](2026/12/2026-12-11-llm-emotion-concepts.md) · [티스토리](https://dongseodong.tistory.com/115)
 - 2026-12-09 · [생각의 사슬(CoT) 논문 2023~2026](2026/12/2026-12-09-cot-unfaithful-explanations.md) · [티스토리](https://dongseodong.tistory.com/110)
 
