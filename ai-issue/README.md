@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-14 · [AI 에이전트가 공개 펌웨어에서 찾아낸 HDCP 2.x 키 12개, 그리고 검색 스머글링](2026/12/2026-12-14-hdcp-2x-keys-firmware-ai-agent-search-smuggling.md) · [티스토리](https://dongseodong.tistory.com/130)
 - 2026-12-10 · [NSA의 AI 암호 연구 중단 요청, 앤트로픽 사용 정책 개정, SAFE AI 법안 초안](2026/12/2026-12-10-nsa-ai-cryptography-pause-anthropic-aup-safe-ai-act-draft.md) · [티스토리](https://dongseodong.tistory.com/117)
 - 2026-12-07 · [게임메이커가 고도의 AI 기여 규칙을 채택, 15줄 기준과 UI 슬롭 체크리스트](2026/12/2026-12-07-gamemaker-godot-ai-contribution-rules-llm-ui-smells.md) · [티스토리](https://dongseodong.tistory.com/108)
 - 2026-12-03 · [논문 코드를 지우고 저자를 이겨야 통과, 버클리 FrontierCS 2 벤치마크 결과](2026/12/2026-12-03-frontiercs-2-benchmark-agents-beat-paper-authors.md) · [티스토리](https://dongseodong.tistory.com/104)
