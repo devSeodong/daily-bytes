@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-64-7C5CFF) ![days](https://img.shields.io/badge/days-19-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--13-F59E0B)
+![posts](https://img.shields.io/badge/posts-65-7C5CFF) ![days](https://img.shields.io/badge/days-20-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--14-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -16,12 +16,16 @@
 | 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 8 |
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 8 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 11 |
-| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 8 |
+| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 9 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 6 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 17 |
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 6 |
 
 ## 🗓️ 최근 7일
+
+### 2026-12-14
+
+- 🔬 **AI 심화** · [textGrain으로 본 원리와 한계 (2026)](ai-deep/2026/12/2026-12-14-ai-text-watermark-textgrain.md) · [티스토리](https://dongseodong.tistory.com/128)
 
 ### 2026-12-13
 
@@ -57,12 +61,9 @@
 
 - 🛠️ **개발 이슈** · [Brotli 디코더 취약점 CVE-2026-111497과 12월 9일 Node.js 보안 릴리스, 코틀린 2.5.0](dev-issue/2026/12/2026-12-08-brotli-cve-2026-111497-nodejs-december-security-release-kotlin-25.md) · [티스토리](https://dongseodong.tistory.com/109)
 
-### 2026-12-07
-
-- 🤖 **AI 이슈** · [게임메이커가 고도의 AI 기여 규칙을 채택, 15줄 기준과 UI 슬롭 체크리스트](ai-issue/2026/12/2026-12-07-gamemaker-godot-ai-contribution-rules-llm-ui-smells.md) · [티스토리](https://dongseodong.tistory.com/108)
-
 ## 🗄️ 지난 글
 
+- **2026-12-07** · [🤖 게임메이커가 고도의 AI 기여 규칙을 채택, 15줄 기준과 UI 슬롭 체크리스트](ai-issue/2026/12/2026-12-07-gamemaker-godot-ai-contribution-rules-llm-ui-smells.md)
 - **2026-12-05** · [📈 사흘 만에 별 8천 개, MCP 서버를 기본으로 달고 나오는 저장소들](ai-trend/2026/12/2026-12-05-github-trending-mcp-first-repos-forma-screenbench.md)
 - **2026-12-04** · [🛠️ 장고 보안 릴리스 7건과 OpenSSL 4.1.1, 12월 첫 주 패치 정리](dev-issue/2026/12/2026-12-04-django-security-releases-openssl-411-dec-2026.md)
 - **2026-12-03** · [🤖 논문 코드를 지우고 저자를 이겨야 통과, 버클리 FrontierCS 2 벤치마크 결과](ai-issue/2026/12/2026-12-03-frontiercs-2-benchmark-agents-beat-paper-authors.md) · [🛠️ CVSS 9.1 두 건, Actuator 보안 꺼짐과 경로 끝 슬래시 우회](dev-issue/2026/12/2026-12-03-spring-boot-november-2026-security-advisories.md) · [💻 TPS·응답 시간·백분위수 개념부터 JMeter 실습으로 병목 찾는 법까지](cs/2026/12/2026-12-03-load-test-jmeter-basics.md) · [💻 Docker Compose 실습과 PromQL 기초, 부하 테스트 함께 보기](cs/2026/12/2026-12-03-prometheus-grafana-monitoring.md)
