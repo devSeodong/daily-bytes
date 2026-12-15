@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-15 · [왜 어제 한 말을 기억 못할까?](2026/12/2026-12-15-llm-inside-06-memory.md) · [티스토리](https://dongseodong.tistory.com/131)
 - 2026-12-14 · [숫자끼리 빼봤더니 그림의 윤곽선이 나타났다](2026/12/2026-12-14-vision-inside-02-cnn.md) · [티스토리](https://dongseodong.tistory.com/129)
 - 2026-12-12 · [왜 모르는 것도 아는 척할까?](2026/12/2026-12-12-llm-inside-05-hallucination.md) · [티스토리](https://dongseodong.tistory.com/122)
 - 2026-12-12 · [AI에게 고양이는 고양이로 보이지 않는다](2026/12/2026-12-12-vision-inside-01-pixel-tensor.md) · [티스토리](https://dongseodong.tistory.com/124)
