@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-15 · [실제 공격이 확인된 Vite 개발 서버 취약점 CVE-2026-140097, 그리고 VirtualBox](2026/12/2026-12-15-vite-cve-2026-140097-dev-server-rce-virtualbox.md) · [티스토리](https://dongseodong.tistory.com/134)
 - 2026-12-11 · [12월 9일 Node.js 보안 릴리스 17건과 불완전 수정 4건](2026/12/2026-12-11-nodejs-december-2026-security-releases-17-cves.md) · [티스토리](https://dongseodong.tistory.com/126)
 - 2026-12-08 · [Brotli 디코더 취약점 CVE-2026-111497과 12월 9일 Node.js 보안 릴리스, 코틀린 2.5.0](2026/12/2026-12-08-brotli-cve-2026-111497-nodejs-december-security-release-kotlin-25.md) · [티스토리](https://dongseodong.tistory.com/109)
 - 2026-12-04 · [장고 보안 릴리스 7건과 OpenSSL 4.1.1, 12월 첫 주 패치 정리](2026/12/2026-12-04-django-security-releases-openssl-411-dec-2026.md) · [티스토리](https://dongseodong.tistory.com/105)
