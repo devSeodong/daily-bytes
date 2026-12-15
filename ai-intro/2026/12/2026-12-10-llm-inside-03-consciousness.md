@@ -1,12 +1,12 @@
 ---
-title: "AI는 빨간색을 느낄 수 있을까 · 감정, 퀄리아, 의식 (LLM 뚜껑 열기 3편)"
+title: "AI 입문 | LLM 뚜껑 열기 ③ - AI는 빨간색을 느낄 수 있을까?"
 date: 2026-12-10
 category: "AI 입문"
 tistory: https://dongseodong.tistory.com/114
 tags: ["AI의식", "퀄리아", "의식의어려운문제", "철학적좀비", "AI감정", "기능적감정", "도파민", "전역작업공간이론", "통합정보이론", "인공신경망과뇌"]
 cover: assets/2026-12-10-llm-inside-03-consciousness.png
 ---
-# AI는 빨간색을 느낄 수 있을까 · 감정, 퀄리아, 의식 (LLM 뚜껑 열기 3편)
+# AI 입문 | LLM 뚜껑 열기 ③ - AI는 빨간색을 느낄 수 있을까?
 
 > 🌱 **AI 입문** · 2026-12-10 · 📝 [티스토리에서 보기](https://dongseodong.tistory.com/114)
 

@@ -1,12 +1,12 @@
 ---
-title: "같은 AI인데 왜 답변이 다를까 · 프롬프트, 문맥, 확률 (LLM 뚜껑 열기 4편)"
+title: "AI 입문 | LLM 뚜껑 열기 ④ - 같은 AI인데 왜 답변이 다를까?"
 date: 2026-12-11
 category: "AI 입문"
 tistory: https://dongseodong.tistory.com/118
 tags: ["프롬프트엔지니어링", "프롬프팅원리", "Temperature", "조건부확률", "인컨텍스트러닝", "생각의사슬", "AI아첨", "프롬프트민감성", "시스템프롬프트", "LLM작동원리"]
 cover: assets/2026-12-11-llm-inside-04-prompting.png
 ---
-# 같은 AI인데 왜 답변이 다를까 · 프롬프트, 문맥, 확률 (LLM 뚜껑 열기 4편)
+# AI 입문 | LLM 뚜껑 열기 ④ - 같은 AI인데 왜 답변이 다를까?
 
 > 🌱 **AI 입문** · 2026-12-11 · 📝 [티스토리에서 보기](https://dongseodong.tistory.com/118)
 

@@ -1,12 +1,12 @@
 ---
-title: "LLM은 어떻게 답할까 · 토큰, 임베딩, 어텐션 (LLM 뚜껑 열기 1편)"
+title: "AI 입문 | LLM 뚜껑 열기 ① - LLM은 어떻게 답할까?"
 date: 2026-12-09
 category: "AI 입문"
 tistory: https://dongseodong.tistory.com/112
 tags: ["LLM작동원리", "트랜스포머", "토큰", "임베딩", "어텐션", "다음토큰예측", "Temperature", "KV캐시", "해석가능성", "인공신경망과뇌"]
 cover: assets/2026-12-09-llm-inside-01-inference.png
 ---
-# LLM은 어떻게 답할까 · 토큰, 임베딩, 어텐션 (LLM 뚜껑 열기 1편)
+# AI 입문 | LLM 뚜껑 열기 ① - LLM은 어떻게 답할까?
 
 > 🌱 **AI 입문** · 2026-12-09 · 📝 [티스토리에서 보기](https://dongseodong.tistory.com/112)
 

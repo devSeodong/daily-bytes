@@ -44,21 +44,21 @@
 
 - 🛠️ **개발 이슈** · [12월 9일 Node.js 보안 릴리스 17건과 불완전 수정 4건](dev-issue/2026/12/2026-12-11-nodejs-december-2026-security-releases-17-cves.md) · [티스토리](https://dongseodong.tistory.com/126)
 - 🔬 **AI 심화** · [Anthropic 기능적 감정 논문 정리 (2026)](ai-deep/2026/12/2026-12-11-llm-emotion-concepts.md) · [티스토리](https://dongseodong.tistory.com/115)
-- 🌱 **AI 입문** · [같은 AI인데 왜 답변이 다를까 · 프롬프트, 문맥, 확률 (LLM 뚜껑 열기 4편)](ai-intro/2026/12/2026-12-11-llm-inside-04-prompting.md) · [티스토리](https://dongseodong.tistory.com/118)
+- 🌱 **AI 입문** · [같은 AI인데 왜 답변이 다를까?](ai-intro/2026/12/2026-12-11-llm-inside-04-prompting.md) · [티스토리](https://dongseodong.tistory.com/118)
 - 🧪 **AI 활용** · [AI에게 일 잘 시키는 프롬프트 쓰는 법 (프롬프트 엔지니어링)](ai-usage/2026/12/2026-12-11-prompt-engineering-practice.md) · [티스토리](https://dongseodong.tistory.com/120)
 - 💻 **Computer Science** · [영지식 증명이란? 비밀을 숨긴 채 증명하는 원리 (Schnorr 예제)](cs/2026/12/2026-12-11-zero-knowledge-proof-basics.md) · [티스토리](https://dongseodong.tistory.com/119)
 
 ### 2026-12-10
 
 - 🤖 **AI 이슈** · [NSA의 AI 암호 연구 중단 요청, 앤트로픽 사용 정책 개정, SAFE AI 법안 초안](ai-issue/2026/12/2026-12-10-nsa-ai-cryptography-pause-anthropic-aup-safe-ai-act-draft.md) · [티스토리](https://dongseodong.tistory.com/117)
-- 🌱 **AI 입문** · [AI는 어떻게 배울까 · 손실, 역전파, 회로 추적 (LLM 뚜껑 열기 2편)](ai-intro/2026/12/2026-12-10-llm-inside-02-training.md) · [티스토리](https://dongseodong.tistory.com/113)
-- 🌱 **AI 입문** · [AI는 빨간색을 느낄 수 있을까 · 감정, 퀄리아, 의식 (LLM 뚜껑 열기 3편)](ai-intro/2026/12/2026-12-10-llm-inside-03-consciousness.md) · [티스토리](https://dongseodong.tistory.com/114)
+- 🌱 **AI 입문** · [AI는 어떻게 배울까?](ai-intro/2026/12/2026-12-10-llm-inside-02-training.md) · [티스토리](https://dongseodong.tistory.com/113)
+- 🌱 **AI 입문** · [AI는 빨간색을 느낄 수 있을까?](ai-intro/2026/12/2026-12-10-llm-inside-03-consciousness.md) · [티스토리](https://dongseodong.tistory.com/114)
 
 ### 2026-12-09
 
 - 📈 **AI 트렌드** · [코드를 AI에게 어디까지 맡기나, rust-anything·fast-anything·FreeHand·sculta](ai-trend/2026/12/2026-12-09-ai-trend-rust-anything-fast-anything-freehand-sculta.md) · [티스토리](https://dongseodong.tistory.com/111)
 - 🔬 **AI 심화** · [생각의 사슬(CoT) 논문 2023~2026](ai-deep/2026/12/2026-12-09-cot-unfaithful-explanations.md) · [티스토리](https://dongseodong.tistory.com/110)
-- 🌱 **AI 입문** · [LLM은 어떻게 답할까 · 토큰, 임베딩, 어텐션 (LLM 뚜껑 열기 1편)](ai-intro/2026/12/2026-12-09-llm-inside-01-inference.md) · [티스토리](https://dongseodong.tistory.com/112)
+- 🌱 **AI 입문** · [LLM은 어떻게 답할까?](ai-intro/2026/12/2026-12-09-llm-inside-01-inference.md) · [티스토리](https://dongseodong.tistory.com/112)
 
 ### 2026-12-08
 

@@ -1,12 +1,12 @@
 ---
-title: "AI는 어떻게 배울까 · 손실, 역전파, 회로 추적 (LLM 뚜껑 열기 2편)"
+title: "AI 입문 | LLM 뚜껑 열기 ② - AI는 어떻게 배울까?"
 date: 2026-12-10
 category: "AI 입문"
 tistory: https://dongseodong.tistory.com/113
 tags: ["AI학습원리", "딥러닝입문", "경사하강법", "역전파", "손실함수", "자기지도학습", "파라메트릭지식", "회로추적", "해석가능성", "인공신경망과뇌"]
 cover: assets/2026-12-10-llm-inside-02-training.png
 ---
-# AI는 어떻게 배울까 · 손실, 역전파, 회로 추적 (LLM 뚜껑 열기 2편)
+# AI 입문 | LLM 뚜껑 열기 ② - AI는 어떻게 배울까?
 
 > 🌱 **AI 입문** · 2026-12-10 · 📝 [티스토리에서 보기](https://dongseodong.tistory.com/113)
 
