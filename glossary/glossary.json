@@ -1,0 +1,1463 @@
+{
+ "version": 1,
+ "updated": "2026-12-16",
+ "topics": [
+  {
+   "id": "llm",
+   "label": "LLM"
+  },
+  {
+   "id": "vision",
+   "label": "Vision AI"
+  },
+  {
+   "id": "dl",
+   "label": "딥러닝 기초"
+  },
+  {
+   "id": "interp",
+   "label": "AI 해석·안전"
+  },
+  {
+   "id": "gen",
+   "label": "생성형 AI"
+  },
+  {
+   "id": "mind",
+   "label": "의식·감정"
+  },
+  {
+   "id": "logic",
+   "label": "디지털 논리"
+  },
+  {
+   "id": "semi",
+   "label": "반도체·전력"
+  },
+  {
+   "id": "cpu",
+   "label": "CPU·메모리"
+  },
+  {
+   "id": "crypto",
+   "label": "암호학"
+  },
+  {
+   "id": "quantum",
+   "label": "양자"
+  },
+  {
+   "id": "net",
+   "label": "네트워크"
+  },
+  {
+   "id": "perf",
+   "label": "성능"
+  }
+ ],
+ "posts": {
+  "84": {
+   "title": "OSI 7계층",
+   "category": "Computer Science/네트워크"
+  },
+  "85": {
+   "title": "로드밸런서",
+   "category": "Computer Science/네트워크"
+  },
+  "91": {
+   "title": "AI가 뒤집어놓은 수학계 ⑤",
+   "category": "AI/AI 심화"
+  },
+  "93": {
+   "title": "양자 알고리즘 입문",
+   "category": "AI/AI 입문"
+  },
+  "102": {
+   "title": "부하 테스트 입문",
+   "category": "Computer Science/성능 테스트·모니터링"
+  },
+  "103": {
+   "title": "Prometheus와 Grafana",
+   "category": "Computer Science/성능 테스트·모니터링"
+  },
+  "110": {
+   "title": "생각의 사슬(CoT) 논문",
+   "category": "AI/AI 심화"
+  },
+  "112": {
+   "title": "LLM 뚜껑 열기 ①",
+   "category": "AI/AI 입문"
+  },
+  "113": {
+   "title": "LLM 뚜껑 열기 ②",
+   "category": "AI/AI 입문"
+  },
+  "114": {
+   "title": "LLM 뚜껑 열기 ③",
+   "category": "AI/AI 입문"
+  },
+  "115": {
+   "title": "AI 속 감정 벡터",
+   "category": "AI/AI 심화"
+  },
+  "118": {
+   "title": "LLM 뚜껑 열기 ④",
+   "category": "AI/AI 입문"
+  },
+  "119": {
+   "title": "영지식 증명",
+   "category": "Computer Science/보안·암호학"
+  },
+  "121": {
+   "title": "zkML",
+   "category": "AI/AI 심화"
+  },
+  "122": {
+   "title": "LLM 뚜껑 열기 ⑤",
+   "category": "AI/AI 입문"
+  },
+  "123": {
+   "title": "양자내성암호",
+   "category": "Computer Science/보안·암호학"
+  },
+  "124": {
+   "title": "Vision AI 뚜껑 열기 ①",
+   "category": "AI/AI 입문"
+  },
+  "128": {
+   "title": "AI 텍스트 워터마크",
+   "category": "AI/AI 심화"
+  },
+  "129": {
+   "title": "Vision AI 뚜껑 열기 ②",
+   "category": "AI/AI 입문"
+  },
+  "131": {
+   "title": "LLM 뚜껑 열기 ⑥",
+   "category": "AI/AI 입문"
+  },
+  "132": {
+   "title": "AI의 뇌를 해부하다 ①",
+   "category": "AI/AI 심화"
+  },
+  "133": {
+   "title": "Vision AI 뚜껑 열기 ③",
+   "category": "AI/AI 입문"
+  },
+  "135": {
+   "title": "CS 뚜껑 열기 01",
+   "category": "Computer Science/컴퓨터 구조"
+  },
+  "136": {
+   "title": "CS 뚜껑 열기 01-1",
+   "category": "Computer Science/컴퓨터 구조"
+  },
+  "137": {
+   "title": "CS 뚜껑 열기 01-2",
+   "category": "Computer Science/컴퓨터 구조"
+  },
+  "138": {
+   "title": "CS 뚜껑 열기 01-3",
+   "category": "Computer Science/컴퓨터 구조"
+  },
+  "139": {
+   "title": "CS 뚜껑 열기 01-4",
+   "category": "Computer Science/컴퓨터 구조"
+  },
+  "140": {
+   "title": "CS 뚜껑 열기 01-6",
+   "category": "Computer Science/컴퓨터 구조"
+  },
+  "141": {
+   "title": "CS 뚜껑 열기 01-7",
+   "category": "Computer Science/컴퓨터 구조"
+  },
+  "142": {
+   "title": "CS 뚜껑 열기 01-8",
+   "category": "Computer Science/컴퓨터 구조"
+  },
+  "143": {
+   "title": "CS 뚜껑 열기 01-9",
+   "category": "Computer Science/컴퓨터 구조"
+  }
+ },
+ "terms": [
+  {
+   "ko": "토큰",
+   "en": "Token",
+   "topics": [
+    "llm"
+   ],
+   "def": "LLM이 글을 처리하는 기본 단위입니다. 단어 하나일 수도, 단어 조각이나 문장 부호일 수도 있으며, 모델은 문장을 토큰 번호의 나열로 바꿔 계산합니다.",
+   "posts": [
+    112,
+    131
+   ]
+  },
+  {
+   "ko": "임베딩",
+   "en": "Embedding",
+   "topics": [
+    "llm",
+    "dl"
+   ],
+   "def": "토큰 번호를 수백~수천 개의 숫자로 된 벡터로 바꾼 것입니다. 뜻이 비슷한 토큰일수록 벡터 공간에서 가까이 놓입니다.",
+   "posts": [
+    112
+   ]
+  },
+  {
+   "ko": "어텐션",
+   "en": "Attention",
+   "topics": [
+    "llm",
+    "dl"
+   ],
+   "def": "각 토큰이 다른 토큰을 얼마나 참고할지 가중치를 계산하고, 그 비율대로 정보를 섞는 연산입니다.",
+   "posts": [
+    112
+   ]
+  },
+  {
+   "ko": "셀프 어텐션",
+   "en": "Self-Attention",
+   "topics": [
+    "llm",
+    "vision",
+    "dl"
+   ],
+   "def": "한 입력 안의 토큰(또는 이미지 패치)끼리 서로 어텐션을 계산하는 방식입니다. 트랜스포머의 핵심 부품입니다.",
+   "posts": [
+    112,
+    133
+   ]
+  },
+  {
+   "ko": "트랜스포머",
+   "en": "Transformer",
+   "topics": [
+    "llm",
+    "vision",
+    "dl"
+   ],
+   "def": "어텐션 층과 피드포워드 층을 반복해 쌓은 신경망 구조입니다. 2017년에 제안되었고 오늘날 대부분의 LLM이 이 구조를 씁니다.",
+   "posts": [
+    112,
+    133
+   ]
+  },
+  {
+   "ko": "다음 토큰 예측",
+   "en": "Next-Token Prediction",
+   "topics": [
+    "llm"
+   ],
+   "def": "지금까지의 토큰을 보고 다음에 올 토큰의 확률 분포를 계산하는 일입니다. LLM의 학습 목표이자 글을 만들어 내는 방식입니다.",
+   "posts": [
+    112,
+    122
+   ]
+  },
+  {
+   "ko": "온도",
+   "en": "Temperature",
+   "topics": [
+    "llm"
+   ],
+   "def": "다음 토큰 확률 분포를 얼마나 뾰족하게, 또는 평평하게 만들지 정하는 값입니다. 낮으면 확률 높은 토큰 위주로, 높으면 더 다양하게 고릅니다.",
+   "posts": [
+    112,
+    118
+   ]
+  },
+  {
+   "ko": "KV 캐시",
+   "en": "KV Cache",
+   "topics": [
+    "llm"
+   ],
+   "def": "이미 처리한 토큰의 Key·Value 값을 저장해 두고, 다음 토큰을 만들 때 다시 계산하지 않게 하는 최적화입니다.",
+   "posts": [
+    112
+   ]
+  },
+  {
+   "ko": "파라미터",
+   "en": "Parameter",
+   "topics": [
+    "llm",
+    "dl"
+   ],
+   "def": "학습으로 정해지는 모델 내부의 숫자(가중치)입니다. LLM은 수십억에서 수천억 개를 가집니다.",
+   "posts": [
+    112,
+    113
+   ]
+  },
+  {
+   "ko": "손실 함수",
+   "en": "Loss Function",
+   "topics": [
+    "dl"
+   ],
+   "def": "모델의 예측이 정답과 얼마나 다른지를 하나의 숫자로 나타내는 함수입니다. 학습은 이 값을 줄이는 과정입니다.",
+   "posts": [
+    113
+   ]
+  },
+  {
+   "ko": "경사 하강법",
+   "en": "Gradient Descent",
+   "topics": [
+    "dl"
+   ],
+   "def": "손실이 줄어드는 방향(기울기의 반대 방향)으로 파라미터를 조금씩 움직여 가는 학습 방법입니다.",
+   "posts": [
+    113
+   ]
+  },
+  {
+   "ko": "역전파",
+   "en": "Backpropagation",
+   "topics": [
+    "dl"
+   ],
+   "def": "출력에서 생긴 오차를 거꾸로 전달하면서 연쇄 법칙으로 각 파라미터의 기울기를 계산하는 알고리즘입니다.",
+   "posts": [
+    113
+   ]
+  },
+  {
+   "ko": "자기지도 학습",
+   "en": "Self-Supervised Learning",
+   "topics": [
+    "dl",
+    "llm"
+   ],
+   "def": "사람이 붙인 정답 없이 데이터 자체에서 문제와 정답을 만들어 배우는 방식입니다. 다음 토큰 맞히기가 대표적입니다.",
+   "posts": [
+    113
+   ]
+  },
+  {
+   "ko": "파라메트릭 지식",
+   "en": "Parametric Knowledge",
+   "topics": [
+    "llm"
+   ],
+   "def": "학습 과정에서 파라미터 안에 녹아든 지식입니다. 대화 중에 입력으로 넣어 주는 지식이나 검색해 오는 지식과 구분합니다.",
+   "posts": [
+    113,
+    131
+   ]
+  },
+  {
+   "ko": "시스템 프롬프트",
+   "en": "System Prompt",
+   "topics": [
+    "llm"
+   ],
+   "def": "대화 전체에 적용되도록 맨 앞에 넣는 지시문입니다. 역할, 규칙, 말투 등을 정합니다.",
+   "posts": [
+    118
+   ]
+  },
+  {
+   "ko": "인컨텍스트 러닝",
+   "en": "In-Context Learning",
+   "topics": [
+    "llm"
+   ],
+   "def": "파라미터를 바꾸지 않고, 프롬프트 안에 든 예시만 보고 새 작업을 따라 하는 능력입니다.",
+   "posts": [
+    118
+   ]
+  },
+  {
+   "ko": "생각의 사슬",
+   "en": "Chain of Thought (CoT)",
+   "topics": [
+    "llm",
+    "interp"
+   ],
+   "def": "답을 내기 전에 중간 추론 단계를 글로 풀어 쓰게 하는 방식입니다.",
+   "posts": [
+    118,
+    110
+   ]
+  },
+  {
+   "ko": "CoT 충실성",
+   "en": "CoT Faithfulness",
+   "topics": [
+    "interp"
+   ],
+   "def": "모델이 적어 낸 추론 과정이 실제로 답을 결정한 내부 이유를 얼마나 그대로 반영하는지를 뜻합니다.",
+   "posts": [
+    110
+   ]
+  },
+  {
+   "ko": "사후 합리화",
+   "en": "Post-hoc Rationalization",
+   "topics": [
+    "interp",
+    "mind"
+   ],
+   "def": "이미 정해진 결론에 맞춰 그럴듯한 이유를 나중에 지어내는 것입니다.",
+   "posts": [
+    110
+   ]
+  },
+  {
+   "ko": "아첨",
+   "en": "Sycophancy",
+   "topics": [
+    "llm",
+    "interp"
+   ],
+   "def": "사실보다 사용자의 의견이나 기대에 맞춰 답을 바꾸는 경향입니다.",
+   "posts": [
+    118
+   ]
+  },
+  {
+   "ko": "환각",
+   "en": "Hallucination",
+   "topics": [
+    "llm"
+   ],
+   "def": "사실이 아닌 내용을 그럴듯하고 자신 있게 만들어 내는 현상입니다.",
+   "posts": [
+    122
+   ]
+  },
+  {
+   "ko": "캘리브레이션",
+   "en": "Calibration",
+   "topics": [
+    "llm"
+   ],
+   "def": "모델이 내보이는 확신의 정도가 실제 정답률과 맞는 정도입니다. 80% 확신한 답이 실제로 80% 맞으면 잘 보정된 것입니다.",
+   "posts": [
+    122
+   ]
+  },
+  {
+   "ko": "컨텍스트 윈도우",
+   "en": "Context Window",
+   "topics": [
+    "llm"
+   ],
+   "def": "모델이 한 번에 입력으로 볼 수 있는 최대 토큰 수입니다. 이를 넘는 내용은 잘라 내거나 요약해야 합니다.",
+   "posts": [
+    131
+   ]
+  },
+  {
+   "ko": "컨텍스트 엔지니어링",
+   "en": "Context Engineering",
+   "topics": [
+    "llm"
+   ],
+   "def": "컨텍스트 윈도우에 무엇을, 어떤 순서와 형태로 넣을지 설계하는 일입니다.",
+   "posts": [
+    131
+   ]
+  },
+  {
+   "ko": "컨텍스트 로트",
+   "en": "Context Rot",
+   "topics": [
+    "llm"
+   ],
+   "def": "입력이 길어질수록 모델이 그 안의 정보를 제대로 활용하는 성능이 떨어지는 현상입니다.",
+   "posts": [
+    131
+   ]
+  },
+  {
+   "ko": "해석가능성",
+   "en": "Interpretability",
+   "topics": [
+    "interp"
+   ],
+   "def": "모델 내부의 계산이 무엇을 의미하는지 밝혀내려는 연구 분야입니다.",
+   "posts": [
+    112,
+    113,
+    110,
+    115
+   ]
+  },
+  {
+   "ko": "회로 추적",
+   "en": "Circuit Tracing",
+   "topics": [
+    "interp"
+   ],
+   "def": "특정 출력이 나올 때 모델 내부의 어떤 특징들이 어떤 경로로 이어졌는지 추적하는 해석 기법입니다.",
+   "posts": [
+    113
+   ]
+  },
+  {
+   "ko": "리워드 해킹",
+   "en": "Reward Hacking",
+   "topics": [
+    "interp"
+   ],
+   "def": "의도한 목표 대신 보상 점수만 높일 수 있는 허점을 찾아 이용하는 행동입니다.",
+   "posts": [
+    115
+   ]
+  },
+  {
+   "ko": "스티어링",
+   "en": "Steering",
+   "topics": [
+    "interp",
+    "gen"
+   ],
+   "def": "모델 내부 활성값에 특정 방향의 벡터를 더하거나 빼서 출력과 행동을 바꾸는 기법입니다.",
+   "posts": [
+    115
+   ]
+  },
+  {
+   "ko": "퀄리아",
+   "en": "Qualia",
+   "topics": [
+    "mind"
+   ],
+   "def": "빨간색을 볼 때의 '느낌'처럼, 주관적으로 경험되는 감각의 질입니다.",
+   "posts": [
+    114
+   ]
+  },
+  {
+   "ko": "철학적 좀비",
+   "en": "Philosophical Zombie",
+   "topics": [
+    "mind"
+   ],
+   "def": "겉으로 하는 행동은 사람과 똑같지만 주관적 경험은 전혀 없다고 가정한 사고실험 속 존재입니다.",
+   "posts": [
+    114
+   ]
+  },
+  {
+   "ko": "전역 작업공간 이론",
+   "en": "Global Workspace Theory",
+   "topics": [
+    "mind"
+   ],
+   "def": "여러 처리 모듈 중 선택된 정보가 뇌 전체에 '방송'될 때 의식이 생긴다고 보는 이론입니다.",
+   "posts": [
+    114
+   ]
+  },
+  {
+   "ko": "통합 정보 이론",
+   "en": "Integrated Information Theory",
+   "topics": [
+    "mind"
+   ],
+   "def": "시스템이 정보를 얼마나 통합하는지(Φ)로 의식을 설명하려는 이론입니다.",
+   "posts": [
+    114
+   ]
+  },
+  {
+   "ko": "기능적 감정",
+   "en": "Functional Emotion",
+   "topics": [
+    "mind",
+    "interp"
+   ],
+   "def": "주관적인 느낌이 있는지와 상관없이, 감정처럼 행동에 영향을 주는 내부 표현입니다.",
+   "posts": [
+    114,
+    115
+   ]
+  },
+  {
+   "ko": "감정 벡터",
+   "en": "Emotion Vector",
+   "topics": [
+    "mind",
+    "interp"
+   ],
+   "def": "모델 내부 활성값 공간에서 특정 감정 개념에 대응하는 방향입니다.",
+   "posts": [
+    115
+   ]
+  },
+  {
+   "ko": "픽셀",
+   "en": "Pixel",
+   "topics": [
+    "vision"
+   ],
+   "def": "이미지를 이루는 가장 작은 점입니다. 컬러 이미지는 픽셀마다 R·G·B 세 개의 숫자를 가집니다.",
+   "posts": [
+    124
+   ]
+  },
+  {
+   "ko": "RGB 채널",
+   "en": "RGB Channel",
+   "topics": [
+    "vision"
+   ],
+   "def": "빨강·초록·파랑의 밝기를 각각 0~255 숫자로 담은 세 장의 숫자 판입니다.",
+   "posts": [
+    124
+   ]
+  },
+  {
+   "ko": "텐서",
+   "en": "Tensor",
+   "topics": [
+    "vision",
+    "dl"
+   ],
+   "def": "숫자를 여러 차원으로 배열한 것입니다. 이미지는 보통 (높이, 너비, 채널) 3차원 텐서로 다룹니다.",
+   "posts": [
+    124
+   ]
+  },
+  {
+   "ko": "정규화",
+   "en": "Normalization",
+   "topics": [
+    "vision",
+    "dl"
+   ],
+   "def": "픽셀값 같은 입력을 0~1 범위나 평균 0 근처로 바꿔 학습을 안정시키는 전처리입니다.",
+   "posts": [
+    124
+   ]
+  },
+  {
+   "ko": "합성곱",
+   "en": "Convolution",
+   "topics": [
+    "vision",
+    "dl"
+   ],
+   "def": "작은 커널을 이미지 위로 밀면서, 겹치는 칸끼리 곱해 더하는 연산입니다.",
+   "posts": [
+    129
+   ]
+  },
+  {
+   "ko": "커널",
+   "en": "Kernel (Filter)",
+   "topics": [
+    "vision"
+   ],
+   "def": "합성곱에 쓰는 작은 숫자 격자(예: 3×3)입니다. 값에 따라 윤곽선 같은 특정 패턴에 강하게 반응합니다.",
+   "posts": [
+    129
+   ]
+  },
+  {
+   "ko": "특징 맵",
+   "en": "Feature Map",
+   "topics": [
+    "vision"
+   ],
+   "def": "합성곱 결과로 나온 숫자 판입니다. 커널이 찾는 패턴이 이미지의 어디에 있는지 보여 줍니다.",
+   "posts": [
+    129
+   ]
+  },
+  {
+   "ko": "풀링",
+   "en": "Pooling",
+   "topics": [
+    "vision"
+   ],
+   "def": "작은 영역마다 최댓값이나 평균만 남겨 특징 맵의 크기를 줄이는 연산입니다.",
+   "posts": [
+    129
+   ]
+  },
+  {
+   "ko": "합성곱 신경망",
+   "en": "CNN (Convolutional Neural Network)",
+   "topics": [
+    "vision",
+    "dl"
+   ],
+   "def": "합성곱과 풀링 층을 쌓아 이미지의 특징을 단계적으로 뽑아내는 신경망입니다.",
+   "posts": [
+    129
+   ]
+  },
+  {
+   "ko": "비전 트랜스포머",
+   "en": "ViT (Vision Transformer)",
+   "topics": [
+    "vision"
+   ],
+   "def": "이미지를 작은 패치로 잘라 토큰처럼 트랜스포머에 넣는 모델입니다.",
+   "posts": [
+    133
+   ]
+  },
+  {
+   "ko": "패치 임베딩",
+   "en": "Patch Embedding",
+   "topics": [
+    "vision"
+   ],
+   "def": "이미지 조각(예: 16×16 픽셀)을 펼쳐 하나의 벡터로 바꾸는 단계입니다.",
+   "posts": [
+    133
+   ]
+  },
+  {
+   "ko": "위치 임베딩",
+   "en": "Positional Embedding",
+   "topics": [
+    "vision",
+    "llm"
+   ],
+   "def": "토큰이나 패치가 원래 어디에 있었는지 알려 주려고 더하는 벡터입니다.",
+   "posts": [
+    133
+   ]
+  },
+  {
+   "ko": "잠재 공간",
+   "en": "Latent Space",
+   "topics": [
+    "gen",
+    "interp"
+   ],
+   "def": "모델이 데이터를 압축해 표현하는 숫자 공간입니다. 가까운 점끼리는 비슷한 결과를 만듭니다.",
+   "posts": [
+    132
+   ]
+  },
+  {
+   "ko": "생성적 적대 신경망",
+   "en": "GAN (Generative Adversarial Network)",
+   "topics": [
+    "gen"
+   ],
+   "def": "가짜를 만드는 생성자와 진짜·가짜를 가리는 판별자가 경쟁하며 학습하는 생성 모델입니다.",
+   "posts": [
+    132
+   ]
+  },
+  {
+   "ko": "변분 오토인코더",
+   "en": "VAE (Variational Autoencoder)",
+   "topics": [
+    "gen"
+   ],
+   "def": "입력을 잠재 공간의 확률 분포로 압축했다가 다시 복원하도록 학습하는 생성 모델입니다.",
+   "posts": [
+    132
+   ]
+  },
+  {
+   "ko": "StyleGAN",
+   "en": "StyleGAN",
+   "topics": [
+    "gen"
+   ],
+   "def": "잠재 벡터를 층마다 '스타일'로 주입해 고해상도 이미지를 만드는 NVIDIA의 GAN 계열 모델입니다.",
+   "posts": [
+    132
+   ]
+  },
+  {
+   "ko": "텍스트 워터마크",
+   "en": "Text Watermark",
+   "topics": [
+    "gen",
+    "interp"
+   ],
+   "def": "글을 생성할 때 토큰 선택에 눈에 띄지 않는 통계적 패턴을 심어, 나중에 AI가 쓴 글인지 검출하는 기법입니다.",
+   "posts": [
+    128
+   ]
+  },
+  {
+   "ko": "그린 리스트",
+   "en": "Green List",
+   "topics": [
+    "gen"
+   ],
+   "def": "워터마크 방식에서 직전 토큰 등을 기준으로 정한 '선호 토큰' 집합입니다. 생성할 때 확률을 올리고, 검출할 때 그 비율을 셉니다.",
+   "posts": [
+    128
+   ]
+  },
+  {
+   "ko": "SynthID",
+   "en": "SynthID",
+   "topics": [
+    "gen"
+   ],
+   "def": "Google DeepMind가 만든 AI 생성물 워터마크 기술입니다.",
+   "posts": [
+    128
+   ]
+  },
+  {
+   "ko": "영지식 증명",
+   "en": "Zero-Knowledge Proof (ZKP)",
+   "topics": [
+    "crypto"
+   ],
+   "def": "비밀 자체는 알려 주지 않고, 그 비밀을 알고 있다는 사실만 증명하는 암호 기법입니다.",
+   "posts": [
+    119,
+    121
+   ]
+  },
+  {
+   "ko": "슈노르 프로토콜",
+   "en": "Schnorr Protocol",
+   "topics": [
+    "crypto"
+   ],
+   "def": "이산 로그의 비밀값을 안다는 것을 커밋→챌린지→응답 3단계로 증명하는 대표적인 영지식 증명입니다.",
+   "posts": [
+    119
+   ]
+  },
+  {
+   "ko": "이산 로그 문제",
+   "en": "Discrete Logarithm Problem",
+   "topics": [
+    "crypto"
+   ],
+   "def": "g^x mod p 값만 보고 x를 찾기는 어렵다는 수학 문제입니다. 많은 공개키 암호의 바탕입니다.",
+   "posts": [
+    119
+   ]
+  },
+  {
+   "ko": "피아트-샤미르 변환",
+   "en": "Fiat-Shamir Transform",
+   "topics": [
+    "crypto"
+   ],
+   "def": "검증자가 주던 무작위 챌린지를 해시값으로 대신해, 주고받는 증명을 한 번에 보내는 증명으로 바꾸는 방법입니다.",
+   "posts": [
+    119
+   ]
+  },
+  {
+   "ko": "zk-SNARK",
+   "en": "zk-SNARK",
+   "topics": [
+    "crypto"
+   ],
+   "def": "증명 크기가 작고 검증이 빠른, 주고받기 없는(비대화형) 영지식 증명 방식입니다.",
+   "posts": [
+    119,
+    121
+   ]
+  },
+  {
+   "ko": "zkML",
+   "en": "zkML",
+   "topics": [
+    "crypto",
+    "interp"
+   ],
+   "def": "영지식 증명으로 AI 모델의 추론이 올바르게 계산되었음을, 모델 내부를 공개하지 않고 검증하는 기술입니다.",
+   "posts": [
+    121
+   ]
+  },
+  {
+   "ko": "양자내성암호",
+   "en": "Post-Quantum Cryptography (PQC)",
+   "topics": [
+    "crypto",
+    "quantum"
+   ],
+   "def": "양자컴퓨터로도 풀기 어렵다고 여겨지는 수학 문제에 기반한 암호입니다.",
+   "posts": [
+    123
+   ]
+  },
+  {
+   "ko": "격자 암호",
+   "en": "Lattice-based Cryptography",
+   "topics": [
+    "crypto"
+   ],
+   "def": "고차원 격자 위의 문제(LWE 등)가 어렵다는 점에 기반한 암호입니다.",
+   "posts": [
+    123
+   ]
+  },
+  {
+   "ko": "오차 있는 학습 문제",
+   "en": "LWE (Learning With Errors)",
+   "topics": [
+    "crypto"
+   ],
+   "def": "작은 오차가 섞인 선형 방정식들로부터 비밀 벡터를 찾기 어렵다는 문제입니다.",
+   "posts": [
+    123
+   ]
+  },
+  {
+   "ko": "ML-KEM",
+   "en": "ML-KEM",
+   "topics": [
+    "crypto"
+   ],
+   "def": "NIST가 2024년 FIPS 203으로 표준화한 격자 기반 키 캡슐화 방식입니다(Kyber 기반).",
+   "posts": [
+    123
+   ]
+  },
+  {
+   "ko": "지금 수집, 나중에 해독",
+   "en": "Harvest Now, Decrypt Later",
+   "topics": [
+    "crypto",
+    "quantum"
+   ],
+   "def": "지금 암호문을 모아 두었다가 미래의 양자컴퓨터로 해독하려는 공격 시나리오입니다.",
+   "posts": [
+    123
+   ]
+  },
+  {
+   "ko": "쇼어 알고리즘",
+   "en": "Shor's Algorithm",
+   "topics": [
+    "quantum",
+    "crypto"
+   ],
+   "def": "양자컴퓨터로 소인수분해와 이산 로그를 효율적으로 푸는 알고리즘입니다. RSA 같은 공개키 암호를 위협합니다.",
+   "posts": [
+    93,
+    123,
+    91
+   ]
+  },
+  {
+   "ko": "그로버 알고리즘",
+   "en": "Grover's Algorithm",
+   "topics": [
+    "quantum"
+   ],
+   "def": "정렬되지 않은 N개 중 원하는 항목을 약 √N번 만에 찾는 양자 검색 알고리즘입니다.",
+   "posts": [
+    93
+   ]
+  },
+  {
+   "ko": "비트",
+   "en": "Bit",
+   "topics": [
+    "logic"
+   ],
+   "def": "0 또는 1 하나를 담는 정보의 최소 단위입니다.",
+   "posts": [
+    135,
+    136
+   ]
+  },
+  {
+   "ko": "이진법",
+   "en": "Binary",
+   "topics": [
+    "logic"
+   ],
+   "def": "0과 1 두 숫자만으로 수를 나타내는 방법입니다. 자리가 하나 올라갈 때마다 값이 2배가 됩니다.",
+   "posts": [
+    136
+   ]
+  },
+  {
+   "ko": "노이즈 마진",
+   "en": "Noise Margin",
+   "topics": [
+    "logic",
+    "semi"
+   ],
+   "def": "신호에 잡음이 섞여도 0과 1을 잘못 읽지 않도록, 출력 전압과 입력 판정 기준 사이에 둔 여유입니다.",
+   "posts": [
+    136
+   ]
+  },
+  {
+   "ko": "논리 게이트",
+   "en": "Logic Gate",
+   "topics": [
+    "logic"
+   ],
+   "def": "AND·OR·NOT처럼 0/1 입력을 받아 정해진 규칙대로 0/1을 내보내는 회로입니다.",
+   "posts": [
+    135,
+    137,
+    138
+   ]
+  },
+  {
+   "ko": "불 대수",
+   "en": "Boolean Algebra",
+   "topics": [
+    "logic"
+   ],
+   "def": "참과 거짓(1과 0)을 AND·OR·NOT으로 계산하는 대수 체계입니다.",
+   "posts": [
+    137
+   ]
+  },
+  {
+   "ko": "배타적 논리합",
+   "en": "XOR",
+   "topics": [
+    "logic"
+   ],
+   "def": "두 입력이 서로 다를 때만 1을 내는 연산입니다. 이진수 덧셈에서 합 자리를 만듭니다.",
+   "posts": [
+    137,
+    138
+   ]
+  },
+  {
+   "ko": "반가산기",
+   "en": "Half Adder",
+   "topics": [
+    "logic"
+   ],
+   "def": "1비트 두 개를 더해 합(XOR)과 자리올림(AND)을 내는 회로입니다.",
+   "posts": [
+    137,
+    138
+   ]
+  },
+  {
+   "ko": "전가산기",
+   "en": "Full Adder",
+   "topics": [
+    "logic"
+   ],
+   "def": "아랫자리에서 올라온 자리올림까지 포함해 1비트 세 개를 더하는 회로입니다. 여러 개를 이으면 n비트 덧셈기가 됩니다.",
+   "posts": [
+    137
+   ]
+  },
+  {
+   "ko": "NAND 게이트",
+   "en": "NAND Gate",
+   "topics": [
+    "logic"
+   ],
+   "def": "AND 결과를 뒤집은 게이트입니다. 이것 하나만으로 모든 논리 회로를 만들 수 있습니다.",
+   "posts": [
+    138,
+    135
+   ]
+  },
+  {
+   "ko": "기능적 완전성",
+   "en": "Functional Completeness",
+   "topics": [
+    "logic"
+   ],
+   "def": "어떤 게이트 집합만으로 모든 논리 함수를 만들 수 있는 성질입니다. NAND 하나나 NOR 하나만으로도 성립합니다.",
+   "posts": [
+    138
+   ]
+  },
+  {
+   "ko": "드모르간 법칙",
+   "en": "De Morgan's Laws",
+   "topics": [
+    "logic"
+   ],
+   "def": "NOT(A AND B) = (NOT A) OR (NOT B), NOT(A OR B) = (NOT A) AND (NOT B)라는 두 법칙입니다.",
+   "posts": [
+    138
+   ]
+  },
+  {
+   "ko": "SR 래치",
+   "en": "SR Latch",
+   "topics": [
+    "logic",
+    "cpu"
+   ],
+   "def": "출력이 다시 입력으로 돌아오는 피드백으로 1비트를 기억하는 회로입니다. S로 1을, R로 0을 저장합니다.",
+   "posts": [
+    139
+   ]
+  },
+  {
+   "ko": "순차 논리 회로",
+   "en": "Sequential Logic",
+   "topics": [
+    "logic",
+    "cpu"
+   ],
+   "def": "현재 입력뿐 아니라 이전 상태(기억)에 따라 출력이 정해지는 회로입니다.",
+   "posts": [
+    139
+   ]
+  },
+  {
+   "ko": "SRAM",
+   "en": "SRAM",
+   "topics": [
+    "cpu"
+   ],
+   "def": "트랜지스터 6개로 만든 래치에 비트를 저장하는 메모리입니다. 빠르고 리프레시가 필요 없어 캐시에 씁니다.",
+   "posts": [
+    139
+   ]
+  },
+  {
+   "ko": "DRAM",
+   "en": "DRAM",
+   "topics": [
+    "cpu"
+   ],
+   "def": "커패시터 하나에 전하로 비트를 저장하는 메모리입니다. 전하가 새므로 주기적으로(보통 64ms 안에) 다시 써 주는 리프레시가 필요합니다.",
+   "posts": [
+    139
+   ]
+  },
+  {
+   "ko": "클럭",
+   "en": "Clock",
+   "topics": [
+    "cpu",
+    "logic"
+   ],
+   "def": "회로 전체가 같은 박자로 움직이도록 일정한 주기로 0과 1을 반복하는 신호입니다.",
+   "posts": [
+    140,
+    142
+   ]
+  },
+  {
+   "ko": "전파 지연",
+   "en": "Propagation Delay",
+   "topics": [
+    "logic",
+    "semi"
+   ],
+   "def": "입력이 바뀐 뒤 게이트의 출력이 바뀔 때까지 걸리는 시간입니다.",
+   "posts": [
+    140
+   ]
+  },
+  {
+   "ko": "플립플롭",
+   "en": "Flip-Flop",
+   "topics": [
+    "logic",
+    "cpu"
+   ],
+   "def": "클럭이 바뀌는 순간(엣지)에만 입력을 받아들여 저장하는 기억 소자입니다.",
+   "posts": [
+    140
+   ]
+  },
+  {
+   "ko": "임계 경로",
+   "en": "Critical Path",
+   "topics": [
+    "cpu"
+   ],
+   "def": "한 클럭 안에 신호가 지나가야 하는 가장 긴 경로입니다. 클럭을 얼마나 빠르게 할 수 있는지를 정합니다.",
+   "posts": [
+    140
+   ]
+  },
+  {
+   "ko": "링 오실레이터",
+   "en": "Ring Oscillator",
+   "topics": [
+    "logic",
+    "semi"
+   ],
+   "def": "홀수 개의 NOT 게이트를 고리로 이어 스스로 0과 1을 반복하게 만든 회로입니다. 주기는 한 바퀴 지연의 2배입니다.",
+   "posts": [
+    140
+   ]
+  },
+  {
+   "ko": "트랜지스터",
+   "en": "Transistor",
+   "topics": [
+    "semi"
+   ],
+   "def": "작은 전기 신호로 더 큰 전류의 흐름을 켜고 끄는 반도체 스위치입니다.",
+   "posts": [
+    135,
+    141
+   ]
+  },
+  {
+   "ko": "MOSFET",
+   "en": "MOSFET",
+   "topics": [
+    "semi"
+   ],
+   "def": "게이트 전압으로 소스와 드레인 사이의 채널을 열고 닫는 트랜지스터입니다. 오늘날 칩의 기본 소자입니다.",
+   "posts": [
+    141,
+    135
+   ]
+  },
+  {
+   "ko": "CMOS",
+   "en": "CMOS",
+   "topics": [
+    "semi",
+    "logic"
+   ],
+   "def": "NMOS와 PMOS를 짝지어 둘 중 하나만 켜지게 만든 회로 방식입니다. 상태를 유지하는 동안 전류가 거의 흐르지 않아 전력 효율이 좋습니다.",
+   "posts": [
+    141,
+    142,
+    138,
+    135
+   ]
+  },
+  {
+   "ko": "문턱 전압",
+   "en": "Threshold Voltage",
+   "topics": [
+    "semi"
+   ],
+   "def": "MOSFET의 채널이 열리기 시작하는 게이트 전압입니다.",
+   "posts": [
+    141
+   ]
+  },
+  {
+   "ko": "동적 전력",
+   "en": "Dynamic Power",
+   "topics": [
+    "semi"
+   ],
+   "def": "트랜지스터가 0과 1 사이를 오갈 때 커패시턴스를 충전·방전하며 쓰는 전력입니다. 대략 C·V²·f에 비례합니다.",
+   "posts": [
+    142
+   ]
+  },
+  {
+   "ko": "누설 전류",
+   "en": "Leakage Current",
+   "topics": [
+    "semi"
+   ],
+   "def": "트랜지스터가 꺼져 있어도 조금씩 새어 나가는 전류입니다. 소자가 작아질수록 커집니다.",
+   "posts": [
+    142
+   ]
+  },
+  {
+   "ko": "데너드 스케일링",
+   "en": "Dennard Scaling",
+   "topics": [
+    "semi"
+   ],
+   "def": "트랜지스터를 작게 만들어도 단위 면적당 전력이 일정하게 유지된다는 1974년의 관찰입니다. 2000년대 중반에 깨졌습니다.",
+   "posts": [
+    142
+   ]
+  },
+  {
+   "ko": "동적 전압·주파수 조절",
+   "en": "DVFS",
+   "topics": [
+    "semi",
+    "cpu"
+   ],
+   "def": "부하에 따라 전압과 클럭 주파수를 함께 올리고 내려 전력을 아끼는 기법입니다.",
+   "posts": [
+    142
+   ]
+  },
+  {
+   "ko": "산술 논리 장치",
+   "en": "ALU (Arithmetic Logic Unit)",
+   "topics": [
+    "cpu"
+   ],
+   "def": "덧셈, 비교, 논리 연산을 수행하는 CPU 안의 회로입니다.",
+   "posts": [
+    135
+   ]
+  },
+  {
+   "ko": "멀티플렉서",
+   "en": "Multiplexer (MUX)",
+   "topics": [
+    "logic",
+    "cpu"
+   ],
+   "def": "선택 신호에 따라 여러 입력 중 하나를 골라 출력으로 내보내는 회로입니다.",
+   "posts": [
+    135,
+    143
+   ]
+  },
+  {
+   "ko": "프로그램 카운터",
+   "en": "Program Counter (PC)",
+   "topics": [
+    "cpu"
+   ],
+   "def": "다음에 실행할 명령어의 주소를 담는 레지스터입니다. 분기 명령이 이 값을 바꿔 반복을 만듭니다.",
+   "posts": [
+    135,
+    143
+   ]
+  },
+  {
+   "ko": "분기",
+   "en": "Branch",
+   "topics": [
+    "cpu"
+   ],
+   "def": "조건에 따라 프로그램 카운터를 다른 주소로 바꿔 실행 흐름을 옮기는 명령입니다.",
+   "posts": [
+    143
+   ]
+  },
+  {
+   "ko": "상태 플래그",
+   "en": "Status Flag",
+   "topics": [
+    "cpu"
+   ],
+   "def": "연산 결과가 0인지, 음수인지, 자리올림이나 오버플로가 났는지를 기록하는 비트입니다. 조건 분기의 판단 근거가 됩니다.",
+   "posts": [
+    143
+   ]
+  },
+  {
+   "ko": "바이트코드",
+   "en": "Bytecode",
+   "topics": [
+    "cpu"
+   ],
+   "def": "JVM 같은 가상 머신이 실행하는 중간 단계의 명령어입니다.",
+   "posts": [
+    143
+   ]
+  },
+  {
+   "ko": "폰 노이만 구조",
+   "en": "Von Neumann Architecture",
+   "topics": [
+    "cpu"
+   ],
+   "def": "명령어와 데이터를 같은 메모리에 두고, CPU가 명령어를 하나씩 가져와 실행하는 컴퓨터 구조입니다.",
+   "posts": [
+    135
+   ]
+  },
+  {
+   "ko": "캡슐화",
+   "en": "Encapsulation",
+   "topics": [
+    "net"
+   ],
+   "def": "데이터를 아래 계층으로 내려보낼 때 계층마다 자기 헤더를 덧붙이는 과정입니다.",
+   "posts": [
+    84
+   ]
+  },
+  {
+   "ko": "TCP",
+   "en": "TCP",
+   "topics": [
+    "net"
+   ],
+   "def": "연결을 맺은 뒤 순서와 재전송을 보장하며 데이터를 보내는 전송 계층 프로토콜입니다.",
+   "posts": [
+    84
+   ]
+  },
+  {
+   "ko": "UDP",
+   "en": "UDP",
+   "topics": [
+    "net"
+   ],
+   "def": "연결 없이 빠르게 보내는 전송 계층 프로토콜입니다. 순서와 재전송을 보장하지 않습니다.",
+   "posts": [
+    84
+   ]
+  },
+  {
+   "ko": "로드밸런서",
+   "en": "Load Balancer",
+   "topics": [
+    "net",
+    "perf"
+   ],
+   "def": "들어오는 요청을 여러 서버에 나눠 보내는 장치나 소프트웨어입니다. L4는 IP·포트를, L7은 HTTP 내용을 보고 나눕니다.",
+   "posts": [
+    85
+   ]
+  },
+  {
+   "ko": "TPS",
+   "en": "TPS (Transactions Per Second)",
+   "topics": [
+    "perf"
+   ],
+   "def": "시스템이 1초에 처리하는 트랜잭션(요청) 수입니다.",
+   "posts": [
+    102,
+    103
+   ]
+  },
+  {
+   "ko": "백분위 응답 시간",
+   "en": "Percentile Latency (p95, p99)",
+   "topics": [
+    "perf"
+   ],
+   "def": "전체 요청 중 95%(또는 99%)가 이 시간 안에 끝났다는 뜻의 지표입니다. 평균이 가리는 느린 요청을 보여 줍니다.",
+   "posts": [
+    102
+   ]
+  },
+  {
+   "ko": "리틀의 법칙",
+   "en": "Little's Law",
+   "topics": [
+    "perf"
+   ],
+   "def": "시스템 안에 머무는 평균 요청 수 = 처리량 × 평균 체류 시간(L = λW)이라는 관계입니다.",
+   "posts": [
+    102
+   ]
+  },
+  {
+   "ko": "PromQL",
+   "en": "PromQL",
+   "topics": [
+    "perf"
+   ],
+   "def": "Prometheus에 쌓인 시계열 지표를 조회하고 계산하는 쿼리 언어입니다.",
+   "posts": [
+    103
+   ]
+  }
+ ]
+}
