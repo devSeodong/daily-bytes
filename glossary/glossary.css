@@ -7,7 +7,7 @@
 .area-common .title-search.sdg-has-btn{display:flex !important;align-items:center;gap:8px}
 
 /* 글 상단: 미리 보는 단어장 */
-.sdg-post{margin:0 0 28px;padding:16px 18px;background:var(--sd-surface,#fff);border:2px solid var(--px-line,#1b1f27);box-shadow:4px 4px 0 var(--px-shadow,#1b1f27);font-family:'SUIT',sans-serif}
+.sdg-post{margin:20px 0 28px;padding:16px 18px;background:var(--sd-surface,#fff);border:2px solid var(--px-line,#1b1f27);box-shadow:4px 4px 0 var(--px-shadow,#1b1f27);font-family:'SUIT',sans-serif}
 .sdg-post-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sdg-post-t{font:400 15px/1.3 var(--px-font,'Galmuri11',sans-serif);color:var(--sd-text,#1b1f27)}
 .sdg-post-t::before{content:'▶ ';color:var(--px-spark,#e8890c)}
