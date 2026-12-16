@@ -1,0 +1,280 @@
+<!-- 제목: 6편 실사용: 직접 써 보며 다시 짠 지원서 자동 입력 (Chrome 확장, LLM) -->
+<!-- 태그: 커리어원장,취업도우미에이전트,크롬확장,ChromeExtension,LLM,자동입력,자기소개서,프로젝트회고,AI활용 -->
+<!-- 커버: 취업 도우미 에이전트 개발기 | 6편 · 실사용 | 직접 써 보며 다시 짠 지원서 자동 입력 -->
+<!-- 슬러그: job-helper-06-real-use -->
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>이번 9일은 만드는 시간이 아니라, 진짜 자료와 진짜 지원서로 앱을 처음부터 끝까지 써 보는 시간이었습니다.</b> 2026년 12월 2일 오후부터 12월 10일까지, 써 보다가 어디서 걸렸고 무엇을 두고 고민했으며 왜 그렇게 정했는지를 정리했습니다. 개발은 아직 진행 중입니다.</p>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">이 글 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span><b>가장 큰 결정:</b> 지원서 자동 입력을 사이트별 규칙 땜질에서 "AI는 화면 지도만 그리고, 값과 손은 앱이 쥐는" 구조로 다시 짰습니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span><b>써 보며 바꾼 것:</b> 같은 경험이 여러 줄이면 하나를 고르지 않고 모으기, 자료 넣는 문 넓히기, 자소서 편집기의 마무리·버전·스크롤을 고쳤습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span><b>기술 이야기:</b> 31칸 중 10칸만 보인 버그, MV3 서비스 워커, 테스트가 진짜 AI를 부른 import 구멍은 단독편에서 따로 깊게 다룰 예정입니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 0 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">📚 취업 도우미 에이전트 개발기 시리즈</p>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">1편 · 기획</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/73" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">왜 만들었고, 화면과 문서를 어떻게 준비했나</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">2편 · 설계</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/74" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">로컬 앱 구조, 토큰 예산, 15인 심사, 개인정보 규칙</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">3편 · 개발</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/75" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">PR 12개로 돌아본 이틀과 막혔던 부분</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">4편 · 실전</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/88" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">실제 지원서 앞에서 다시 짠 이력서 구조</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">5편 · 원칙</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/96" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">커리어원장으로 이름을 바꾸며 다시 세운 원칙</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #eef3ff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">6편 · 실사용</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><b>직접 써 보며 다시 짠 지원서 자동 입력</b><span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #ffffff; background: #2357d9; border-radius: 999px; padding: 1px 8px; vertical-align: middle;">지금 읽는 글</span></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">단독①</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/76" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">토큰 절약 vs 누락 0</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">단독②</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/77" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">스택 PR이 main에 안 들어간 이유</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">단독③</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/78" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">윈도우에서만 터진 asyncio.run 오류</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">단독④</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/79" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">맥에서 Windows 한국어 OCR 테스트하기</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">단독⑤</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/80" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">앱에서 AI 구독을 쓰는 방법: 공식 CLI 호출</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">단독⑥</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/89" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">테스트 300개가 통과해도 앱은 무너진다</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">단독⑦</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/97" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">한 경험, 두 얼굴: 이력서와 자기소개서를 하나의 장부로</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">단독⑧</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/98" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">AI 자기소개서와 자동 입력, 다 된 척하지 않게</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">단독⑨</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/99" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">AI에게 숫자를 맡기지 않는 기업 분석</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">단독⑩</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;">남의 지원서 화면에서 막힌 다섯 곳<span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #5b6474; border: 1px solid #d5dae1; border-radius: 999px; padding: 0 8px; vertical-align: middle;">예정</span></span></div>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 이번 9일은 "써 보는" 시간이었습니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 지원서는 회사마다 다릅니다: 땜질에서 "화면 지도"로</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 같은 것이 여러 줄에 흩어져 있을 때: 고르지 말고 모으기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 자료를 넣는 문은 넓히고, 원본은 지키기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 자소서를 쓰는 하루: 편집기에서 배운 것</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. 내 PC가 아닌 다른 PC에서 처음부터</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 숫자로 보기</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">01</span>이번 9일은 "써 보는" 시간이었습니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 기능이 없어서가 아니라, 있는데 쓰기 불편하거나, 있는데 사실과 다르게 말하거나, 있는데 다른 화면에선 안 되는 것들을 고쳤습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">5편까지는 무엇을 만들지 정하는 시간이었습니다. 이번에는 맥미니와 윈도우 데스크톱에 실제 자료를 넣고, 실제 채용 사이트의 지원서를 열어 앱을 처음부터 끝까지 써 봤습니다. 막상 써 보니 무엇부터 확인해야 할지조차 정리되지 않아서, 기능 목록 대신 "실제 사용 순서"대로 하나씩 눌러 보며 걸리는 곳을 적었습니다. 걸린 곳들을 묶어 보니 다섯 가지 고민이 됐습니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">고민</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">정한 것</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">회사마다 다른 지원서</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">규칙 땜질을 멈추고, AI가 값 없는 화면 개요로 "화면 지도"만 그리게 했습니다.</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">같은 것이 여러 줄에</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">하나를 고르지 않고 모아서 넣고, 넣은 값으로 원래 줄을 거꾸로 채웁니다.</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">자료를 넣는 문</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">메모+첨부, 주소로 넣기, 노션 읽기를 더하고, 폴더 정리는 누락 0을 확인하며 되돌릴 수 있게 했습니다.</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">자소서를 쓰는 하루</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">문항 마무리 표시, 저장해야 새 버전, 문항에서 중요한 것, 원래 구절 살리기를 넣었습니다.</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">다른 PC에서 처음부터</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">윈도우에서 드러난 테스트 구멍을 막고, 멈춘 까닭과 기다리는 중임을 바르게 보여 줍니다.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">02</span>지원서는 회사마다 다릅니다: 땜질에서 "화면 지도"로</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 이번 9일 중 가장 오래, 가장 여러 번 갈아엎은 곳입니다. 결론은 "판단은 AI에, 손과 안전장치는 앱에, 그 사이로는 값이 아니라 모양만"이었습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">한 곳에 맞추면 다른 곳이 무너졌습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">크롬 확장으로 지원서 칸을 채우는 기능은 5편 때 이미 있었고, 처음 맞춘 채용 솔루션의 지원서에서는 꽤 잘 됐습니다. 그런데 다른 회사 지원서를 열자 무너졌습니다. 사이트가 띄운 창이 떠 있는데도 확장이 계속 진행해서 창이 겹겹이 쌓였고, 제가 직접 무언가를 누르려고 해도 확장이 앞서 나가 화면을 쓸 수가 없었습니다. 세상에 지원서 모양이 얼마나 많을지 생각하면 한 곳이 안정됐다고 안심할 수 없었습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 먼저 정한 것은 <b>확장이 사람보다 앞서 나가지 않는 것</b>이었습니다.</p>
+<ul>
+<li>사이트 창(모달)이 떠 있거나 칸이 무언가에 가려 있으면 그 칸부터 멈춥니다. 가려졌는지는 코드 구조가 아니라, 브라우저에 "이 칸 가운데를 누르면 실제로 무엇이 눌리는가"를 물어서 봅니다.</li>
+<li>앱이 채우는 동안 사람이 화면을 누르거나 타자를 치면 바로 멈추고 「이어서 채우기」를 기다립니다.</li>
+<li>사이트가 띄우는 확인 창(confirm)은 「아니요」로 두고 멈춰서, 무엇을 물었는지 패널에 보여 줍니다.</li>
+</ul>
+<p style="margin: 0 0 16px; line-height: 1.85;">그리고 <b>연습 지원서</b>를 만들었습니다. 표 모양, React 카드 모양, 등록 창 모양, iframe, 웹 컴포넌트(shadow DOM)처럼 채용 사이트에서 본 모양을 가짜 값으로 다시 만든 HTML을 13개까지 늘렸습니다. 테스트는 패널처럼 읽기 → 줄 더하기 → 채우기 → 다시 읽기를 돌리고, 제출 단추를 누르지 않았는지도 확인합니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">규칙을 붙일수록 땜질이 되고 있었습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">며칠 뒤 antd로 만든 채용 솔루션의 지원서에서 다시 무너졌습니다. 확장이 혼자 같은 칸을 읽고 넣고 다시 읽기를 반복했습니다. 이 사이트는 이름표가 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">&lt;label&gt;</code>이 아니라 글 칸 모양의 div였고, 목록은 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">&lt;select&gt;</code>가 아니라 직접 만든 펼침 목록이었고, 날짜는 누르면 뜨는 달력이었습니다. 하나씩 읽는 법을 붙일 수는 있었습니다(어떻게 읽었는지는 단독편에서 따로 다룰 예정입니다).</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 자격증을 「+」가 아니라 「구분 고르기 → 칸 채우기 → 입력사항 저장」으로 한 줄씩 쌓는 화면을 만났을 때 멈췄습니다. 처음 맞춘 지원서에서 이미 풀었던 것과 같은 일이었는데, 생김새가 달라서 또 새 규칙을 붙이고 있었기 때문입니다. 5편에서 "땜질하지 않기"를 원칙으로 세웠는데, 사이트를 만날 때마다 "이 모양이면 이렇게"를 더하는 것 자체가 땜질이었습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">사람은 처음 보는 지원서라도 "이게 학력 칸이고 이 단추가 줄 추가구나"를 한눈에 압니다. 저는 그 판단을 규칙으로 흉내 내고 있었습니다. 그렇다면 판단은 화면을 읽을 줄 아는 쪽에 맡기면 되지 않을까 생각했습니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">선택지 셋, 그리고 고른 길</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG81@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">새 지원서를 만났을 때 고를 수 있던 세 가지 길. 판단, 손, AI에 가는 것으로 나눠 비교했습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">2번이 가장 "사람 같은" 방법이었지만 바로 내려놓았습니다. 이 앱의 첫 규칙이 "연락처·주민번호·주소는 AI에 보내지 않는다"인데, AI가 직접 채우면 이름·연락처·학교가 그대로 AI로 갑니다. 무엇을 누를지도 AI 손에 맡겨야 하고, 제출 단추를 한 번 잘못 누르면 되돌릴 수 없습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 3번을 골랐습니다. AI에게는 값을 뺀 화면 개요만 보여 주고, "이 칸은 장부의 자격증 이름, 이 덩어리는 자격증·수상을 한 줄씩 쌓는 곳, 그 단추가 저장"이라는 <b>화면 지도</b>만 받습니다. 값을 넣고 단추를 누르는 일은 지금처럼 앱이 합니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG82@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">AI 화면 지도의 흐름. 값은 앱이 쥐고, AI에는 이름표·안내 글·보기 같은 모양만 갑니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">실제로 AI가 받는 개요는 아래처럼 생겼습니다(연습 지원서 기준). 칸에 적힌 값은 없고, 화면에 이미 쌓여 있는 제 이력도 앱이 한 번 더 가립니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ AI가 받는 화면 개요 (값 없음)</p>
+<pre id="code_1797465316451" class="plaintext" data-ke-language="plaintext" data-ke-type="codeblock"><code>[G1]
+  글: 지원서 작성
+  [G2]
+    글: 성명
+    F1 · 글칸 · 이름표 「성명」 · 안내 「내용을 입력해 주세요.」
+  [G3]
+    [G4]
+      글: 자격증/수상
+      글: 해당없음
+    [G5]
+      글: [자격증] ＊＊＊＊＊＊ · ＊＊＊＊＊＊ · 0000.00
+      글: [자격증] SQL 개발자 · ＊＊＊＊＊＊ · 0000.00
+    [G6]
+      F2 · 펼침목록 · 이름표 「구분」
+      B1 단추 「입력사항 저장」 (꺼짐)
+  [G7]
+    글: 지원 동기
+    F3 · 긴 글칸 · 이름표 「지원 동기」 · 안내 「내용을 입력해 주세요.」
+  B2 단추 「임시 저장」
+  B3 단추 「제출하기」</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">AI는 이 개요를 보고 칸마다 장부의 어느 값인지(<code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">fields</code>), 줄을 쌓는 덩어리와 그 방법(<code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">groups</code>: 「+」로 늘리는 꼴인지, 구분을 고르고 저장 단추로 한 줄씩 쌓는 꼴인지), 절대 누르면 안 되는 단추(<code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">never</code>)를 JSON으로 돌려줍니다. 이 구조를 고른 이유는 세 가지입니다.</p>
+<ul>
+<li><b>값이 AI에 가지 않습니다.</b> 지도를 그리는 데는 값이 필요 없습니다. 이름표, 안내 글, 보기만 있으면 됩니다.</li>
+<li><b>누르는 단추는 앱이 쥡니다.</b> 앱이 누르는 것은 「+·추가」와, 지도가 줄 적기 덩어리 안에서 짚은 「입력사항 저장·등록」 꼴 단추뿐입니다. 지도가 짚어도 단추 글을 한 번 더 확인하고, 제출·다음·임시 저장은 절대 누르지 않습니다.</li>
+<li><b>AI가 없거나 틀려도 규칙이 받칩니다.</b> 지도가 모르는 칸은 지금까지의 규칙이 맡습니다. 규칙을 버린 것이 아니라 "마지막 그물"로 내렸습니다.</li>
+</ul>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG71@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">연습 지원서에서 줄 적기를 돌린 전후. 장부의 자격증·수상 줄 수만큼 「입력사항 저장」으로 쌓였고, 이미 있던 줄은 건너뛰었으며 제출은 누르지 않았습니다. (가짜 데이터)</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">다음 벽은 31초였습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">지도를 붙이고 써 보니 이번엔 기다림이 문제였습니다. 「이 화면 읽기」를 누르면 AI 지도를 기다리느라 31초가 넘게 걸렸습니다. 더 나빴던 것은 줄이 하나 쌓이거나 단추가 켜질 때마다 "다른 화면"으로 보고 AI를 또 불렀다는 점입니다. 한 번 써 보는 동안 같은 화면 지도를 5번 불렀습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">고친 방향은 두 가지였습니다.</p>
+<ul>
+<li><b>기다리게 하지 않습니다.</b> 처음 보는 화면이면 규칙으로 바로 목록을 보여 주고, 지도는 뒤에서 만듭니다. 지도가 오면 한 번 맞춥니다.</li>
+<li><b>같은 화면은 같은 화면입니다.</b> 지도를 기억하는 열쇠를 "화면 모양"으로 바꿨습니다. 칸·단추·덩어리 구조만 보고, 쌓인 줄 글이나 단추 켜짐처럼 채우는 동안 바뀌는 것은 뺐습니다.</li>
+</ul>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 "바로 보여 주고 나중에 맞춘다"에는 함정이 있었습니다. 목록이 눈앞에서 바뀌면 사람은 "지금 눌러도 되나, 기다려야 하나"를 고민하게 됩니다. 그래서 목록은 바로 보여 주되 <b>「차례대로 하기」 단추만 「AI 확인 중」으로 잠그고</b>, 지도가 오면 맞춘 뒤 켜게 했습니다. 90초가 넘거나 지도를 못 만들면 규칙대로 켜고 한 줄로 알립니다. 기억한 지도가 있으면 아예 기다리지 않습니다. 기준은 하나였습니다. 쓰는 사람이 "언제 누르지"를 신경 쓰지 않게 하는 것입니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">같은 솔루션이면 같은 지도입니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">제가 지원해 본 지원서들을 떠올려 보면, 큰 기업 몇 곳을 빼면 대부분 생김새가 비슷했습니다. 여러 회사가 같은 이력서 솔루션을 쓰기 때문입니다. 지도는 값 없는 개요만 보고 그리니까, 칸·단추·덩어리가 같으면 회사가 달라도 지도도 같아야 합니다. 그래서 열쇠에서 <b>사이트 주소를 뺐습니다.</b></p>
+<p style="margin: 0 0 16px; line-height: 1.85;">한 걸음 더 나가서, 문항 몇 개만 다른 "비슷한 화면"이면 옛 지도를 옮겨 쓰고 <b>달라진 칸만</b> AI에 작게 묻게 했습니다. 새 화면 칸의 70% 이상이 옛 지도와 짝이 맞으면 비슷한 화면으로 봅니다. 솔루션 목록을 따로 만들지 않은 것도 결정이었습니다. 회사 주소를 쓰는데 속은 솔루션인 곳이 많아서 주소로는 알아볼 수 없습니다. <b>주소가 아니라 칸 모양으로 알아보면</b> 목록이 필요 없습니다. 짝을 어떻게 짓는지는 단독편에서 자세히 다룰 예정입니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">"진짜 모르는 것"과 "못 채우는 것"을 나누기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">지도를 붙인 날, 패널에 「앱이 이 칸이 무엇을 묻는지 못 알아봤어요」가 떴습니다. 모를 수 없는 칸이었고, 예전부터 가끔 보던 문구였습니다. 쓰는 사람 입장에서 보니 문제가 분명했습니다. 이 문구만으로는 앱이 정말 칸을 모르는 것인지, 알지만 넣을 값이 없는 것인지 구분할 수 없었습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">5편에서 "다 된 척하지 않기"를 원칙으로 세웠지만, 빈 칸을 짚는 것만으로는 부족했습니다. <b>왜 비었는지</b>가 섞여 있으면 사람은 무엇을 해야 할지 모릅니다. 그래서 까닭을 나눴습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG83@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">빈 칸 하나에도 까닭은 넷이었습니다. 사람이 할 일이 다르면 문구도 다르게 보여 줍니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">마지막 칸은 나중에 생겼습니다. AI 지도가 화면을 보고 "이 회사만 묻는 질문"이라고 표시한 칸은 「이 회사만 묻는 질문이라 내 자료에 없어요. 골라 주면 기억해 둘게요」로 보여 줍니다.</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">💡 이 장에서 배운 것</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">땜질은 규칙의 개수가 아니라 <b>판단의 위치</b> 문제였습니다. 규칙을 아무리 일반화해도 "이 화면에서 이게 무엇인가"를 코드가 판단하는 한, 새 화면마다 땜질이 생깁니다. 판단은 화면을 읽을 줄 아는 AI에, 실행과 안전장치는 앱에 두고, 그 사이로는 값이 아니라 모양만 오가게 했습니다.</p>
+</div>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">03</span>같은 것이 여러 줄에 흩어져 있을 때: 고르지 말고 모으기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 지원서를 채울 때만큼은 같은 것끼리 모아 넣고, 넣은 값으로 원래 장부 줄의 빈 칸을 거꾸로 채웁니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">다 들어 있는데 빠지는 이유</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">장부에는 같은 자격증이 다른 이름으로 두 줄 있을 수 있습니다. 「SQLD」(자격증 묶음, 취득일만)와 「SQL개발자 (SQLD)」(국가공인민간자격 묶음, 발급기관만)처럼, 문서마다 다르게 적었으니 장부 AI가 두 줄로 옮긴 것입니다. 지원서는 그중 하나만 넣었고 나머지 칸은 비었습니다. 쓰는 사람은 "장부에 다 들어 있는데 왜 빠지지?"라고 느낄 수밖에 없습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">채울수록 장부가 풍부해지는 구조</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">처음에는 장부를 정리할 때 합치면 된다고 생각했습니다. 그런데 장부에서는 나뉘어 보이더라도, <b>지원서를 채울 때만큼은</b> 같은 내용끼리 합쳐서 넣고, 한 번 넣었다면 합친 줄들의 빈 칸을 계속 채워 주면 어떨까 싶었습니다. 그러면 지원서를 많이 채워 볼수록 장부의 칸이 채워지고 내용도 풍부해집니다. 이 생각을 그대로 구조로 옮겼습니다.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px;">
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">1. 읽을 때 모으기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">지원서 「자격증」 칸은 자격 대분류 안의 같은 종류 줄을, 「경력」 칸은 인턴·아르바이트 줄까지 모아 읽습니다. 지원서가 「인턴 경력」을 따로 물으면 거기에만 넣습니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">2. 하나를 고르지 않기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">같은 것끼리는 한 줄로 합쳐 빈 칸을 서로 채웁니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">3. 거꾸로 채우기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">합친 값으로 원래 장부 줄들의 빈 칸을 채웁니다. 지원서에 직접 적은 값도 새 줄을 만들지 않고 그 줄들에 넣습니다.</p></div>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">가장 조심한 것은 <b>정보를 버리지 않는 것</b>이었습니다. 이력서 항목 화면에 「합치기」도 만들었는데, 두 줄을 합칠 때 어느 한쪽을 고르지 않습니다. 빈 칸은 채우고, 설명 칸은 이어 붙이고, 맞는 칸이 없는 값은 설명 칸에 「칸: 값」으로 남깁니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">「같은 것일 수 있는 줄」 후보는 AI 없이 찾습니다. 다른 이름(별칭)이 같거나, 같은 경험 카드에 묶였거나, 같은 기관에 기간이 겹치는 경우입니다. 「다른 거예요」를 누르면 기억해서 다시 묻지 않고, 합친 뒤에도 목록이 접히지 않아 다음 쌍을 바로 볼 수 있습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG70@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">이력서 항목 화면의 「같은 것일 수 있는 줄」. 합치면 지원서 칸에 두 줄의 값을 모두 모아 넣습니다. (가짜 데이터)</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">임베딩은 아직 쓰지 않은 이유</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 고민 중에 임베딩도 떠올랐습니다. 지금은 일반 텍스트로 같은지 판정하니, SQLite 대신 벡터 DB를 쓰면 "비슷한 것"을 더 잘 찾을 수 있을 것 같았습니다. 그런데 다시 보니 지금 부딪힌 문제는 "비슷한 것을 못 찾는다"보다 <b>"찾은 뒤 하나만 쓴다"</b>였습니다. 그래서 지금은 키 기반 후보와 사람 확인으로 가고, 임베딩은 따로 깊게 검토할 주제로 남겨 뒀습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">예전에 손으로 만든 기본 정보 파일이 지원서에 잘 맞았던 이유도 돌아보면 같았습니다. 사람이 한 번 확인한 값이 쌓여 있었기 때문입니다. 지원서를 채울수록 장부가 채워지는 구조가 결국 그 방향입니다.</p>
+
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">04</span>자료를 넣는 문은 넓히고, 원본은 지키기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 메모·주소·노션으로 넣는 길을 넓혔고, 원본 파일을 옮기는 「폴더 정리하기」는 사람이 누를 때만, 누락 0을 확인하며, 되돌릴 수 있게 만들었습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">세 개의 문을 더 냈습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">써 보니 "이 자료를 어떻게 넣지?"에서 막히는 순간이 많았습니다. 메모에 붙인 사진은 메모와 따로 폴더에 들어가고 있었고, 블로그나 GitHub처럼 이미 정리해 둔 글을 넣을 방법이 없었습니다.</p>
+<ul>
+<li><b>메모와 첨부를 한 묶음으로.</b> 메모는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">메모/날짜_제목.md</code>, 첨부는 옆 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">메모/날짜_제목_첨부/</code>에 둡니다. 메모 맨 아래에 첨부 링크를 적고, 장부도 첨부를 "그 메모의 첨부"로 읽어 같은 경험으로 묶습니다.</li>
+<li><b>주소로 넣기.</b> 블로그 글, GitHub 저장소, 공개 웹 페이지를 읽어 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">링크/날짜_제목.md</code>로 남깁니다. 블로그 첫 화면이나 GitHub 사용자 주소를 넣으면 글·저장소 목록에서 골라 넣습니다. 여기에는 AI를 쓰지 않습니다.</li>
+<li><b>노션에서 읽어 오기.</b> 처음엔 로그인해야 보이는 노션 페이지를 크롬 확장으로 저장하는 길을 생각했습니다. 그러다 이미 설정에 노션이 연결돼 있다는 것을 떠올렸습니다. 경험 장부를 노션으로 <b>내보내려고</b> 받아 둔 연결을 <b>읽기</b>에도 쓰면 됐습니다. 이미 있는 것을 먼저 보지 않고 새 길을 내려던 것이었습니다.</li>
+</ul>
+<p style="margin: 0 0 16px; line-height: 1.85;">노션 읽기에서 하나 조심한 것은 <b>고리</b>입니다. 앱이 경험 장부를 써 넣는 노션 페이지를 다시 자료로 읽으면, 앱의 결과가 앱의 입력이 됩니다. 그래서 그 페이지와 표는 고를 수 없게 하고, 하위 페이지로 만나도 열지 않습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG72@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">「바로 넣기」 화면. 메모와 첨부를 한 번에 저장하고, 아래 「주소로 넣기」로 블로그 글이나 GitHub 저장소를 가져옵니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">원본을 옮기는 「폴더 정리하기」</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">자료가 늘자 취업 폴더 자체를 정리하는 기능이 필요해졌습니다. 조건은 하나였습니다. 절대 빠지는 파일이 없어야 합니다. 여기서 원칙끼리 부딪혔습니다. 이 앱의 첫 번째 규칙이 <b>"원본 자료 파일은 읽기만 한다"</b>인데, 정리하려면 옮겨야 합니다. 그래서 선을 이렇게 그었습니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">선</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">어떻게</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">사람이 누를 때만</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">그 전에는 표로 "어디로 갈지"만 보여 주고, 갈 곳은 사람이 바꿀 수 있습니다. 옮기는 것은 「이대로 정리하기」를 누를 때뿐입니다.</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">지우지 않음</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">옮기기만 하고, 비게 된 폴더만 지웁니다.</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">누락 0 확인</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">옮기기 전과 뒤의 파일 목록(상대 경로와 크기)을 옮긴 경로를 반영해 비교하고, 하나라도 다르면 전부 되돌립니다.</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">되돌리기</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">옮길 때마다 기록을 바로 남겨, 중간에 앱이 꺼져도 무엇을 옮겼는지 압니다. 「지난 정리 되돌리기」도 같은 비교를 합니다.</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">갈 곳은 장부가</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">장부가 이미 문단마다 "이 문단은 이 경험의 근거"라고 판정해 뒀습니다. 파일마다 그 수를 세어 가장 많은 경험의 폴더로, 이력서 줄만 있으면 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">이력과 서류/</code>로, 이력이 아니면 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">보관함/</code>으로 보냅니다. AI 호출은 없습니다.</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">파일을 옮기면 DB에 적힌 파일 경로도 같이 고칩니다. 그러지 않으면 장부가 옮긴 파일을 "새 파일"로 보고 다시 읽기 때문입니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG73@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">「폴더 정리하기」 화면. 옮기기 전과 뒤의 파일 수, 파일마다 갈 곳과 그 까닭을 보여 주고, 「이대로 정리하기」를 눌러야 옮깁니다. (가짜 데이터)</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">윈도우 폴더 창 대신 앱 안에서 고르기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">윈도우 데스크톱에서 「폴더 고르기」를 누르자 윈도우 기본 폴더 창이 브라우저 뒤에 숨어 버렸습니다. 처음엔 창을 앞으로 올리는 방법을 찾았는데, 이 앱을 실제로 쓸 사람에게 "뒤에 숨은 창을 찾으세요"라고 할 수는 없었습니다. 뒤에서 도는 앱이 띄우는 창은 언제든 다시 숨을 수 있고, 모양도 낡았습니다. 창을 앞으로 올리는 것도 결국 땜질이었습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 <b>윈도우 창을 아예 버리고 앱 화면 안에서</b> 폴더를 눌러 들어가며 고르게 바꿨습니다. 바탕화면·문서·다운로드(원드라이브로 옮긴 경우까지) 바로 가기를 두고, 숨김·시스템 폴더는 빼고, 폴더 이름과 파일 수만 읽습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG74@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">앱 안에서 폴더 고르기. 왼쪽 바로 가기에서 시작해 폴더를 눌러 들어가고, 「이 폴더로」를 누릅니다. (가짜 데이터)</p>
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">05</span>자소서를 쓰는 하루: 편집기에서 배운 것</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 만드는 사람 머릿속의 동작과 쓰는 사람 머릿속의 동작이 다른 곳마다 고쳤습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">어느 문항이 얼마나 마무리됐는지</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">실제로 자소서를 써 보니, 문항이 여러 개일 때 어느 문항이 어디까지 됐는지 한 화면에서 파악이 안 됐습니다. 그래서 문항마다 「이 문항 마무리했어요」 체크를 두고, 위에는 쓰기 → 빠른 검토 → 모의 심사 → 마무리 단계 막대를 뒀습니다. 「이 공고의 문항」 목록에는 줄마다 ✓ 마무리 또는 단계(쓰기 전·쓰는 중·검토 받음·심사 받음)와 글자 수를, 제목 옆에는 「마무리 N/M」을 둡니다. 공고 화면과 지원 현황에도 같은 숫자가 보입니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">마무리한 뒤에 글을 고치면 체크를 풀지 않고 「마무리 뒤 고침」만 표시합니다. 자동으로 풀어 버리면 "내가 체크했었나?" 하고 헷갈리기 때문입니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG66@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">자소서 편집기. 위쪽 단계 막대와 「이 문항 마무리했어요」 체크로 문항의 상태를 봅니다. (가짜 데이터)</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG67@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">「이 공고의 문항」 목록. 제목 옆에 마무리 1/2, 줄마다 단계와 글자 수가 보입니다. (가짜 데이터)</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">불러오기는 꺼내 보기일 뿐입니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">옛 버전을 다시 불러와도 화면에는 가장 최신 버전이 보였고, 불러오기만 했는데 새 버전이 계속 쌓였습니다. 만드는 쪽 머릿속에서는 "되돌리기 = 그 글로 새 버전"이었지만, 쓰는 쪽 머릿속에서는 "불러오기 = 일단 꺼내 보기"였습니다. 이제 불러오기는 답 칸에 넣기만 하고, 「저장」을 눌러야 새 버전이 됩니다. 그 사이에는 「불러오기 전 글로」로 돌아갈 수 있습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG68@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">옛 버전을 불러온 화면. 「저장」을 눌러야 이 글로 바뀌고, 「불러오기 전 글로」 돌아갈 수도 있습니다. (가짜 데이터)</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">AI 호출을 늘리지 않고 "이 문항에서 중요한 것" 보여 주기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">「쓸 경험」의 더 보기는 누를 때마다 카드가 끝없이 늘었습니다. 5편에서 세운 "끝없이 늘 수 있는 목록은 나열하지 않는다"를 지키지 못한 곳이었습니다. 모달로 바꾸면서, 경험을 고를 때 문항과 함께 "이 문항에서 가장 중요한 것"이 짧게 보이면 좋겠다고 생각했습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그것을 만들려면 AI가 필요합니다. 고민은 <b>AI 호출을 늘릴 것인가</b>였습니다. 이미 공고당 한 번, 문항별로 경험을 나누는 AI를 부르고 있었습니다. 그 답에 칸 하나(키워드 2~3개와 한 줄 설명)를 더 받기로 했습니다. 호출 수는 그대로입니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG69@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">「쓸 경험 고르기」 모달. 문항 아래 「이 문항에서 중요한 것」 키워드와 한 줄 설명이 보입니다. (가짜 데이터)</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">고친 문장이 원래 내용을 지우지 않게</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">모의 심사에서 「알려 주고 고치기」로 새 사실을 알려 주면, 고친 문장이 원래 문장을 통째로 버리고 새 사실로만 다시 쓰는 일이 있었습니다. 프롬프트를 열어 보니 "원래 구절을 살려라"는 말이 <b>아예 없었습니다.</b> 새 사실은 "근거로 써도 된다"고만 했으니, AI 입장에서는 갈아 끼우는 것이 자연스러웠습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">규칙을 더했습니다. 고친 문장은 원래 구절을 손보는 것이지 새로 쓰는 것이 아니고, 짚은 곳만 바꾸며, 문장 하나면 비슷한 길이(많아야 1.5배)를 지키고, 새 사실은 원래 내용을 살린 채 막연했던 곳을 채웁니다. 빠른 검토에도 같은 규칙을 넣었습니다. 같은 김에 모의 심사 첫 단계 이름 「혼자 심사」도 「각자 읽기」로 바꿨습니다. 심사위원마다 남의 의견을 보지 않고 혼자 읽는 단계라는 뜻이었는데, 이름만 봐서는 알 수 없었기 때문입니다. 단계마다 ? 설명도 달았습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">스크롤이 튀는 문제, 한 번 땜질했다가 한 곳에서</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">무언가를 누를 때마다 스크롤이 아래로 내려갔습니다. 첫 수정은 "단추를 누르고 같은 화면으로 돌아올 때"만 자리를 지켰습니다. 그런데 빠른 검토에서도, 다른 곳에서도 계속 튀었습니다. 화면이 다시 뜨는 길은 단추만이 아니었습니다. AI 작업이 끝나면 앱이 새로 고치고, 「화면 새로 고침」 단추가 있고, 뒤로 가기도 있습니다. 첫 수정은 눈에 띈 한 경우만 막은 땜질이었습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 번째에는 <b>단추마다 막지 않고 한 곳에서</b> 고쳤습니다. 떠날 때 늘 보던 자리를 적어 두고, 뜰 때 "같은 화면이 다시 뜬 것"이면 그 자리로 돌려놓습니다. 5편에서 배운 "한 곳이 보이면 같은 모양을 모두 찾기"를 한 번 더 배웠습니다. 코드는 단독편에서 다룰 예정입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">짐작한 것은 확인될 때만 쓰기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">크롬 확장으로 공고를 저장했는데, 며칠 전 저장한 <b>다른 회사</b> 공고에 「자소서 문항 1개를 더했어요」가 떴습니다. 원인은 둘이 겹친 것이었습니다. 공고 화면에 주소 복사용으로 숨겨 둔 글 칸을 자소서 칸으로 읽어서 "지원서 화면"으로 판단했고, 그래서 "마지막으로 저장한 공고"에 붙였습니다. 짐작한 공고가 맞는지는 확인하지 않았습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 원칙을 정했습니다. <b>앱이 짐작한 것은 확인될 때만 씁니다.</b> 짐작한 공고의 회사 이름이 지금 화면 글에 나올 때만 붙이고, 아니면 사람이 고르게 합니다. 고르는 화면도 처음에는 "새로 저장 / 여기에 더하기 / 앱이 알아서"가 한 화면에 섞여 무엇을 하는 곳인지 분명하지 않았습니다. 「이 공고 저장하기」와 「자소서 문항 더하기」 두 갈래로 나누고, 문항 더하기를 고르면 찾기 칸과 저장한 공고 목록이 한 상자에 있으며, 공고를 골라야 단추가 켜지게 했습니다.</p>
+
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">06</span>내 PC가 아닌 다른 PC에서 처음부터</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 처음으로 윈도우 PC에 처음부터 설치해 써 봤고, 거기서 테스트의 구멍과 사실과 다른 안내 문구가 드러났습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이번 기간에 처음으로 윈도우 데스크톱에 레포를 받아 처음부터 설치해서 써 봤습니다. 이 앱을 실제로 쓸 환경도 윈도우라서, 맥에서는 보이지 않던 것을 미리 볼 수 있는 기회였습니다. 늘 통과하던 테스트가 윈도우에서 흔들렸습니다.</p>
+<ul>
+<li><b>테스트가 진짜 AI를 부르고 있었습니다.</b> 그 PC에는 Claude CLI가 깔려 있었고, 테스트 몇 개가 진짜 AI를 불러 답에 따라 결과가 갈렸습니다. 테스트용으로 AI를 막아 두는 장치가 있었는데, 파이썬 import 방식 때문에 구멍이 있었습니다.</li>
+<li><b>윈도우 기본 인코딩(cp949).</b> 파일을 읽을 때 utf-8을 적지 않은 곳이 있었습니다.</li>
+<li><b>영어 OCR 언어 팩이 없는 PC.</b> 실제로 쓸 PC도 그럴 수 있습니다. 테스트는 언어 팩이 없으면 건너뛰게 하고, 실제 사용 PC 기준 확인은 남은 일로 적었습니다.</li>
+</ul>
+<p style="margin: 0 0 16px; line-height: 1.85;">세 가지 모두 단독편에서 코드와 함께 다룰 예정입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">「AI 연결이 필요해요」가 사실이 아니었습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">실제 자료로 장부를 돌리자 더 큰 것이 나왔습니다. 장부 정리가 멈추고 「AI 연결이 필요해요」가 떴는데, AI는 연결돼 있었습니다. 실제 까닭은 <b>AI 답이 5분 안에 오지 않은 것</b>이었습니다. 장부 AI는 문단을 한 번에 많이(약 12,000토큰) 보내고 이력서 줄·설명·이야기를 원문으로 길게 받습니다. 실제 자료에서는 큰 모델이 5분 안에 다 쓰지 못했습니다.</p>
+<ul>
+<li><b>멈춘 까닭을 바르게 말합니다.</b> AI가 없을 때만 「AI 연결이 필요해요」를 보여 주고, 그 밖에는 「정리가 중간에 멈췄어요. 다시 누르면 이어서 해요」를 보여 줍니다. 이를 위해 시간 초과를 다른 오류와 가르는 예외(<code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">LLMTimeout</code>)를 따로 뒀습니다.</li>
+<li><b>늦으면 양을 줄여 이어 갑니다.</b> 장부만 12분까지 기다리고, 그래도 안 오면 보내는 양을 반으로 줄여 남은 문단부터 다시 보냅니다. 받은 답은 문단마다 이미 저장돼 있어서 처음부터가 아니라 이어서 합니다.</li>
+</ul>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">일하고 있다는 것을 보여 주는 것도 기능입니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">장부 정리를 눌렀는데 한참 동안 시작조차 안 한 것처럼 보였습니다. 실제로는 시작했지만, 진행 숫자(3/22)가 <b>AI 답이 하나 끝나야</b> 올라가서 첫 답을 기다리는 몇 분 동안 0에 멈춰 있었습니다. 사람 눈에는 "안 도는 것"과 구분이 안 됩니다. 이제 「AI 답 기다리는 중 · N분 지났어요 · 한 번에 보통 2~5분 걸려요」를 보여 줍니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">같은 결의 작은 것들도 고쳤습니다.</p>
+<ul>
+<li>설정 화면이 느리게 열렸습니다. 열 때마다 노션 페이지 목록을 처음부터 다시 받고 있었습니다. 5분 동안 기억해 두고 「목록 새로 고침」을 따로 뒀습니다.</li>
+<li>백업이 어디에 저장되는지 보이지 않았고, 개수도 너무 많았습니다. 백업 폴더 전체 경로와 「열기」를 두고, 앱 업데이트 때 만드는 자동 사본은 따로 모아 최근 3개만 남깁니다.</li>
+<li>처음부터 다시 시작할 방법이 필요했습니다. 「장부만 비우기」와 「앱 전체 초기화」를 따로 두고, 둘 다 백업부터 하고, 취업 폴더 원본은 건드리지 않으며, 장부 정리가 도는 중에는 막습니다.</li>
+</ul>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG75@@</p>
+<p style="margin: -6px 0 24px; font-size: 13px; color: #8b95a1; text-align: center;">설정의 「다시 시작하기」. 장부만 비우기와 앱 전체 초기화를 나눴습니다.</p>
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">07</span>숫자로 보기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 9일 동안 PR 34개(#159~#192)를 머지했고, 테스트는 465개에서 578개가 됐습니다.</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 18px 22px; margin: 20px 0;">
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 8px;"><span style="width: 44px; font-size: 13px; color: #5b6474; font-weight: bold;">5편 끝</span><div style="flex: 1; background: #eef1f5; border-radius: 6px; height: 22px;"><div style="width: 80%; background: #2357d9; height: 22px; border-radius: 6px;"></div></div><span style="width: 56px; font-size: 13px; text-align: right;">465개</span></div>
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 8px;"><span style="width: 44px; font-size: 13px; color: #5b6474; font-weight: bold;">6편 끝</span><div style="flex: 1; background: #eef1f5; border-radius: 6px; height: 22px;"><div style="width: 100%; background: #2357d9; height: 22px; border-radius: 6px;"></div></div><span style="width: 56px; font-size: 13px; text-align: right;">578개</span></div>
+</div>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">항목</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">변화</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">코드</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">+8,452 / −762줄</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">연습 지원서</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">0개 → 13개 (표, React 카드, 등록 창, iframe, 배열 이름, 나뉜 칸, 웹 컴포넌트, 검색 창, 글 칸 이름표, 펼침 목록, 달력, 줄 적기, 학력 구분)</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">AI 화면 지도</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">처음 보는 화면 20~40초(그동안 규칙으로 먼저 보여 줌), 같은 모양·같은 솔루션 화면은 AI 호출 0번</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">장부 AI 기다림</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">5분 → 12분, 늦으면 양을 반씩 줄여 이어서</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="s-sum">정리</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;">이번 9일 동안 새로 생긴 원칙은 이렇습니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>원칙 1.</b> 판단은 화면을 읽을 줄 아는 쪽(AI)에, 손과 안전장치는 앱에 둡니다. 그 사이로는 값이 아니라 모양만 오갑니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>원칙 2.</b> 사람을 기다리게 하지 않되, "언제 누르지"를 고민하게 만들지 않습니다. 일하고 있다는 것을 보여 주는 것도 기능입니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>원칙 3.</b> 빈 칸은 까닭과 함께 짚고, 같은 것은 하나를 고르지 말고 모으며, 앱이 짐작한 것은 확인될 때만 씁니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>원칙 4.</b> 원본을 옮길 때는 사람이 누를 때만, 확인하고, 되돌릴 수 있게 합니다. 새 길을 내기 전에 이미 있는 것을 먼저 봅니다.</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">개발은 아직 진행 중입니다. 다음에는 진짜 마우스 클릭에만 반응하는 사이트와 새 창으로 뜨는 검색 창을 다루고, 경험 묶기에 임베딩을 쓸지 검토하고, 실제로 쓸 윈도우 PC에서 실행 파일로 처음부터 끝까지 돌려 보려고 합니다.</p>
+
+<h2 id="s-faq">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">AI 화면 지도는 개인정보를 AI에 보냅니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">보내지 않습니다. AI는 이름표, 안내 글, 보기, 단추 글처럼 값을 뺀 화면 개요만 받고, 화면에 이미 적혀 있는 이력도 앱이 가린 뒤 보냅니다. 값을 넣고 단추를 누르는 일은 앱이 합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">처음 보는 지원서에서는 얼마나 걸립니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">AI 지도를 만드는 데 20~40초가 걸리지만, 그동안 규칙으로 찾은 목록을 먼저 보여 주고 「차례대로 하기」 단추만 잠깁니다. 같은 모양이나 같은 솔루션의 화면은 기억한 지도를 써서 AI를 부르지 않습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">폴더 정리하기가 파일을 잃어버릴 위험은 없습니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">사람이 「이대로 정리하기」를 눌러야만 옮기고, 지우지 않으며, 옮기기 전과 뒤의 파일 목록을 비교해 하나라도 다르면 전부 되돌립니다. 정리 기록이 남아 있어 「지난 정리 되돌리기」도 할 수 있습니다.</p>
+
+<h2 id="s-ref">참고 링크</h2>
+<p style="margin: 8px 0 0;"><a href="https://github.com/devSeodong/securities-job-helper" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">커리어원장 저장소 (GitHub) ↗</a><a href="https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Chrome 확장 서비스 워커 수명 주기 ↗</a></p>
