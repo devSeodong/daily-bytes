@@ -7,6 +7,15 @@
 
 ## 2026-12
 
+- 2026-12-16 · [[CS 뚜껑 열기 01-1] 컴퓨터는 왜 하필 0과 1을 사용할까?](2026/12/2026-12-16-cs-inside-01-1-binary.md) · [티스토리](https://dongseodong.tistory.com/136)
+- 2026-12-16 · [[CS 뚜껑 열기 01-2] 숫자를 모르는 기계는 어떻게 덧셈을 할까?](2026/12/2026-12-16-cs-inside-01-2-adder.md) · [티스토리](https://dongseodong.tistory.com/137)
+- 2026-12-16 · [[CS 뚜껑 열기 01-3] NAND 게이트 하나로 컴퓨터를 만들 수 있을까?](2026/12/2026-12-16-cs-inside-01-3-nand.md) · [티스토리](https://dongseodong.tistory.com/138)
+- 2026-12-16 · [[CS 뚜껑 열기 01-4] 전기 회로는 어떻게 과거를 기억할까?](2026/12/2026-12-16-cs-inside-01-4-memory.md) · [티스토리](https://dongseodong.tistory.com/139)
+- 2026-12-16 · [[CS 뚜껑 열기 01-6] 컴퓨터는 어떻게 내부의 시간을 만들어 낼까?](2026/12/2026-12-16-cs-inside-01-6-clock.md) · [티스토리](https://dongseodong.tistory.com/140)
+- 2026-12-16 · [[CS 뚜껑 열기 01-7] 전기로 전기를 제어하는 방법](2026/12/2026-12-16-cs-inside-01-7-mosfet-cmos.md) · [티스토리](https://dongseodong.tistory.com/141)
+- 2026-12-16 · [[CS 뚜껑 열기 01-8] CPU는 왜 뜨거워질까?](2026/12/2026-12-16-cs-inside-01-8-cpu-heat.md) · [티스토리](https://dongseodong.tistory.com/142)
+- 2026-12-16 · [[CS 뚜껑 열기 01-9] CPU는 어떻게 반복문을 실행할까?](2026/12/2026-12-16-cs-inside-01-9-loop.md) · [티스토리](https://dongseodong.tistory.com/143)
+- 2026-12-16 · [[CS 뚜껑 열기 01] 전기는 어떻게 계산을 할 수 있게 되었을까?](2026/12/2026-12-16-cs-inside-01-electricity-to-computation.md) · [티스토리](https://dongseodong.tistory.com/135)
 - 2026-12-13 · [양자내성암호(PQC)란? 격자 암호 원리와 NIST 전환 일정 (ML-KEM, LWE)](2026/12/2026-12-13-post-quantum-cryptography-lattice.md) · [티스토리](https://dongseodong.tistory.com/123)
 - 2026-12-11 · [영지식 증명이란? 비밀을 숨긴 채 증명하는 원리 (Schnorr 예제)](2026/12/2026-12-11-zero-knowledge-proof-basics.md) · [티스토리](https://dongseodong.tistory.com/119)
 - 2026-12-03 · [TPS·응답 시간·백분위수 개념부터 JMeter 실습으로 병목 찾는 법까지](2026/12/2026-12-03-load-test-jmeter-basics.md) · [티스토리](https://dongseodong.tistory.com/102)

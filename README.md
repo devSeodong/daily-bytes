@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-72-7C5CFF) ![days](https://img.shields.io/badge/days-21-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--15-F59E0B)
+![posts](https://img.shields.io/badge/posts-81-7C5CFF) ![days](https://img.shields.io/badge/days-22-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--16-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -19,9 +19,21 @@
 | 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 10 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 10 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 17 |
-| 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 6 |
+| 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 15 |
 
 ## 🗓️ 최근 7일
+
+### 2026-12-16
+
+- 💻 **Computer Science** · [[CS 뚜껑 열기 01-1] 컴퓨터는 왜 하필 0과 1을 사용할까?](cs/2026/12/2026-12-16-cs-inside-01-1-binary.md) · [티스토리](https://dongseodong.tistory.com/136)
+- 💻 **Computer Science** · [[CS 뚜껑 열기 01-2] 숫자를 모르는 기계는 어떻게 덧셈을 할까?](cs/2026/12/2026-12-16-cs-inside-01-2-adder.md) · [티스토리](https://dongseodong.tistory.com/137)
+- 💻 **Computer Science** · [[CS 뚜껑 열기 01-3] NAND 게이트 하나로 컴퓨터를 만들 수 있을까?](cs/2026/12/2026-12-16-cs-inside-01-3-nand.md) · [티스토리](https://dongseodong.tistory.com/138)
+- 💻 **Computer Science** · [[CS 뚜껑 열기 01-4] 전기 회로는 어떻게 과거를 기억할까?](cs/2026/12/2026-12-16-cs-inside-01-4-memory.md) · [티스토리](https://dongseodong.tistory.com/139)
+- 💻 **Computer Science** · [[CS 뚜껑 열기 01-6] 컴퓨터는 어떻게 내부의 시간을 만들어 낼까?](cs/2026/12/2026-12-16-cs-inside-01-6-clock.md) · [티스토리](https://dongseodong.tistory.com/140)
+- 💻 **Computer Science** · [[CS 뚜껑 열기 01-7] 전기로 전기를 제어하는 방법](cs/2026/12/2026-12-16-cs-inside-01-7-mosfet-cmos.md) · [티스토리](https://dongseodong.tistory.com/141)
+- 💻 **Computer Science** · [[CS 뚜껑 열기 01-8] CPU는 왜 뜨거워질까?](cs/2026/12/2026-12-16-cs-inside-01-8-cpu-heat.md) · [티스토리](https://dongseodong.tistory.com/142)
+- 💻 **Computer Science** · [[CS 뚜껑 열기 01-9] CPU는 어떻게 반복문을 실행할까?](cs/2026/12/2026-12-16-cs-inside-01-9-loop.md) · [티스토리](https://dongseodong.tistory.com/143)
+- 💻 **Computer Science** · [[CS 뚜껑 열기 01] 전기는 어떻게 계산을 할 수 있게 되었을까?](cs/2026/12/2026-12-16-cs-inside-01-electricity-to-computation.md) · [티스토리](https://dongseodong.tistory.com/135)
 
 ### 2026-12-15
 
@@ -61,14 +73,9 @@
 - 🌱 **AI 입문** · [AI는 어떻게 배울까?](ai-intro/2026/12/2026-12-10-llm-inside-02-training.md) · [티스토리](https://dongseodong.tistory.com/113)
 - 🌱 **AI 입문** · [AI는 빨간색을 느낄 수 있을까?](ai-intro/2026/12/2026-12-10-llm-inside-03-consciousness.md) · [티스토리](https://dongseodong.tistory.com/114)
 
-### 2026-12-09
-
-- 📈 **AI 트렌드** · [코드를 AI에게 어디까지 맡기나, rust-anything·fast-anything·FreeHand·sculta](ai-trend/2026/12/2026-12-09-ai-trend-rust-anything-fast-anything-freehand-sculta.md) · [티스토리](https://dongseodong.tistory.com/111)
-- 🔬 **AI 심화** · [생각의 사슬(CoT) 논문 2023~2026](ai-deep/2026/12/2026-12-09-cot-unfaithful-explanations.md) · [티스토리](https://dongseodong.tistory.com/110)
-- 🌱 **AI 입문** · [LLM은 어떻게 답할까?](ai-intro/2026/12/2026-12-09-llm-inside-01-inference.md) · [티스토리](https://dongseodong.tistory.com/112)
-
 ## 🗄️ 지난 글
 
+- **2026-12-09** · [📈 코드를 AI에게 어디까지 맡기나, rust-anything·fast-anything·FreeHand·sculta](ai-trend/2026/12/2026-12-09-ai-trend-rust-anything-fast-anything-freehand-sculta.md) · [🔬 생각의 사슬(CoT) 논문 2023~2026](ai-deep/2026/12/2026-12-09-cot-unfaithful-explanations.md) · [🌱 LLM은 어떻게 답할까?](ai-intro/2026/12/2026-12-09-llm-inside-01-inference.md)
 - **2026-12-08** · [🛠️ Brotli 디코더 취약점 CVE-2026-111497과 12월 9일 Node.js 보안 릴리스, 코틀린 2.5.0](dev-issue/2026/12/2026-12-08-brotli-cve-2026-111497-nodejs-december-security-release-kotlin-25.md)
 - **2026-12-07** · [🤖 게임메이커가 고도의 AI 기여 규칙을 채택, 15줄 기준과 UI 슬롭 체크리스트](ai-issue/2026/12/2026-12-07-gamemaker-godot-ai-contribution-rules-llm-ui-smells.md)
 - **2026-12-05** · [📈 사흘 만에 별 8천 개, MCP 서버를 기본으로 달고 나오는 저장소들](ai-trend/2026/12/2026-12-05-github-trending-mcp-first-repos-forma-screenbench.md)
