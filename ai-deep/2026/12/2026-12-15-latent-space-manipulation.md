@@ -430,6 +430,8 @@ GANSpace 논문도 이 한계를 분명히 적었습니다. 성분 하나에 여
 
 이 글의 실험을 그대로 재현하는 코드입니다. numpy, scikit-learn, Pillow만 있으면 GPU 없이 노트북 CPU에서 1~2분 안에 끝납니다. 만화 얼굴 12,000장을 그리고, numpy로 짠 작은 VAE를 학습시킨 뒤, 미소·나이·안경 방향을 찾아 밀어 보고, PCA로 라벨 없는 방향까지 확인합니다. 시드가 고정돼 있어 같은 환경이라면 아래 출력과 같은 숫자가 나옵니다.
 
+이 실험의 전체 코드와 결과는 [깃허브 blog-labs](https://github.com/devSeodong/blog-labs/tree/main/ai/latent-space-01)에 있습니다. 그대로 돌려 보실 수 있습니다.
+
 ▶ latent_lab.py
 
 ```

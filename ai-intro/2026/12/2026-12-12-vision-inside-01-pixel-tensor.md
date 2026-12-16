@@ -333,6 +333,8 @@ PyTorch를 쓰는 실제 코드에서는 이 과정을 `transforms.ToTensor()`�
 
 이제 이 글에서 가장 중요한 실험입니다. 사람이 보기에 '같은 고양이'인 사진 몇 장을 만들고, 숫자로는 얼마나 달라지는지 재 봤습니다. 고양이를 오른쪽으로 1픽셀, 10픽셀 옮긴 사진, 좌우로 뒤집은 사진, 전체를 조금 밝게(+40) 한 사진입니다. 비교용으로 전혀 다른 사진(커피잔, 역시 scikit-image의 CC0 예제)도 넣었습니다.
 
+이 실험의 전체 코드와 결과는 [깃허브 blog-labs](https://github.com/devSeodong/blog-labs/tree/main/ai/vision-01-pixels)에 있습니다. 그대로 돌려 보실 수 있습니다.
+
  
 
 ![그림](assets/2026-12-12-vision-inside-01-pixel-tensor-fig9.png)

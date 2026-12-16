@@ -306,6 +306,8 @@ H = − Σ p<sub>i</sub> log<sub>2</sub> p<sub>i</sub>
 
 **한 줄 답:** 그린/레드 두 칸 대신 32개 블록과 64열 점수표를 쓰고, 워터마크가 빼앗는 무작위성을 '원래 엔트로피의 몇 %'라는 예산으로 맞춥니다.
 
+이 실험의 전체 코드와 결과는 [깃허브 blog-labs](https://github.com/devSeodong/blog-labs/tree/main/ai/text-watermark)에 있습니다. 그대로 돌려 보실 수 있습니다.
+
  
 
 12월 8일 공개된 저장소(github.com/openai/textgrain)는 파일 하나짜리 파이썬 참조 구현입니다. 직접 내려받아 소스를 읽어 보면 흐름은 다음과 같습니다. 기술 보고서는 펜실베이니아대·예일대 연구자와 OpenAI 연구진(Weijie Su 등)이 함께 썼습니다.

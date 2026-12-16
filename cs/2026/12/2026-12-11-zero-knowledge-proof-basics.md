@@ -139,6 +139,8 @@ TL;DR · 한눈에 보기
 
 **한 줄 답:** 공개값 y = 2ˣ mod 23의 x를 안다는 것을, x를 보내지 않고 숫자 세 개(8, 4, 9)만 주고받아 증명합니다.
 
+이 실험의 전체 코드와 결과는 [깃허브 blog-labs](https://github.com/devSeodong/blog-labs/tree/main/cs/zero-knowledge-proof)에 있습니다. 그대로 돌려 보실 수 있습니다.
+
  
 
 이제 동굴 대신 진짜 암호 프로토콜을 보겠습니다. 클라우스 슈노르(Claus-Peter Schnorr)가 1989년 발표한 Schnorr 식별 프로토콜이고, 오늘날 비트코인의 Schnorr 서명(BIP-340)과 IETF 문서 RFC 8235(Schnorr 비대화형 영지식 증명)의 뿌리이기도 합니다. 숫자는 손으로 계산할 수 있을 만큼 작게 잡았습니다.
