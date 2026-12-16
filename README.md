@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-81-7C5CFF) ![days](https://img.shields.io/badge/days-22-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--16-F59E0B)
+![posts](https://img.shields.io/badge/posts-82-7C5CFF) ![days](https://img.shields.io/badge/days-22-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--16-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -14,7 +14,7 @@
 | 카테고리 | 발행 요일 | 내용 | 글 수 |
 |---|---|---|---|
 | 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 9 |
-| 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 8 |
+| 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 9 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 12 |
 | 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 10 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 10 |
@@ -25,6 +25,7 @@
 
 ### 2026-12-16
 
+- 📈 **AI 트렌드** · [스카이다이브 공개 이틀 만에 별 1만 2천 개, 데스크톱 제어 에이전트가 몰려왔습니다](ai-trend/2026/12/2026-12-16-github-ai-trends-desktop-control-agents-december-2026.md) · [티스토리](https://dongseodong.tistory.com/144)
 - 💻 **Computer Science** · [[CS 뚜껑 열기 01-1] 컴퓨터는 왜 하필 0과 1을 사용할까?](cs/2026/12/2026-12-16-cs-inside-01-1-binary.md) · [티스토리](https://dongseodong.tistory.com/136)
 - 💻 **Computer Science** · [[CS 뚜껑 열기 01-2] 숫자를 모르는 기계는 어떻게 덧셈을 할까?](cs/2026/12/2026-12-16-cs-inside-01-2-adder.md) · [티스토리](https://dongseodong.tistory.com/137)
 - 💻 **Computer Science** · [[CS 뚜껑 열기 01-3] NAND 게이트 하나로 컴퓨터를 만들 수 있을까?](cs/2026/12/2026-12-16-cs-inside-01-3-nand.md) · [티스토리](https://dongseodong.tistory.com/138)

@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-16 · [스카이다이브 공개 이틀 만에 별 1만 2천 개, 데스크톱 제어 에이전트가 몰려왔습니다](2026/12/2026-12-16-github-ai-trends-desktop-control-agents-december-2026.md) · [티스토리](https://dongseodong.tistory.com/144)
 - 2026-12-12 · [0.94M 체스 모델부터 8GB 아이폰 35B까지, 추론을 어디서 돌릴지의 분기](2026/12/2026-12-12-github-ai-trends-on-device-inference-december-2026.md) · [티스토리](https://dongseodong.tistory.com/127)
 - 2026-12-09 · [코드를 AI에게 어디까지 맡기나, rust-anything·fast-anything·FreeHand·sculta](2026/12/2026-12-09-ai-trend-rust-anything-fast-anything-freehand-sculta.md) · [티스토리](https://dongseodong.tistory.com/111)
 - 2026-12-05 · [사흘 만에 별 8천 개, MCP 서버를 기본으로 달고 나오는 저장소들](2026/12/2026-12-05-github-trending-mcp-first-repos-forma-screenbench.md) · [티스토리](https://dongseodong.tistory.com/106)
