@@ -1,7 +1,7 @@
 /* sd: glossary (단어장) 2026-12-16
  * 데이터: glossary/glossary.json (devSeodong/daily-bytes main)
  * - 카테고리 목록 페이지: 제목 줄 오른쪽에 [단어장] 버튼 → 그 카테고리 용어로 모달
- * - 글 페이지: 본문 맨 위에 "미리 보는 단어장" 상자 → 용어를 누르면 뜻, [단어장 열기]는 이 글 용어로 모달
+ * - 글 페이지: 본문 첫 표지 이미지 아래에 "미리 보는 단어장" 상자 → 용어를 누르면 뜻, [단어장 열기]는 이 글 용어로 모달
  * - 상단 메뉴에 [단어장] 항목 → 전체 용어 모달 (주소 끝 #glossary 로도 열림)
  */
 (function () {
@@ -325,7 +325,14 @@
         def.innerHTML = '<b>' + esc(t.ko) + '</b>' + (t.en && t.en !== t.ko ? '<span class="sdg-en">' + esc(t.en) + '</span>' : '') + esc(t.def);
         def.hidden = false;
       });
-      view.insertBefore(box, view.firstChild);
+      // 본문 첫머리의 표지 이미지(figure) 바로 아래, 없으면 본문 맨 위
+      var body = view.querySelector('.contents_style') || view;
+      var cover = null;
+      for (var k = 0, c = body.firstElementChild; c && k < 4; k++, c = c.nextElementSibling) {
+        if (c.matches('figure, .imageblock') || (c.tagName === 'P' && c.querySelector('img'))) { cover = c; break; }
+      }
+      if (cover) cover.parentNode.insertBefore(box, cover.nextSibling);
+      else view.insertBefore(box, view.firstChild);
     }).catch(alertLoadFail);
   }
 
