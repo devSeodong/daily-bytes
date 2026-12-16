@@ -6,6 +6,8 @@
 :root{--sdg-book:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M1 2h5v1h1v9H6v-1H1zM8 3h1V2h4v9H8v1H7V3zM2 3v7h4V4H5V3zM9 4v6h3V3H10v1z'/%3E%3C/svg%3E")}
 .area-common .title-search.sdg-has-btn{display:flex !important;align-items:center;gap:8px}
 
+.sd-bottom-nav .sdg-bico{display:block;width:17px;height:17px;background:var(--sd-text,#1b1f27);-webkit-mask:var(--sdg-book) center/contain no-repeat;mask:var(--sdg-book) center/contain no-repeat}
+
 /* 글 상단: 미리 보는 단어장 */
 .sdg-post{margin:0 0 28px;padding:16px 18px;background:var(--sd-surface,#fff);border:2px solid var(--px-line,#1b1f27);box-shadow:4px 4px 0 var(--px-shadow,#1b1f27);font-family:'SUIT',sans-serif}
 .sdg-post-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

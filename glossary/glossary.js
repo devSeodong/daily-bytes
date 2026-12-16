@@ -2,7 +2,7 @@
  * 데이터: glossary/glossary.json (devSeodong/daily-bytes main)
  * - 카테고리 목록 페이지: 제목 줄 오른쪽에 [단어장] 버튼 → 그 카테고리 용어로 모달
  * - 글 페이지: 본문 맨 위에 "미리 보는 단어장" 상자 → 용어를 누르면 뜻, [단어장 열기]는 이 글 용어로 모달
- * - 상단 메뉴에 [단어장] 항목 → 전체 용어 모달 (주소 끝 #glossary 로도 열림)
+ * - 상단 메뉴·모바일 하단 바에 [단어장] 항목 → 전체 용어 모달 (주소 끝 #glossary 로도 열림)
  */
 (function () {
   'use strict';
@@ -277,6 +277,20 @@
     ul.insertBefore(li, last || null);
   }
 
+  // 모바일 하단 바(sd: mobile bottom nav)에 [단어장] 추가: 카테고리 다음 칸
+  function addBottomNav(tries) {
+    var nav = document.querySelector('.sd-bottom-nav');
+    if (!nav) { if ((tries || 0) < 20) setTimeout(function () { addBottomNav((tries || 0) + 1); }, 150); return; }
+    if (nav.querySelector('.sdg-bnav')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sdg-bnav';
+    b.innerHTML = '<span class="ic sdg-bico" aria-hidden="true"></span>단어장';
+    b.addEventListener('click', function () { open({ scope: POST ? 'post' : (PAGE_CAT || 'all') }); });
+    var menu = nav.querySelector('[data-act=menu]');
+    nav.insertBefore(b, menu ? menu.nextSibling : nav.firstChild);
+  }
+
   function addCategoryButton() {
     if (!PAGE_CAT) return;
     var h2 = document.querySelector('.area-common .title-search') || document.querySelector('.title-search');
@@ -331,6 +345,7 @@
 
   function init() {
     addMenu();
+    addBottomNav();
     addCategoryButton();
     addPostBox();
     if (location.hash === '#glossary') open({ scope: POST ? 'post' : (PAGE_CAT || 'all') });
