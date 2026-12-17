@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-83-7C5CFF) ![days](https://img.shields.io/badge/days-23-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--17-F59E0B)
+![posts](https://img.shields.io/badge/posts-84-7C5CFF) ![days](https://img.shields.io/badge/days-23-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--17-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -13,7 +13,7 @@
 
 | 카테고리 | 발행 요일 | 내용 | 글 수 |
 |---|---|---|---|
-| 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 9 |
+| 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 10 |
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 9 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 12 |
 | 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 10 |
@@ -25,6 +25,7 @@
 
 ### 2026-12-17
 
+- 🤖 **AI 이슈** · [G20 정상의 \"6개월 안\" 경고와 오픈소스의 AI 기여 금지](ai-issue/2026/12/2026-12-17-g20-ai-catastrophe-warning-open-source-ai-contribution-policy.md) · [티스토리](https://dongseodong.tistory.com/146)
 - 🧪 **AI 활용** · [6편 실사용: 직접 써 보며 다시 짠 지원서 자동 입력 (Chrome 확장, LLM)](ai-usage/2026/12/2026-12-17-job-helper-06-real-use.md) · [티스토리](https://dongseodong.tistory.com/145)
 
 ### 2026-12-16
