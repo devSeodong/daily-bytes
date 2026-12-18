@@ -1,0 +1,416 @@
+<!-- 제목: 추천 알고리즘 비교 - 유튜브 뮤직·구글 검색·인스타그램은 무엇이 다를까 (2026) -->
+<!-- 태그: 추천알고리즘, 인스타그램알고리즘, 구글검색, 검색엔진, 유튜브뮤직, 추천시스템, 랭킹, BERT, 투타워모델, AI모드 -->
+<!-- 커버: 추천 알고리즘 3종 비교 | 유튜브 뮤직 · 구글 검색 · 인스타그램 -->
+<!-- 슬러그: recommendation-algorithms-compared -->
+<p style="margin: 0 0 16px; line-height: 1.85;">유튜브 뮤직은 내가 들은 곡으로 다음 곡을 고르고, 구글은 내가 친 검색어로 웹페이지 순서를 정하고, 인스타그램은 내가 누구와 무엇을 주고받는지 보고 릴스를 띄웁니다. 겉으로는 전혀 다른 서비스인데, 속을 열어 보면 같은 기계일까요, 다른 기계일까요?</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">앞선 글에서 유튜브 뮤직이 3억 곡 중에서 곡을 고르는 원리를 따라갔습니다. 이번 글에서는 같은 질문을 구글 검색과 인스타그램에 던져 봅니다. 결론부터 말하면 <b>뼈대는 거의 같고, 출발점과 '좋은 결과'의 정의가 다릅니다.</b> 세 회사가 직접 공개한 문서, 엔지니어링 블로그, 법정 증언만 근거로 삼았고, 각 단계가 실제로 어떻게 계산되는지 보이도록 작은 코드 네 개(키워드 검색, 페이지랭크, 가치 모델, 친밀도)를 직접 실행했습니다.</p>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span>세 서비스 모두 <b>깔때기 구조</b>입니다. 가벼운 모델로 수억~수천억 개를 수천~수만 개로 줄이고, 무거운 모델은 남은 수백 개 이하에만 씁니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span>출발점이 다릅니다. 유튜브 뮤직은 <b>청취 기록</b>, 구글은 <b>검색어</b>, 인스타그램은 <b>사람 사이의 관계</b>에서 시작합니다. 그래서 구글은 관련도·신뢰도를, 유튜브 뮤직은 새로움을, 인스타그램은 공유와 친밀도를 중요하게 봅니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span>랭킹은 셋 다 '여러 행동의 확률을 예측해 가중치로 섞는' 방식입니다. 인스타그램은 이 식을 "기대 가치 = W클릭·P(클릭) + W좋아요·P(좋아요) − W덜보기·P(덜 보기)"로 직접 공개했습니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">4</span>무거운 모델을 마지막에만 쓰는 이유는 비용입니다. 구글 증언에 따르면 BERT 계열 재정렬은 상위 20~30개에만 쓰고, 인스타그램은 "가장 강력한" 사용자×게시물 상호작용 특징을 상위 100개에만 씁니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">5</span>최근에는 셋 다 <b>대화형 AI</b>를 위에 얹고 있습니다. 유튜브 뮤직 Ask Music, 구글 AI 모드의 쿼리 팬아웃, 인스타그램의 'Your Algorithm'이 그 예입니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 한눈에 보는 세 서비스</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 공통 뼈대: 셋 다 깔때기입니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 구글 검색: 출발점이 검색어입니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 인스타그램: 출발점이 관계입니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 새로 나온 것은 어떻게 기회를 얻을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. '더 좋은 알고리즘'은 어떻게 판정할까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5b" style="color: #2357d9; text-decoration: none;">7. 같은 고민, 다른 해법</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6b" style="color: #2357d9; text-decoration: none;">8. 내가 조정할 수 있는 것</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">9. 정리</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>한눈에 보는 세 서비스</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 세 서비스는 같은 3단계(후보 찾기 → 순위 매기기 → 다듬기)를 쓰지만, 무엇에서 출발하고 무엇을 '좋은 결과'로 세느냐가 다릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG1@@</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">항목</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">유튜브 뮤직</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">구글 검색</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">인스타그램</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">출발점</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">청취·시청 기록</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">검색어</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">팔로우·DM·공유 같은 관계</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">후보 규모</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">곡 3억 개 이상</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">웹페이지 수천억 개</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">게시물 수십억 개(탐색 탭)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">주로 예측하는 것</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">재생, 완주, 좋아요, 건너뛰기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">검색 의도와의 관련도, 품질, 클릭</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">시간, 좋아요, 댓글, 저장, 공유, 덜 보기</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">개인화 정도</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">매우 큼</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">작음(위치·언어·기록·설정)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">매우 큼</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">대표적인 고민</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">같은 곡 반복(피드백 루프)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">단어 뜻·순서 이해, 신뢰할 출처</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">자극적 콘텐츠, 남의 글 재업로드</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">최근 AI 기능</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Ask Music(대화로 믹스 만들기)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">AI 개요·AI 모드(쿼리 팬아웃)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Your Algorithm(관심사 직접 편집)</td></tr>
+</table>
+</div>
+
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>공통 뼈대: 셋 다 깔때기입니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 후보가 너무 많아서 처음부터 정밀한 모델을 쓸 수 없습니다. 세 회사 모두 "빠르게 추리고, 정밀하게 고르는" 다단계 구조를 공개했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG2@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">숫자를 나란히 놓으면 구조가 얼마나 닮았는지 보입니다. 유튜브 뮤직은 큰 카탈로그에서 수천 개 후보를 꺼낸 뒤 랭킹과 필터링을 거칩니다(구글 리서치 블로그, 2024). 구글 검색은 2023년 미국 반독점 재판에서 구글 검색 부사장 판두 나약이 "수만 개 문서를 찾은 뒤 신호로 수백 개로 추린다"고 증언했습니다. 인스타그램 탐색 탭은 메타 엔지니어링 블로그(2023)가 "수십억 개 미디어에서 수천 개를 찾고, 가벼운 1단계 랭킹을 거쳐 상위 100개를 무거운 2단계 모델로 평가한다"고 설명했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">기술 선택도 비슷합니다. 앞 단계에서는 사용자(또는 검색어)와 항목을 각각 벡터로 만들어 내적으로 가까운 것을 찾는 <b>투 타워·임베딩 검색</b>을 쓰고, 뒷 단계에서는 사용자와 항목의 상호작용까지 보는 무거운 <b>멀티태스크 모델</b>을 씁니다. 인스타그램은 아이템 임베딩을 매일 미리 계산해 근사 최근접 이웃 검색(FAISS, HNSW)으로 서빙하고, 사용자 임베딩은 요청이 올 때 바로 계산한다고 밝혔습니다. 유튜브 논문에서 본 방식과 같습니다.</p>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>구글 검색: 출발점이 검색어입니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 구글은 검색어의 '의도'를 이해하고, 그 의도에 맞으면서 믿을 만한 문서를 위로 올립니다. 개인의 취향보다 질문과의 관련도가 먼저입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">구글이 직접 밝힌 다섯 가지 기준</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">구글의 공식 안내 페이지(How Search Works)는 순위에 영향을 주는 핵심 요소를 다섯 가지로 정리합니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">기준</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">구글 설명 요약</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">추천 시스템과 비교하면</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">의미(Meaning)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">검색어 뒤에 있는 의도 파악</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">추천에는 검색어가 없어서 '의도'를 행동에서 추측</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">관련도(Relevance)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">검색어와 같은 키워드가 문서에 있는지 등</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">후보 생성의 '가까운 항목 찾기'에 해당</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">품질(Quality)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">다른 유력 사이트가 링크하거나 언급하는지 등 신뢰 신호</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">추천에서는 원본 여부, 정책 위반 여부로 비슷하게 거름</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">사용성(Usability)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모바일 친화성, 로딩 속도 등 접근성</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">저화질·워터마크 릴스 노출 감소와 비슷한 발상</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">맥락(Context)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">위치, 언어, 시사성. 개인화에는 위치·검색 기록·설정 사용</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">세션 문맥(지금 헬스장인가)과 같은 역할</td></tr>
+</table>
+</div>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">1단계 재료: 역색인과 BM25</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG9@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">검색의 첫 단계는 수십 년째 <b>역색인(inverted index)</b>입니다. 책 뒤의 '찾아보기'처럼, 단어마다 그 단어가 들어 있는 문서 목록을 미리 만들어 둡니다. 검색어가 들어오면 문서를 하나하나 읽는 대신 단어별 목록을 꺼내 겹치는 문서만 고르면 되므로, 수천억 개 문서에서도 빠릅니다. 2023년 증언에서도 구글은 색인에서 문서를 꺼낼 때 이 목록(포스팅 리스트)을 쓰고, 품질이 좋을 가능성이 높은 페이지가 목록 앞쪽에 오도록 정렬해 둔다고 설명했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">목록에서 꺼낸 문서에는 점수를 매겨야 합니다. 정보 검색 교과서의 대표 공식이 <b>BM25</b>입니다. 핵심 아이디어는 세 가지입니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">요소</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">뜻</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">장난감 예시로 계산하면</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">IDF (희귀할수록 가치)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">여러 문서에 다 나오는 단어는 구별력이 약함</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">문서 3개 중 3개에 나오는 '여행'은 ln(1 + 0.5/3.5) ≈ 0.13, 2개에 나오는 '비자'는 ln(1 + 1.5/2.5) ≈ 0.47</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">TF 포화 (많이 나와도 한계)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">단어가 10번 나온다고 10배 관련 있는 건 아님</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">k1 = 1.2일 때 등장 1·2·5·10번의 가중치 1.00 · 1.38 · 1.77 · 1.96 (2.2를 넘지 못함)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">길이 보정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">긴 문서는 우연히 단어가 들어갈 확률이 높음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">b = 0.75만큼 평균보다 긴 문서의 점수를 깎음</td></tr>
+</table>
+</div>
+<div style="background: #fdf2f8; border: 1px solid #f9c6e0; border-radius: 14px; padding: 18px 22px; margin: 22px 0; text-align: center;"><p style="margin: 0 0 6px; font-size: 13px; color: #9d174d; font-weight: bold;">BM25 (검색어의 단어 w마다 더함)</p><p style="margin: 0; font-size: 21px; color: #1b1f27; font-family: 'Times New Roman', serif; line-height: 1.6;">점수 = Σ IDF(w) × tf × (k1 + 1) / (tf + k1 × (1 − b + b × 문서 길이 / 평균 길이))</p></div>
+<p style="margin: 0 0 16px; line-height: 1.85;">TF 포화 덕분에 같은 키워드를 수십 번 반복해 점수를 올리는 방식은 잘 통하지 않습니다. 하지만 BM25에도 분명한 한계가 있습니다. 아래 실험에서 보듯 단어의 순서와 관계를 보지 못하고, '자동차'와 '차량'처럼 다른 단어로 같은 뜻을 쓰면 연결하지 못합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">재판에서 드러난 단계</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG3@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">구글은 검색 순위 시스템의 내부를 자세히 공개하지 않습니다. 그런데 2023년 10월 미국 법무부의 반독점 소송에서 구글 검색 부사장이 증언하면서 단계별 구성이 일부 알려졌습니다. Search Engine Land가 정리한 증언 내용은 다음과 같습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">먼저 색인에서 단어가 일치하는 문서를 꺼내고, 임베딩 기반 검색(RankEmbed BERT)이 기존 방식이 놓친 문서를 더 찾습니다. 이렇게 모인 수만 개 문서를 여러 신호로 수백 개까지 줄입니다. 이 단계의 중요한 신호 중 하나가 <b>Navboost</b>로, 지난 13개월의 클릭 기록을 기억해 문서를 걸러냅니다. 증언에 따르면 Navboost는 클릭 기록이 없는 문서의 순위에는 도움을 줄 수 없습니다. 마지막으로 BERT 기반 모델(DeepRank)과 RankBrain이 상위 문서를 다시 평가하는데, RankBrain은 비용이 커서 상위 20~30개에만 적용한다고 했습니다. 2020년 기준 색인 규모는 약 4,000억 문서였다고 증언했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 구성에서 눈여겨볼 점은 구글이 하나의 거대한 모델에 모든 것을 맡기지 않는다는 것입니다. 나약은 딥러닝 시스템에 모든 것을 맡기는 것은 "위험하다"고 증언했고, 구글은 2021년 글에서 순위가 "수백 개의 알고리즘과 머신러닝 모델로 이뤄지며, 어느 하나의 큰 모델에 전적으로 의존하지 않는다"고 설명했습니다. 문제가 생겼을 때 어느 부분이 원인인지 찾고 고칠 수 있어야 하기 때문입니다.</p>
+
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">클릭을 쓴다는 것의 의미</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">"클릭을 순위에 쓴다"는 사실은 검색도 추천과 같은 피드백 루프 위험을 안고 있다는 뜻입니다. 위에 있어서 많이 클릭되고, 많이 클릭되어서 위에 남는 구조입니다. 유튜브 뮤직이 노출 위치 편향을 따로 학습해 빼는 장치를 쓰는 것처럼, 검색도 클릭을 날것 그대로가 아니라 다른 신호와 함께 씁니다. 구체적인 보정 방법은 공개되지 않았습니다.</p>
+</div>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">직접 해 보기: 키워드만 세면 생기는 일</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG4@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">구글은 2019년 10월 BERT를 검색 순위에 넣으면서, 미국 영어 검색 10건 중 1건의 결과가 달라진다고 밝혔습니다. 이때 든 예가 "2019 brazil traveler to usa need a visa"입니다. 'to' 하나 때문에 "브라질 사람이 미국에 갈 때"인지 "미국 사람이 브라질에 갈 때"인지가 갈리는데, 예전 방식은 이 관계를 잘 읽지 못했다는 설명입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">정말 그런지 키워드 검색의 대표 공식인 BM25로 작은 검색엔진을 만들어 확인해 봤습니다. 문서 세 개에 두 질문을 던집니다. 두 질문은 단어는 같고 순서만 다릅니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ search_toy.py</p>
+<pre id="code_1797574052917" class="python" data-ke-language="python" data-ke-type="codeblock"><code># 장난감 검색엔진: 키워드 점수(BM25)는 단어 '순서'를 보지 못한다
+import math
+from collections import Counter
+
+docs = {
+    "A": "브라질 국민 이 미국 으로 여행 할 때 비자 신청 방법",
+    "B": "미국 국민 이 브라질 로 여행 할 때 비자 면제 안내",
+    "C": "브라질 여행 추천 코스 와 미국 여행 비교",
+}
+tok = {k: v.split() for k, v in docs.items()}
+N = len(docs); avg = sum(len(t) for t in tok.values()) / N
+df = Counter(w for t in tok.values() for w in set(t))
+
+def bm25(query, k1=1.2, b=0.75):
+    out = {}
+    for d, t in tok.items():
+        tf, s = Counter(t), 0.0
+        for w in query.split():
+            if w not in tf: continue
+            idf = math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5))
+            s += idf * tf[w] * (k1 + 1) / (tf[w] + k1 * (1 - b + b * len(t) / avg))
+        out[d] = round(s, 3)
+    return sorted(out.items(), key=lambda x: -x[1])
+
+q1 = "브라질 사람 미국 여행 비자"
+q2 = "미국 사람 브라질 여행 비자"
+print("질문1:", q1, "→", bm25(q1))
+print("질문2:", q2, "→", bm25(q2))
+print("두 질문의 단어 집합이 같은가?", set(q1.split()) == set(q2.split()))
+
+# 순서를 보는 아주 단순한 보정: 질문과 문서에서 두 단어가 나오는 '순서'가 같으면 가산점
+def order_bonus(query, a="브라질", b="미국"):
+    q = query.split(); qa = q.index(a) &lt; q.index(b)
+    out = {}
+    for d, t in tok.items():
+        out[d] = 0.5 if (a in t and b in t and (t.index(a) &lt; t.index(b)) == qa) else 0.0
+    return out
+
+for q in (q1, q2):
+    s = dict(bm25(q)); o = order_bonus(q)
+    print("순서 반영:", q, "→", sorted(((d, round(s[d] + o[d], 3)) for d in s), key=lambda x: -x[1]))</code></pre>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실행 결과</p>
+<pre id="code_1797574052918" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>$ python3 search_toy.py
+질문1: 브라질 사람 미국 여행 비자 → [('A', 0.836), ('B', 0.836), ('C', 0.485)]
+질문2: 미국 사람 브라질 여행 비자 → [('A', 0.836), ('B', 0.836), ('C', 0.485)]
+두 질문의 단어 집합이 같은가? True
+순서 반영: 브라질 사람 미국 여행 비자 → [('A', 1.336), ('C', 0.985), ('B', 0.836)]
+순서 반영: 미국 사람 브라질 여행 비자 → [('B', 1.336), ('A', 0.836), ('C', 0.485)]</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">BM25는 두 질문에 <b>완전히 같은 점수</b>를 줬습니다. 정답이 정반대인 문서 A와 B도 동점입니다. 단어의 등장 횟수만 보고 순서와 관계는 보지 않기 때문입니다. 순서가 같으면 0.5점을 더하는 단순한 보정을 넣자 질문1에는 A, 질문2에는 B가 1위로 올라왔습니다. 다만 이 보정은 "브라질"과 "미국"이라는 두 단어만 보도록 사람이 직접 짠 규칙이라, 순서만 비슷한 문서 C도 질문1에서 가산점을 받았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">BERT 같은 언어 모델은 이런 규칙을 사람이 일일이 짜는 대신, 문장 속 단어 관계를 학습으로 읽어 냅니다. 그래서 키워드 검색으로 후보를 넓게 찾고, 언어 모델로 상위 후보를 다시 평가하는 구조가 자리 잡았습니다. 유튜브 뮤직이 행동 순서를 트랜스포머로 읽는 것과 같은 발상이 검색에서는 '단어 순서'에 쓰인 셈입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">임베딩 검색과 재정렬: 왜 무거운 모델은 마지막에만 쓸까</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG10@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">키워드가 놓치는 문서를 보강하는 것이 <b>임베딩 검색</b>입니다. 검색어와 문서를 각각 벡터로 바꿔 내적이 큰 문서를 찾는 방식으로, 유튜브 뮤직 글에서 본 투 타워와 구조가 같습니다. 증언에 나온 RankEmbed BERT가 이 역할로, "기존 검색이 찾지 못한 문서를 더 찾아 준다"고 했습니다. 구글 공식 순위 시스템 안내에도 검색어와 페이지의 '개념'을 맞춰 주는 뉴럴 매칭(neural matching)이 올라 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 방식은 장단점이 정반대입니다. 그래서 둘 중 하나를 고르기보다 함께 씁니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">상황</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">키워드(BM25)</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">임베딩 검색</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">모델명, 에러 코드, 고유명사</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">강함: 글자 그대로 일치</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">약할 수 있음: 비슷한 다른 코드와 섞임</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">다른 단어로 같은 뜻</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">약함: '차량'으로는 '자동차'를 못 찾음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">강함: 뜻이 가까우면 벡터도 가까움</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">새 단어, 신조어</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">색인만 되면 바로 찾음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모델이 학습하지 못한 단어면 약함</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">비용</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">매우 쌈</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">문서 벡터는 미리 계산, 검색어만 실시간</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">마지막 단계에서는 검색어와 문서를 <b>한 번에 같이 읽는</b> 모델(크로스 인코더)로 다시 평가합니다. 따로 읽는 투 타워보다 정확하지만, 문서마다 모델 전체를 돌려야 합니다. 후보가 3만 개면 3만 번, 30개면 30번입니다. 증언에서 RankBrain을 "수백, 수천 개에 돌리기엔 너무 비싸서 상위 20~30개에만 쓴다"고 한 이유가 이 계산입니다. 구글은 BERT 기반 순위 모델(DeepRank)이 사용자 데이터로 학습하고, 사람 평가자의 정보 만족도(IS) 점수로 미세조정한다고도 밝혔습니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">링크를 추천으로 세는 페이지랭크</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">구글의 '품질' 기준에서 "다른 유력 사이트가 링크하는가"는 1998년 창업자들의 논문에서 시작한 <b>페이지랭크(PageRank)</b>의 발상입니다. 구글 공식 순위 시스템 안내는 지금도 페이지랭크가 핵심 순위 시스템의 일부라고 밝힙니다(처음보다 많이 발전했다는 설명과 함께). 원리는 간단합니다. 링크 하나를 '추천 한 표'로 보되, 중요한 페이지의 표일수록 무겁게 셉니다. 자기 점수를 나가는 링크 수로 나눠 나눠 주는 과정을 점수가 변하지 않을 때까지 반복합니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ pagerank.py</p>
+<pre id="code_1797574052919" class="python" data-ke-language="python" data-ke-type="codeblock"><code># 페이지랭크: "많이, 그리고 중요한 페이지에게 링크받는 페이지가 중요하다"
+links = {  # 누가 누구에게 링크를 거는가
+    "공식문서": ["블로그A"],
+    "블로그A": ["공식문서", "블로그B"],
+    "블로그B": ["공식문서"],
+    "뉴스":    ["공식문서", "블로그A"],
+    "스팸1":   ["스팸2"],
+    "스팸2":   ["스팸1"],
+}
+pages = list(links); N = len(pages); d = 0.85          # d: 링크를 따라갈 확률 (원 논문 0.85)
+pr = {p: 1 / N for p in pages}
+for it in range(50):
+    new = {p: (1 - d) / N for p in pages}
+    for p, outs in links.items():
+        for q in outs:
+            new[q] += d * pr[p] / len(outs)               # 내 점수를 나가는 링크 수로 나눠 전달
+    diff = sum(abs(new[p] - pr[p]) for p in pages); pr = new
+    if it in (0, 1, 4) or diff &lt; 1e-6:
+        print(f"{it+1:2d}회:", {p: round(v, 3) for p, v in sorted(pr.items(), key=lambda x: -x[1])})
+    if diff &lt; 1e-6: break</code></pre>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실행 결과</p>
+<pre id="code_1797574052920" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>$ python3 pagerank.py
+ 1회: {'공식문서': 0.308, '블로그A': 0.237, '스팸1': 0.167, '스팸2': 0.167, '블로그B': 0.096, '뉴스': 0.025}
+ 2회: {'블로그A': 0.298, '공식문서': 0.218, '스팸1': 0.167, '스팸2': 0.167, '블로그B': 0.126, '뉴스': 0.025}
+ 5회: {'블로그A': 0.255, '공식문서': 0.249, '스팸1': 0.167, '스팸2': 0.167, '블로그B': 0.137, '뉴스': 0.025}
+26회: {'공식문서': 0.256, '블로그A': 0.253, '스팸1': 0.167, '스팸2': 0.167, '블로그B': 0.133, '뉴스': 0.025}</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG11@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">26번 만에 점수가 수렴했습니다. 링크를 세 개 받는 '공식문서'와 두 개 받는 '블로그A'가 위에 있고, 아무에게도 링크를 받지 못한 '뉴스'는 최소 점수 0.025((1 − 0.85) ÷ 6)에 머뭅니다. '뉴스'가 링크를 걸어 준 덕분에 '공식문서'와 '블로그A'의 점수가 올라간 것도 확인할 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">흥미로운 것은 스팸 두 페이지입니다. 서로만 링크를 주고받는데도 0.167로 '블로그B'(0.133)보다 높습니다. 처음 나눠 받은 점수를 둘이서 계속 돌리며 밖으로 내보내지 않기 때문입니다. 이렇게 단순한 링크 세기만으로는 링크 농장 같은 조작에 약하다는 점이 일찍부터 알려졌고, 그래서 실제 검색엔진은 링크를 스팸 탐지, 원본 콘텐츠 판별, 같은 사이트 결과를 상위에 보통 두 개까지만 보여 주는 사이트 다양성 규칙 등 다른 시스템과 함께 씁니다(구글 순위 시스템 안내).</p>
+
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">AI 개요와 AI 모드: 검색 위에 얹힌 LLM</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG8@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">요즘 구글 검색 맨 위에 나오는 AI 개요(AI Overviews)와 별도 탭인 AI 모드도 기존 순위 시스템 위에 얹힌 구조입니다. 구글 검색 센터 문서는 두 기능이 <b>쿼리 팬아웃</b>, 즉 "하위 주제와 데이터 소스에 걸쳐 여러 관련 검색을 실행하는" 방식을 쓸 수 있다고 설명합니다. 구글은 2025년 5월 맞춤형 제미나이 2.5를 두 기능에 넣는다고 발표했고, 심층 검색(Deep Search)은 같은 방식으로 검색을 수백 번 실행할 수 있다고 밝혔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">문서에 따르면 AI 기능에 출처 링크로 뜨려면 구글에 색인되어 있고 스니펫과 함께 표시될 자격이 있으면 되며, 별도의 추가 요건이나 특별한 최적화는 필요하지 않습니다. 결국 AI 답변의 재료도 기존 검색 순위가 고른 문서라는 뜻입니다. LLM이 문서를 읽고 요약하는 이 방식은 검색 증강 생성(RAG)과 같은 원리이고, 그래서 요약 과정의 환각 문제도 함께 따라옵니다.</p>
+
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>인스타그램: 출발점이 관계입니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 인스타그램에는 알고리즘이 하나가 아니라 화면마다 따로 있고, 공통적으로 "이 사람이 누구와 무엇을 나눌까"를 중요하게 봅니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">화면마다 다른 알고리즘</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG5@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">인스타그램 대표 애덤 모세리는 2023년 5월 31일 "Instagram Ranking Explained"에서 "인스타그램에는 사람들이 보는 것을 정하는 단일 알고리즘이 없다"고 밝혔습니다. 피드, 스토리, 탐색 탭, 릴스가 각각 다른 목적과 신호를 씁니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">화면</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">후보</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">신호(대략 중요한 순)</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">주로 예측하는 것</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">피드</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">팔로우한 계정의 최근 글 + 추천 글</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">내 활동, 게시물 정보, 올린 사람 정보, 그 사람과의 상호작용 기록</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">몇 초 이상 볼지, 댓글, 좋아요, 공유, 프로필 사진 누르기</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">스토리</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">팔로우한 계정의 스토리</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">조회 기록, 참여 기록, 친밀도</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">스토리를 누를지, 답장할지, 넘길지</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">탐색 탭</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">팔로우하지 않은 계정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">게시물 정보(인기도가 피드보다 훨씬 중요), 탐색 탭 활동, 올린 사람과의 기록</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">좋아요, 저장, 공유</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">릴스</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">주로 팔로우하지 않은 계정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">내 활동, 올린 사람과의 기록, 릴스 정보, 올린 사람 정보</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">공유, 끝까지 보기, 좋아요, 오디오 페이지 방문</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">같은 글에서 모세리는 피드에서 예측하는 행동이 열두 가지 정도 된다고 했습니다. 또 릴스 후보를 고르는 데 "이 릴스가 시간을 쓸 가치가 있었는지, 재미있었는지"를 묻는 설문을 쓴다고 밝혔습니다. 유튜브가 만족도 설문으로 '가치 있는 시청 시간'을 따로 세는 것과 같은 발상입니다.</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">탐색 탭의 4단계와 가치 모델</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG6@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">메타 엔지니어링 블로그(2023년 8월 9일)는 매일 수억 명이 쓰는 탐색 탭의 구조를 공개했습니다. 검색 단계에서는 인기 게시물 같은 규칙 기반 소스, 투 타워 임베딩 검색, 사용자가 좋아요·저장·공유한 것과 비슷한 항목을 섞습니다. 1단계 랭킹은 가벼운 투 타워 모델이고, 2단계 모델의 상위 결과를 맞히도록 학습합니다(지식 증류). 2단계는 사용자와 게시물의 상호작용 특징까지 쓰는 무거운 멀티태스크·멀티라벨(MTML) 모델로, 1단계가 넘긴 상위 100개를 평가합니다. 두 랭킹 모델 모두 매시간 새 데이터로 계속 미세조정됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG12@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">왜 굳이 랭킹을 두 번 할까요? 메타는 이유를 분명히 적었습니다. 투 타워는 사용자 쪽과 게시물 쪽을 따로 계산하고 맨 마지막에 내적만 하므로, 임베딩을 미리 계산해 캐시할 수 있어 매우 빠릅니다. 대신 <b>"보통 가장 강력한" 사용자×게시물 상호작용 특징을 쓸 수 없습니다.</b> "이 사람이 이 작성자의 글에 최근 몇 번 좋아요를 눌렀나" 같은 값은 사용자와 게시물이 정해져야 계산되는데, 투 타워에는 둘이 만나는 지점이 내적 하나뿐이기 때문입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 가벼운 투 타워로 수천 개를 빠르게 줄인 뒤, 상호작용 특징까지 넣은 무거운 멀티태스크 모델은 상위 100개에만 씁니다. 1단계 모델은 "2단계 모델이 상위 K개로 뽑을 게시물인가"를 정답으로 삼아 학습합니다. 큰 모델의 판단을 작은 모델에 옮기는 지식 증류로, 2단계가 어차피 버릴 게시물을 1단계에서 미리 거르는 효과가 있습니다. 검색 단계에서는 최근 상호작용을 반영하는 실시간 소스와 장기 관심사를 담은 미리 생성한 소스를 가중치로 섞는데, 유튜브 뮤직이 장기 취향과 세션 문맥을 함께 쓰는 것과 같은 구조입니다.</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">마지막에 여러 예측을 하나의 점수로 합치는 식도 공개했습니다.</p>
+<div style="background: #fdf2f8; border: 1px solid #f9c6e0; border-radius: 14px; padding: 18px 22px; margin: 22px 0; text-align: center;"><p style="margin: 0 0 6px; font-size: 13px; color: #9d174d; font-weight: bold;">메타가 공개한 가치 모델 (가중치 값은 비공개)</p><p style="margin: 0; font-size: 21px; color: #1b1f27; font-family: 'Times New Roman', serif; line-height: 1.6;">기대 가치 = W<sub>클릭</sub>·P(클릭) + W<sub>좋아요</sub>·P(좋아요) − W<sub>덜 보기</sub>·P(덜 보기) + …</p></div>
+<p style="margin: 0 0 16px; line-height: 1.85;">'덜 보기(see less)'는 사용자가 "이런 게시물 덜 보기"를 누를 확률입니다. 이 항목에 마이너스 가중치를 주면, 많이 눌리지만 불쾌감을 주는 게시물을 깎을 수 있습니다. 가중치에 따라 순위가 얼마나 달라지는지 장난감 코드로 확인해 봤습니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ value_model.py</p>
+<pre id="code_1797574052921" class="python" data-ke-language="python" data-ke-type="codeblock"><code># 인스타그램 탐색 탭식 '가치 모델': 여러 확률 예측을 가중합해 순서를 정한다
+posts = {  # 각 게시물에 대해 모델이 예측했다고 가정한 확률 (예시 숫자)
+    "고양이 영상":      {"click": 0.30, "like": 0.20, "share": 0.02, "see_less": 0.05},
+    "자극적 낚시 영상":  {"click": 0.55, "like": 0.06, "share": 0.01, "see_less": 0.30},
+    "친구가 좋아할 밈":   {"click": 0.25, "like": 0.15, "share": 0.12, "see_less": 0.03},
+    "요리 레시피":      {"click": 0.20, "like": 0.18, "share": 0.05, "see_less": 0.02},
+}
+def rank(w):
+    ev = {p: round(w["click"]*x["click"] + w["like"]*x["like"] + w["share"]*x["share"] - w["see_less"]*x["see_less"], 3)
+          for p, x in posts.items()}
+    return sorted(ev.items(), key=lambda kv: -kv[1])
+
+print("클릭만 :", rank({"click": 1, "like": 0, "share": 0, "see_less": 0}))
+print("균형   :", rank({"click": 1, "like": 1, "share": 1, "see_less": 1}))
+print("공유 중시:", rank({"click": 1, "like": 1, "share": 5, "see_less": 2}))</code></pre>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실행 결과</p>
+<pre id="code_1797574052922" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>$ python3 value_model.py
+클릭만 : [('자극적 낚시 영상', 0.55), ('고양이 영상', 0.3), ('친구가 좋아할 밈', 0.25), ('요리 레시피', 0.2)]
+균형   : [('친구가 좋아할 밈', 0.49), ('고양이 영상', 0.47), ('요리 레시피', 0.41), ('자극적 낚시 영상', 0.32)]
+공유 중시: [('친구가 좋아할 밈', 0.94), ('요리 레시피', 0.59), ('고양이 영상', 0.5), ('자극적 낚시 영상', 0.06)]</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG7@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">클릭만 보면 '자극적 낚시 영상'이 1위입니다. 좋아요·공유를 더하고 '덜 보기'를 감점하자 꼴찌로 내려가고, 친구에게 보낼 만한 밈이 1위로 올라옵니다. 아래 상자에서 가중치를 직접 바꿔 보실 수 있습니다.</p>
+<div id="sd-rs-w" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe; color: #1b1f27;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #be185d; font-weight: bold;">직접 해 보기 · 가치 모델 가중치 바꾸기</div>
+<div style="margin: 0 0 14px; font-size: 17px; font-weight: bold; color: #1b1f27;">어떤 행동에 점수를 줄지 정하면 순위가 바뀝니다</div>
+<div class="sd-static" style="color: #1b1f27;">
+<p style="margin: 0 0 8px; line-height: 1.7;">가중치 클릭 1, 좋아요 1, 공유 1, 덜 보기 1일 때 순위: 1. 친구가 좋아할 밈(0.49) 2. 고양이 영상(0.47) 3. 요리 레시피(0.41) 4. 자극적 낚시 영상(0.32)</p>
+</div>
+<div style="margin: 12px 0 0; font-size: 12px; color: #8b95a1;">확률과 가중치는 예시로 정한 교육용 시뮬레이션입니다. 인스타그램의 실제 가중치는 공개되지 않았습니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-rs-w');if(!box)return;var st=box.querySelector('.sd-static');
+var P=[["고양이 영상",0.30,0.20,0.02,0.05],["자극적 낚시 영상",0.55,0.06,0.01,0.30],["친구가 좋아할 밈",0.25,0.15,0.12,0.03],["요리 레시피",0.20,0.18,0.05,0.02]];
+var K=[["클릭",1],["좋아요",1],["공유",1],["덜 보기(감점)",1]];
+var w=document.createElement('div');w.style.color='#1b1f27';
+w.innerHTML=K.map(function(k,i){return '<div style="display:flex;align-items:center;gap:10px;margin:0 0 8px;color:#1b1f27"><span style="width:110px;font-size:14px;font-weight:bold;color:#1b1f27">W '+k[0]+'</span><input type="range" min="0" max="5" step="0.5" value="'+k[1]+'" data-i="'+i+'" style="flex:1"><span class="v'+i+'" style="width:30px;text-align:right;font-size:14px;color:#1b1f27">'+k[1]+'</span></div>'}).join('')+
+'<div class="out" style="margin:14px 0 0"></div><div style="margin:10px 0 0"><button type="button" class="z" style="padding:7px 14px;border:2px solid #1b1f27;border-radius:8px;background:#ffffff;color:#1b1f27;font-weight:bold;cursor:pointer;font-family:inherit">클릭만 보기</button> <button type="button" class="y" style="padding:7px 14px;border:2px solid #1b1f27;border-radius:8px;background:#ffffff;color:#1b1f27;font-weight:bold;cursor:pointer;font-family:inherit">공유 중시</button></div>';
+box.insertBefore(w,st);st.style.display='none';var R=w.querySelectorAll('input'),O=w.querySelector('.out');
+function draw(){var W=[].map.call(R,function(r){return parseFloat(r.value)});W.forEach(function(v,i){w.querySelector('.v'+i).textContent=v});
+var s=P.map(function(p){return [p[0],W[0]*p[1]+W[1]*p[2]+W[2]*p[3]-W[3]*p[4]]}).sort(function(a,b){return b[1]-a[1]});
+var mx=Math.max(0.01,s[0][1]);O.innerHTML=s.map(function(a,k){var bad=a[0].indexOf('낚시')>=0,c=bad?'#dc2626':'#c026d3',p=Math.max(2,Math.min(100,a[1]/mx*100));
+return '<div style="margin:0 0 8px"><div style="font-size:14px;font-weight:bold;color:'+(bad?'#dc2626':'#1b1f27')+'">'+(k+1)+'. '+a[0]+' <span style="font-weight:normal;color:#5b6474">'+a[1].toFixed(2)+'</span></div><div style="height:8px;background:#eef1f5;border-radius:4px"><div style="height:8px;width:'+(a[1]>0?p:2)+'%;background:'+c+';border-radius:4px"></div></div></div>'}).join('');}
+[].forEach.call(R,function(r){r.oninput=draw});
+function set(a){[].forEach.call(R,function(r,i){r.value=a[i]});draw();}
+w.querySelector('.z').onclick=function(){set([1,0,0,0])};w.querySelector('.y').onclick=function(){set([1,1,5,2])};draw();})();</script>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">관계 신호와 '원본' 우대</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">인스타그램만의 특징은 두 가지입니다. 첫째, 피드와 스토리에서는 <b>그 사람과 얼마나 자주 소통했는지</b>가 핵심 신호입니다. 모세리의 설명에서 스토리 신호 세 가지 중 하나가 '친밀도'였습니다. 음악이나 검색에는 거의 없는 축입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">인스타그램이 친밀도를 정확히 어떻게 계산하는지는 공개되지 않았습니다. 다만 "최근에, 자주, 깊게 주고받을수록 가깝다"는 발상을 숫자로 바꾸면 어떤 모습인지 장난감으로 만들어 볼 수 있습니다. 행동 종류마다 무게를 주고, 오래된 행동일수록 무게가 줄어들게(14일마다 절반) 했습니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ closeness.py (설명용 장난감, 인스타그램의 실제 공식이 아닙니다)</p>
+<pre id="code_1797574052923" class="python" data-ke-language="python" data-ke-type="codeblock"><code># 친밀도 장난감: 최근의 상호작용일수록 크게, 종류마다 다른 무게로 더한다
+import math
+W = {"DM": 3.0, "댓글": 2.0, "좋아요": 1.0, "스토리 조회": 0.3}   # 행동 종류별 무게 (예시)
+HALF = 14                                                       # 14일이 지나면 무게가 절반
+log = {  # (며칠 전, 행동)
+    "단짝 친구":   [(1, "DM"), (2, "DM"), (3, "댓글"), (5, "좋아요"), (6, "스토리 조회")],
+    "옛 동창":     [(40, "DM"), (45, "댓글"), (60, "좋아요"), (61, "좋아요")],
+    "유명 연예인": [(1, "스토리 조회"), (2, "스토리 조회"), (3, "스토리 조회"), (4, "좋아요"), (8, "스토리 조회")],
+}
+for who, acts in log.items():
+    score = sum(W[a] * 0.5 ** (day / HALF) for day, a in acts)
+    print(f"{who:6s} 친밀도 {score:5.2f}  (행동 {len(acts)}번)")</code></pre>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실행 결과</p>
+<pre id="code_1797574052924" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>$ python3 closeness.py
+단짝 친구  친밀도  8.30  (행동 5번)
+옛 동창   친밀도  0.73  (행동 4번)
+유명 연예인 친밀도  1.84  (행동 5번)</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">행동 횟수는 단짝 친구와 유명 연예인이 같은 5번이지만, DM과 댓글이 섞인 단짝 친구가 4배 이상 높습니다. 옛 동창은 DM까지 주고받았어도 40일 이상 지나 점수가 많이 줄었습니다. 실제 서비스에서는 이런 무게를 사람이 정하지 않고 "누구의 스토리를 실제로 눌러 봤나"라는 결과로 학습하지만, 최근성과 행동의 깊이가 중요하다는 방향은 모세리가 밝힌 신호(조회 기록, 참여 기록, 친밀도)와 같습니다.</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">둘째, 남의 콘텐츠를 다시 올리는 계정을 추천에서 뺍니다. 인스타그램은 2024년 릴스에 원본 우대를 적용했고, 2026년 4월 30일 크리에이터 블로그에서 이를 사진과 캐러셀까지 넓혔습니다. 최근 게시물 대부분이 원본이 아닌 계정은 추천 자리에 노출되지 않고, 최근 30일 동안 대부분을 원본으로 올리면 다시 자격을 얻습니다. 테두리, 워터마크, 자막, 출처 표기만 더한 재업로드는 원본으로 인정하지 않습니다. 인스타그램은 이 정책 이후 미국 추천의 75%가 원본 게시물에서 나온다고 밝혔습니다.</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">추천 가이드라인</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">인스타그램은 '추천 가이드라인'을 어긴 게시물도 앱에 남겨 두지만, 탐색 탭·릴스·검색·추천 게시물 같은 추천 자리에는 올리지 않습니다. 위반이 반복되면 계정 전체가 일정 기간 추천 대상에서 빠지고, 이는 '계정 상태' 메뉴에서 확인할 수 있습니다.</p>
+</div>
+
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>새로 나온 것은 어떻게 기회를 얻을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 기록으로 배우는 시스템은 기록이 없는 신곡, 새 페이지, 새 계정에 약합니다. 세 서비스는 '내용 자체'를 보는 신호와 별도의 노출 장치로 이 빈틈을 메웁니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 문제를 콜드 스타트(cold start)라고 합니다. 증언에 따르면 구글의 Navboost는 클릭이 없는 문서의 순위에는 도움을 줄 수 없고, 유튜브 뮤직 2026년 논문은 계속 재학습하는 랭커가 발매 7일 이내 신곡을 밀어낸다고 보고했습니다. 세 서비스의 대응을 공개 자료 기준으로 정리하면 아래와 같습니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">서비스</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">기록이 없는 대상</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">공개된 보완 방법</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">유튜브 뮤직</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">방금 나온 곡</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">아이템 타워에 내용 특징을 넣어 기록 없이도 벡터 생성(유튜브 2019 논문), 불확실한 곡 가산점 실험(2026 논문)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">구글 검색</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">새로 올라온 페이지</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">키워드·임베딩 검색은 클릭 없이도 작동, 최신성이 필요한 검색어에는 새 콘텐츠를 우대하는 '최신성 시스템'</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">인스타그램</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">새 계정, 새 게시물</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">탐색 탭 검색 단계의 인기 게시물 같은 규칙 기반 소스, 릴스·탐색은 팔로우하지 않은 계정이 원래 후보</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">구글의 최신성 시스템은 공식 안내에 "최신 정보가 기대되는 검색어에서 더 새로운 콘텐츠를 보여 준다"고 설명되어 있고, 예로 막 개봉한 영화의 리뷰나 지진 직후의 뉴스를 듭니다. 모든 검색어에 최신 글을 올리는 것이 아니라, 검색어 자체가 '지금'을 원하는지를 먼저 판단한다는 점이 유튜브 뮤직의 신곡 가산점과 다릅니다.</p>
+
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>'더 좋은 알고리즘'은 어떻게 판정할까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 과거 기록으로 맞혔는지 보는 오프라인 평가로 빠르게 거르고, 실제 사용자 일부에게 적용하는 A/B 테스트로 최종 판단합니다. 구글은 여기에 사람 평가자를 더합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">@@IMG13@@</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">세 회사 모두 같은 고민을 털어놓았습니다. 유튜브 2016년 논문은 정밀도, 재현율 같은 오프라인 지표로 개발을 진행했지만 "실제 A/B 결과와 항상 일치하지는 않는다"며 최종 판단은 A/B 테스트로 한다고 적었습니다. 메타는 가치 모델의 가중치를 온라인 베이지안 최적화로 조정하면 수렴까지 "한 달 넘게 걸리기도 한다"고 했고, 오프라인 튜닝은 몇 주가 아니라 몇 시간이면 되지만 오프라인과 온라인 지표의 상관관계가 강해야 한다는 조건을 달았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">구글은 검색 품질을 사람의 눈으로도 잽니다. 증언 보도에 따르면 구글 검색 품질의 최상위 지표는 정보 만족도(IS) 점수이고, 전 세계 평가자 1만 6천 명이 매긴 점수에서 나옵니다. 이 점수는 앞에서 본 DeepRank 같은 모델을 미세조정하는 데에도 쓰입니다. 추천과 달리 검색은 "이 문서가 질문에 맞는 답인가"를 사람이 판정할 수 있어서 가능한 방식입니다. 반대로 "이 노래를 좋아할까"는 사람마다 답이 달라 제3자가 판정하기 어렵고, 그래서 유튜브와 인스타그램은 본인에게 직접 묻는 만족도 설문을 씁니다.</p>
+
+<h2 id="s5b" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>같은 고민, 다른 해법</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 세 서비스 모두 "많이 눌리는 것"과 "사용자에게 좋은 것"이 다를 수 있다는 같은 문제를 겪고, 각자 다른 신호로 보정합니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">고민</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">유튜브 뮤직</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">구글 검색</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">인스타그램</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">클릭 ≠ 만족</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">완주·건너뛰기 예측, 만족도 설문(유튜브)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">클릭 외에 품질·링크·사용성 신호</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">'덜 보기' 감점, 릴스 설문</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">노출 위치 편향</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">위치 편향을 따로 학습하는 타워</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">클릭을 다른 신호와 함께 사용(세부 비공개)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">공개 자료 없음</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">새로운 것의 기회</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">불확실한 곡 가산점 실험(2026 논문)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">임베딩 검색으로 키워드가 놓친 문서 보강</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">탐색·릴스는 팔로우하지 않은 계정이 후보</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">품질 낮은 콘텐츠</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">공식 음원 우선(Ask Music)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">신뢰도·사용성 평가</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">원본 우대, 추천 가이드라인</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">세 서비스를 나란히 놓으면 한 가지가 분명해집니다. 알고리즘의 차이는 모델 구조보다 <b>무엇을 예측하고 어떤 가중치를 주느냐</b>에서 더 크게 납니다. 같은 투 타워, 같은 멀티태스크 랭킹을 쓰더라도 검색은 '정답에 가까운 문서', 음악은 '끝까지 들을 곡', 인스타그램은 '친구에게 보낼 게시물'을 목표로 삼기 때문에 결과가 전혀 다른 서비스가 됩니다.</p>
+
+<h2 id="s6b" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">8</span>내가 조정할 수 있는 것</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 세 서비스 모두 행동으로 배우므로, 기록을 정리하거나 직접 관심사를 알려 주는 메뉴가 가장 확실한 조정 수단입니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">서비스</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">공식적으로 안내된 방법</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">유튜브 뮤직</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">좋아요·싫어요, 시청·검색 기록 일시중지·삭제, 구독·좋아요 목록 정리, Ask Music으로 취향 설정</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">구글 검색</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">개인화에 쓰이는 위치·검색 기록·검색 설정 관리</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">인스타그램</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">'관심 없음', 추천 게시물 30일 숨기기, 민감한 콘텐츠 설정, 즐겨찾기·팔로잉(시간순) 피드, 숨길 단어, 'Your Algorithm'</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">마지막 줄의 'Your Algorithm'은 2025년 12월 10일 미국에서 먼저 나온 기능입니다. 릴스 오른쪽 위 아이콘을 누르면 인스타그램이 내 활동으로 추정한 관심 주제의 요약이 AI로 생성되어 보이고, 주제마다 더 보기·덜 보기를 정하거나 목록에 없는 주제를 직접 입력할 수 있습니다(TechCrunch 보도). 추천 모델이 사용자 벡터로 숨겨 두던 '취향'을 사람이 읽을 수 있는 말로 꺼내 보여 주고, 다시 사람이 고치게 한 것입니다. 유튜브 뮤직의 Ask Music, 구글의 AI 모드와 함께, 추천과 검색이 "보이지 않는 계산"에서 "말로 주고받는 조정"으로 옮겨 가고 있다는 흐름으로 볼 수 있습니다.</p>
+
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">9</span>정리</h2>
+<blockquote style="margin: 28px 0; padding: 4px 0 4px 20px; border-left: 4px solid #2357d9; font-size: 18px; font-weight: bold; line-height: 1.6;">세 서비스의 엔진은 닮았습니다. 다른 것은 엔진에게 던지는 첫 질문, 즉 "이 사람이 좋아할 곡은?", "이 질문의 답은?", "이 사람이 누구와 무엇을 나눌까?"입니다.</blockquote>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">단계</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">공통점</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">차이</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">후보 찾기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">임베딩·투 타워, 근사 최근접 이웃 검색</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">구글은 역색인 키워드 매칭이 여전히 큰 몫</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">순위 매기기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">여러 행동 확률을 예측해 가중합</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">무엇을 예측하고 어떤 가중치를 주느냐</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">다듬기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">다양성·정책 규칙, 피드백 루프 보정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">음악은 새로움, 검색은 신뢰도, 인스타그램은 원본</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">새 흐름</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">대화형 AI를 기존 시스템 위에 얹음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Ask Music · AI 모드 · Your Algorithm</td></tr>
+</table>
+</div>
+
+<h2 id="faq" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">구글 검색도 내 기록으로 결과를 바꾸나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">구글은 위치, 과거 검색 기록, 검색 설정을 개인화에 쓴다고 공식 안내 페이지에서 밝혔습니다. 다만 순위의 중심은 검색어의 의도, 관련도, 품질 같은 기준이라 같은 검색어면 대부분 비슷한 결과가 나옵니다. 2023년 재판 증언에서는 지난 13개월의 클릭 기록을 쓰는 Navboost라는 시스템도 공개되었습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">인스타그램 알고리즘은 무엇을 가장 중요하게 보나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">화면마다 다릅니다. 2023년 모세리의 설명에 따르면 피드는 시간·댓글·좋아요·공유·프로필 누르기, 탐색 탭은 좋아요·저장·공유, 릴스는 공유·끝까지 보기·좋아요·오디오 페이지 방문을 주로 예측합니다. 피드와 스토리에서는 그 사람과의 상호작용 기록과 친밀도가 큰 신호입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">세 서비스의 알고리즘은 결국 같은 기술인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">뼈대는 같습니다. 모두 가벼운 모델로 후보를 추리고 무거운 모델로 순위를 매기는 다단계 구조이며, 임베딩 검색과 멀티태스크 랭킹을 씁니다. 차이는 출발점(청취 기록, 검색어, 관계)과 무엇에 가중치를 주느냐에서 생깁니다.</p>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">함께 읽으면 좋은 글</p>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">유튜브 뮤직 추천 알고리즘</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/YTNUM0000" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">3억 곡에서 내 취향을 찾는 원리: 후보 생성, 랭킹, 피드백 루프</a></p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">LLM 뚜껑 열기 1편</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/112" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">토큰, 임베딩, 어텐션: 단어를 숫자 벡터로 바꾸는 원리</a></p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;">LLM 뚜껑 열기 5편</p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/122" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">왜 모르는 것도 아는 척할까: AI 검색 답변에도 필요한 환각 이야기</a></p></div>
+</div>
+
+<h2 id="ref" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 자료</h2>
+<p style="margin: 8px 0 0;">
+<a href="https://www.google.com/intl/en_us/search/howsearchworks/how-search-works/ranking-results/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Google, How Search Works: Ranking results ↗</a>
+<a href="https://blog.google/products/search/search-language-understanding-bert/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Google 블로그, Understanding searches better than ever before (2019.10) ↗</a>
+<a href="https://searchengineland.com/how-google-search-ranking-works-pandu-nayak-435395" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Search Engine Land, 판두 나약 증언 정리 (2023) ↗</a>
+<a href="https://developers.google.com/search/docs/appearance/ai-features" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Google Search Central, AI features and your website ↗</a>
+<a href="https://blog.google/products/search/google-search-ai-mode-update/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Google 블로그, AI in Search (2025.05) ↗</a>
+<a href="https://about.instagram.com/blog/announcements/instagram-ranking-explained" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Instagram, Instagram Ranking Explained (2023.05) ↗</a>
+<a href="https://engineering.fb.com/2023/08/09/ml-applications/scaling-instagram-explore-recommendations-system/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Meta Engineering, Scaling the Instagram Explore recommendations system (2023.08) ↗</a>
+<a href="https://creators.instagram.com/blog/rewarding-original-creators-on-instagram/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Instagram Creators, Rewarding original creators (2026.04) ↗</a>
+<a href="https://techcrunch.com/2025/12/10/instagrams-new-your-algorithm-tool-gives-you-more-control-over-the-reels-you-see" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">TechCrunch, Instagram Your Algorithm (2025.12) ↗</a>
+<a href="https://developers.google.com/search/docs/appearance/ranking-systems-guide" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Google Search Central, 구글 검색 순위 시스템 안내 ↗</a>
+<a href="https://research.google/pubs/pub45530/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Covington 외, Deep Neural Networks for YouTube Recommendations (2016) ↗</a>
+<a href="https://research.google/blog/transformers-in-music-recommendation/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Google Research, Transformers in music recommendation (2024.08) ↗</a>
+</p>
