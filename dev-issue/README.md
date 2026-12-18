@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-18 · [실제 악용 중인 드루팔 JSON:API 취약점과 PHP 크리티컬 보안 릴리스 15건](2026/12/2026-12-18-drupal-sa-core-2026-020-json-api-php-december-2026-security-releases.md) · [티스토리](https://dongseodong.tistory.com/149)
 - 2026-12-15 · [실제 공격이 확인된 Vite 개발 서버 취약점 CVE-2026-140097, 그리고 VirtualBox](2026/12/2026-12-15-vite-cve-2026-140097-dev-server-rce-virtualbox.md) · [티스토리](https://dongseodong.tistory.com/134)
 - 2026-12-11 · [12월 9일 Node.js 보안 릴리스 17건과 불완전 수정 4건](2026/12/2026-12-11-nodejs-december-2026-security-releases-17-cves.md) · [티스토리](https://dongseodong.tistory.com/126)
 - 2026-12-08 · [Brotli 디코더 취약점 CVE-2026-111497과 12월 9일 Node.js 보안 릴리스, 코틀린 2.5.0](2026/12/2026-12-08-brotli-cve-2026-111497-nodejs-december-security-release-kotlin-25.md) · [티스토리](https://dongseodong.tistory.com/109)
