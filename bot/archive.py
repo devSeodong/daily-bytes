@@ -32,24 +32,31 @@ def main():
         if info.get("visibility") != "public" or not info.get("url"):
             continue  # 테스트(비공개) 글은 보관 안 함
         y, m = a.date[:4], a.date[5:7]
-        raw = (d / "drafts" / f"{key}.html").read_text(encoding="utf-8")
+        info_cat = cat(key)
+        if info_cat is None:
+            print(f"{key}: 카테고리를 모르는 키라 건너뜀"); continue
+        draft = d / "drafts" / f"{key}.html"
+        if not draft.exists():
+            # 다른 경로로 발행해 초안 파일이 없는 글. 여기서 멈추면 뒤의 글이 보관되지 않는다.
+            print(f"{key}: 초안 파일이 없어 건너뜀 ({draft.name})"); continue
+        raw = draft.read_text(encoding="utf-8")
         meta = read_meta(raw)
         slug = slugify(meta, info["title"])
         # 심층 시리즈는 하루에 여러 편이라 슬러그까지 맞춰 봄. 정규 글은 하루 한 편이라 날짜만.
         pat = f"{a.date}-{slug}.md" if key.startswith("ai-deep-") else f"{a.date}-*.md"
-        done = list((ARCHIVE_REPO / cat(key)["slug"] / y / m).glob(pat))
+        done = list((ARCHIVE_REPO / info_cat["slug"] / y / m).glob(pat))
         if done:
             print(f"{key}: 이미 보관됨 ({done[0].name}), 건너뜀"); continue
         with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tmp:
             tmp.write(strip_meta(raw))
-        cmd = [BOT_PY, str(ARCHIVE_REPO / "scripts/add_post.py"), "--category", cat(key)["slug"], "--date", a.date,
+        cmd = [BOT_PY, str(ARCHIVE_REPO / "scripts/add_post.py"), "--category", info_cat["slug"], "--date", a.date,
                "--slug", slug, "--title", info["title"], "--url", info["url"],
                "--tags", ",".join(info["tags"]), "--html", tmp.name]
         cover = d / "covers" / f"{key}-cover.png"
         if cover.exists():
             cmd += ["--cover", str(cover)]
         subprocess.run(cmd, check=True); added += 1
-        added_labels.append(cat(key)["label"])
+        added_labels.append(info_cat["label"])
     if added:
         git("add", "-A")
         if git("status", "--porcelain").strip():
