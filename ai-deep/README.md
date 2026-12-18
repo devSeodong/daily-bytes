@@ -7,6 +7,8 @@
 
 ## 2026-12
 
+- 2026-12-18 · [유튜브 뮤직·구글 검색·인스타그램은 무엇이 다를까 (2026)](2026/12/2026-12-18-recommendation-algorithms-compared.md) · [티스토리](https://dongseodong.tistory.com/148)
+- 2026-12-18 · [3억 곡에서 내 취향을 찾는 원리 (2026)](2026/12/2026-12-18-youtube-music-recommendation.md) · [티스토리](https://dongseodong.tistory.com/147)
 - 2026-12-15 · [숫자를 움직였더니 사람이 웃기 시작했다](2026/12/2026-12-15-latent-space-manipulation.md) · [티스토리](https://dongseodong.tistory.com/132)
 - 2026-12-14 · [textGrain으로 본 원리와 한계 (2026)](2026/12/2026-12-14-ai-text-watermark-textgrain.md) · [티스토리](https://dongseodong.tistory.com/128)
 - 2026-12-13 · [zkML이란? AI가 계산을 제대로 했는지 영지식 증명으로 검증하기](2026/12/2026-12-13-zkml-verifiable-ai-inference.md) · [티스토리](https://dongseodong.tistory.com/121)
