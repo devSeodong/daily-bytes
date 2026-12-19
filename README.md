@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-87-7C5CFF) ![days](https://img.shields.io/badge/days-24-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--18-F59E0B)
+![posts](https://img.shields.io/badge/posts-88-7C5CFF) ![days](https://img.shields.io/badge/days-25-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--19-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -14,7 +14,7 @@
 | 카테고리 | 발행 요일 | 내용 | 글 수 |
 |---|---|---|---|
 | 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 10 |
-| 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 9 |
+| 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 10 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 13 |
 | 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 12 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 10 |
@@ -22,6 +22,10 @@
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 15 |
 
 ## 🗓️ 최근 7일
+
+### 2026-12-19
+
+- 📈 **AI 트렌드** · [데스크톱 에이전트가 권한 경계를 README 맨 앞에 쓰기 시작했습니다](ai-trend/2026/12/2026-12-19-github-ai-trends-agent-permission-boundaries-december-2026.md) · [티스토리](https://dongseodong.tistory.com/150)
 
 ### 2026-12-18
 
@@ -65,14 +69,9 @@
 - 🔬 **AI 심화** · [zkML이란? AI가 계산을 제대로 했는지 영지식 증명으로 검증하기](ai-deep/2026/12/2026-12-13-zkml-verifiable-ai-inference.md) · [티스토리](https://dongseodong.tistory.com/121)
 - 💻 **Computer Science** · [양자내성암호(PQC)란? 격자 암호 원리와 NIST 전환 일정 (ML-KEM, LWE)](cs/2026/12/2026-12-13-post-quantum-cryptography-lattice.md) · [티스토리](https://dongseodong.tistory.com/123)
 
-### 2026-12-12
-
-- 📈 **AI 트렌드** · [0.94M 체스 모델부터 8GB 아이폰 35B까지, 추론을 어디서 돌릴지의 분기](ai-trend/2026/12/2026-12-12-github-ai-trends-on-device-inference-december-2026.md) · [티스토리](https://dongseodong.tistory.com/127)
-- 🌱 **AI 입문** · [왜 모르는 것도 아는 척할까?](ai-intro/2026/12/2026-12-12-llm-inside-05-hallucination.md) · [티스토리](https://dongseodong.tistory.com/122)
-- 🌱 **AI 입문** · [AI에게 고양이는 고양이로 보이지 않는다](ai-intro/2026/12/2026-12-12-vision-inside-01-pixel-tensor.md) · [티스토리](https://dongseodong.tistory.com/124)
-
 ## 🗄️ 지난 글
 
+- **2026-12-12** · [📈 0.94M 체스 모델부터 8GB 아이폰 35B까지, 추론을 어디서 돌릴지의 분기](ai-trend/2026/12/2026-12-12-github-ai-trends-on-device-inference-december-2026.md) · [🌱 왜 모르는 것도 아는 척할까?](ai-intro/2026/12/2026-12-12-llm-inside-05-hallucination.md) · [🌱 AI에게 고양이는 고양이로 보이지 않는다](ai-intro/2026/12/2026-12-12-vision-inside-01-pixel-tensor.md)
 - **2026-12-11** · [🛠️ 12월 9일 Node.js 보안 릴리스 17건과 불완전 수정 4건](dev-issue/2026/12/2026-12-11-nodejs-december-2026-security-releases-17-cves.md) · [🔬 Anthropic 기능적 감정 논문 정리 (2026)](ai-deep/2026/12/2026-12-11-llm-emotion-concepts.md) · [🌱 같은 AI인데 왜 답변이 다를까?](ai-intro/2026/12/2026-12-11-llm-inside-04-prompting.md) · [🧪 AI에게 일 잘 시키는 프롬프트 쓰는 법 (프롬프트 엔지니어링)](ai-usage/2026/12/2026-12-11-prompt-engineering-practice.md) · [💻 영지식 증명이란? 비밀을 숨긴 채 증명하는 원리 (Schnorr 예제)](cs/2026/12/2026-12-11-zero-knowledge-proof-basics.md)
 - **2026-12-10** · [🤖 NSA의 AI 암호 연구 중단 요청, 앤트로픽 사용 정책 개정, SAFE AI 법안 초안](ai-issue/2026/12/2026-12-10-nsa-ai-cryptography-pause-anthropic-aup-safe-ai-act-draft.md) · [🌱 AI는 어떻게 배울까?](ai-intro/2026/12/2026-12-10-llm-inside-02-training.md) · [🌱 AI는 빨간색을 느낄 수 있을까?](ai-intro/2026/12/2026-12-10-llm-inside-03-consciousness.md)
 - **2026-12-09** · [📈 코드를 AI에게 어디까지 맡기나, rust-anything·fast-anything·FreeHand·sculta](ai-trend/2026/12/2026-12-09-ai-trend-rust-anything-fast-anything-freehand-sculta.md) · [🔬 생각의 사슬(CoT) 논문 2023~2026](ai-deep/2026/12/2026-12-09-cot-unfaithful-explanations.md) · [🌱 LLM은 어떻게 답할까?](ai-intro/2026/12/2026-12-09-llm-inside-01-inference.md)
