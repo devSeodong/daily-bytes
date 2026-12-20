@@ -7,6 +7,8 @@
 
 ## 2026-12
 
+- 2026-12-20 · [AI에게 책 한 권을 읽히면 새로운 지식을 얻을까?](2026/12/2026-12-20-llm-inside-07-rag-embedding.md) · [티스토리](https://dongseodong.tistory.com/151)
+- 2026-12-20 · [AI는 어떻게 사진과 단어가 같은 의미라는 것을 알까?](2026/12/2026-12-20-vision-inside-04-clip.md) · [티스토리](https://dongseodong.tistory.com/152)
 - 2026-12-15 · [왜 어제 한 말을 기억 못할까?](2026/12/2026-12-15-llm-inside-06-memory.md) · [티스토리](https://dongseodong.tistory.com/131)
 - 2026-12-15 · [그림도 문장처럼 토큰으로 쪼갤 수 있을까?](2026/12/2026-12-15-vision-inside-03-vit.md) · [티스토리](https://dongseodong.tistory.com/133)
 - 2026-12-14 · [숫자끼리 빼봤더니 그림의 윤곽선이 나타났다](2026/12/2026-12-14-vision-inside-02-cnn.md) · [티스토리](https://dongseodong.tistory.com/129)
