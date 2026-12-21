@@ -7,6 +7,10 @@
 
 ## 2026-12
 
+- 2026-12-21 · [1편 기획: 오탈자 검사기 하나에서 문서 AI 플랫폼으로 (FastAPI, Next.js)](2026/12/2026-12-21-ax-docs-01-plan.md) · [티스토리](https://dongseodong.tistory.com/154)
+- 2026-12-21 · [2편 설계: 문서를 File, Version, Section, Chunk로 나눈 이유 (PostgreSQL, pgvector)](2026/12/2026-12-21-ax-docs-02-design.md) · [티스토리](https://dongseodong.tistory.com/155)
+- 2026-12-21 · [3편 개발: 승인한 교정만 원본에 반영하기 (python-docx, PyMuPDF)](2026/12/2026-12-21-ax-docs-03-apply.md) · [티스토리](https://dongseodong.tistory.com/156)
+- 2026-12-21 · [4편 개발: 한국어 임베딩 모델을 로컬에서 돌리고 고르기 (sentence-transformers, pgvector)](2026/12/2026-12-21-ax-docs-04-embedding.md) · [티스토리](https://dongseodong.tistory.com/157)
 - 2026-12-17 · [6편 실사용: 직접 써 보며 다시 짠 지원서 자동 입력 (Chrome 확장, LLM)](2026/12/2026-12-17-job-helper-06-real-use.md) · [티스토리](https://dongseodong.tistory.com/145)
 - 2026-12-11 · [AI에게 일 잘 시키는 프롬프트 쓰는 법 (프롬프트 엔지니어링)](2026/12/2026-12-11-prompt-engineering-practice.md) · [티스토리](https://dongseodong.tistory.com/120)
 - 2026-12-02 · [5편 원칙: 커리어원장으로 이름을 바꾸며 다시 세운 원칙 (UI 디자인, LLM)](2026/12/2026-12-02-job-helper-05-principles.md) · [티스토리](https://dongseodong.tistory.com/96)

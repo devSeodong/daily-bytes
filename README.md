@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-91-7C5CFF) ![days](https://img.shields.io/badge/days-27-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--21-F59E0B)
+![posts](https://img.shields.io/badge/posts-95-7C5CFF) ![days](https://img.shields.io/badge/days-27-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--21-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -18,7 +18,7 @@
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 13 |
 | 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 12 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 12 |
-| 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 18 |
+| 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 22 |
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 15 |
 
 ## 🗓️ 최근 7일
@@ -26,6 +26,10 @@
 ### 2026-12-21
 
 - 🤖 **AI 이슈** · [AI로 AI를 만드는 일에 경계선이 그어졌습니다](ai-issue/2026/12/2026-12-21-anthropic-pretraining-research-block-openai-eim1-goal-drift.md) · [티스토리](https://dongseodong.tistory.com/153)
+- 🧪 **AI 활용** · [1편 기획: 오탈자 검사기 하나에서 문서 AI 플랫폼으로 (FastAPI, Next.js)](ai-usage/2026/12/2026-12-21-ax-docs-01-plan.md) · [티스토리](https://dongseodong.tistory.com/154)
+- 🧪 **AI 활용** · [2편 설계: 문서를 File, Version, Section, Chunk로 나눈 이유 (PostgreSQL, pgvector)](ai-usage/2026/12/2026-12-21-ax-docs-02-design.md) · [티스토리](https://dongseodong.tistory.com/155)
+- 🧪 **AI 활용** · [3편 개발: 승인한 교정만 원본에 반영하기 (python-docx, PyMuPDF)](ai-usage/2026/12/2026-12-21-ax-docs-03-apply.md) · [티스토리](https://dongseodong.tistory.com/156)
+- 🧪 **AI 활용** · [4편 개발: 한국어 임베딩 모델을 로컬에서 돌리고 고르기 (sentence-transformers, pgvector)](ai-usage/2026/12/2026-12-21-ax-docs-04-embedding.md) · [티스토리](https://dongseodong.tistory.com/157)
 
 ### 2026-12-20
 
