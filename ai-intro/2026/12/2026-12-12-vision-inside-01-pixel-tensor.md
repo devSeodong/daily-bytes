@@ -30,7 +30,7 @@ Vision AI 뚜껑 열기 시리즈 · AI는 어떻게 세상을 바라볼까?
 
 ③ ViT [그림도 문장처럼 토큰으로 쪼갤 수 있을까?](https://dongseodong.tistory.com/133)
 
-④ CLIP 고양이 사진과 '고양이'라는 단어는 어떻게 연결될까?곧 공개
+④ CLIP [AI는 어떻게 사진과 단어가 같은 의미라는 것을 알까?](https://dongseodong.tistory.com/152)
 
 ⑤ 멀티모달 LLM ChatGPT는 사진을 보는 걸까, 읽는 걸까?곧 공개
 
