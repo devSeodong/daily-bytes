@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-21 · [AI로 AI를 만드는 일에 경계선이 그어졌습니다](2026/12/2026-12-21-anthropic-pretraining-research-block-openai-eim1-goal-drift.md) · [티스토리](https://dongseodong.tistory.com/153)
 - 2026-12-17 · [G20 정상의 \"6개월 안\" 경고와 오픈소스의 AI 기여 금지](2026/12/2026-12-17-g20-ai-catastrophe-warning-open-source-ai-contribution-policy.md) · [티스토리](https://dongseodong.tistory.com/146)
 - 2026-12-14 · [AI 에이전트가 공개 펌웨어에서 찾아낸 HDCP 2.x 키 12개, 그리고 검색 스머글링](2026/12/2026-12-14-hdcp-2x-keys-firmware-ai-agent-search-smuggling.md) · [티스토리](https://dongseodong.tistory.com/130)
 - 2026-12-10 · [NSA의 AI 암호 연구 중단 요청, 앤트로픽 사용 정책 개정, SAFE AI 법안 초안](2026/12/2026-12-10-nsa-ai-cryptography-pause-anthropic-aup-safe-ai-act-draft.md) · [티스토리](https://dongseodong.tistory.com/117)
