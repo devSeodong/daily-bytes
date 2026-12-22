@@ -8,6 +8,7 @@
 ## 2026-12
 
 - 2026-12-22 · [AI는 이제 질문을 기다리지 않는다 (Dots, Skydive, Duet, Muse 등 7종 비교)](2026/12/2026-12-22-agent-inside-01-proactive-agents.md) · [티스토리](https://dongseodong.tistory.com/159)
+- 2026-12-22 · [말만 하던 AI는 어떻게 행동하게 됐을까?](2026/12/2026-12-22-llm-inside-08-tool-use-mcp.md) · [티스토리](https://dongseodong.tistory.com/160)
 - 2026-12-20 · [AI에게 책 한 권을 읽히면 새로운 지식을 얻을까?](2026/12/2026-12-20-llm-inside-07-rag-embedding.md) · [티스토리](https://dongseodong.tistory.com/151)
 - 2026-12-20 · [AI는 어떻게 사진과 단어가 같은 의미라는 것을 알까?](2026/12/2026-12-20-vision-inside-04-clip.md) · [티스토리](https://dongseodong.tistory.com/152)
 - 2026-12-15 · [왜 어제 한 말을 기억 못할까?](2026/12/2026-12-15-llm-inside-06-memory.md) · [티스토리](https://dongseodong.tistory.com/131)

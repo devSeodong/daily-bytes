@@ -38,6 +38,8 @@ LLM 뚜껑 열기 시리즈
 
 7편 · RAG·임베딩 [AI에게 책 한 권을 읽히면 새로운 지식을 얻을까: RAG, 임베딩, 벡터 DB, 파인튜닝](https://dongseodong.tistory.com/151)
 
+8편 · 도구·MCP [말만 하던 AI는 어떻게 행동하게 됐을까: Function Calling, Tool Use, MCP](https://dongseodong.tistory.com/160)
+
 TL;DR · 한눈에 보기
 
 1 **모르는데 왜 답할까:** LLM은 '아는지 모르는지'를 먼저 판단하는 장치가 아니라 다음 토큰을 고르는 장치입니다. "모릅니다"도 여러 후보 중 하나일 뿐이고, 학습 데이터에서 "작가는" 뒤에는 거의 언제나 이름이 왔습니다.

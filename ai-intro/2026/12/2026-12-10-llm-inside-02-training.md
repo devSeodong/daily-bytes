@@ -34,6 +34,8 @@ LLM 뚜껑 열기 시리즈
 
 7편 · RAG·임베딩 [AI에게 책 한 권을 읽히면 새로운 지식을 얻을까: RAG, 임베딩, 벡터 DB, 파인튜닝](https://dongseodong.tistory.com/151)
 
+8편 · 도구·MCP [말만 하던 AI는 어떻게 행동하게 됐을까: Function Calling, Tool Use, MCP](https://dongseodong.tistory.com/160)
+
 TL;DR · 한눈에 보기
 
 1 AI에게 학습이란 **틀린 정도(손실)를 재고, 손실이 줄어드는 방향으로 숫자(가중치)를 조금씩 고치는 일** 의 반복입니다. 가중치 하나짜리 예제로 직접 계산해 봅니다.

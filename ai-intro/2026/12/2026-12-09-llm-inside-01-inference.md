@@ -38,6 +38,8 @@ LLM 뚜껑 열기 시리즈
 
 7편 · RAG·임베딩 [AI에게 책 한 권을 읽히면 새로운 지식을 얻을까: RAG, 임베딩, 벡터 DB, 파인튜닝](https://dongseodong.tistory.com/151)
 
+8편 · 도구·MCP [말만 하던 AI는 어떻게 행동하게 됐을까: Function Calling, Tool Use, MCP](https://dongseodong.tistory.com/160)
+
 TL;DR · 한눈에 보기
 
 1 LLM은 글자를 직접 읽지 못합니다. 문장을 **토큰** 이라는 조각으로 자르고, 조각마다 수천 개의 숫자 묶음(**임베딩** )으로 바꿔서 계산합니다.

@@ -38,6 +38,8 @@ LLM 뚜껑 열기 시리즈
 
 7편 · RAG·임베딩 [AI에게 책 한 권을 읽히면 새로운 지식을 얻을까: RAG, 임베딩, 벡터 DB, 파인튜닝](https://dongseodong.tistory.com/151)
 
+8편 · 도구·MCP [말만 하던 AI는 어떻게 행동하게 됐을까: Function Calling, Tool Use, MCP](https://dongseodong.tistory.com/160)
+
 TL;DR · 한눈에 보기
 
 1 감정에 관한 질문은 세 층으로 나눠야 합니다. **표현할 수 있나** (이미 꽤 잘함), **감정처럼 작동하는 내부 장치가 있나** (있다는 연구가 나옴), **실제로 느끼나** (아무도 모름).

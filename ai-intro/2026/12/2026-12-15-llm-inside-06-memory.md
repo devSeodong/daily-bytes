@@ -34,6 +34,8 @@ LLM 뚜껑 열기 시리즈
 
 7편 · RAG·임베딩 [AI에게 책 한 권을 읽히면 새로운 지식을 얻을까: RAG, 임베딩, 벡터 DB, 파인튜닝](https://dongseodong.tistory.com/151)
 
+8편 · 도구·MCP [말만 하던 AI는 어떻게 행동하게 됐을까: Function Calling, Tool Use, MCP](https://dongseodong.tistory.com/160)
+
 TL;DR · 한눈에 보기
 
 1 **새 채팅에서 왜 모를까:** 모델은 대화를 저장하지 않습니다. 앞의 대화를 '기억'하는 것처럼 보이는 건, 앱이 지금까지의 대화를 통째로 다시 붙여 보내기 때문입니다. 새 채팅에는 그 글이 없습니다.

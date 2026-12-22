@@ -34,6 +34,8 @@ LLM 뚜껑 열기 시리즈
 
 7편 · RAG·임베딩 **AI에게 책 한 권을 읽히면 새로운 지식을 얻을까: RAG, 임베딩, 벡터 DB, 파인튜닝** 지금 읽는 글
 
+8편 · 도구·MCP [말만 하던 AI는 어떻게 행동하게 됐을까: Function Calling, Tool Use, MCP](https://dongseodong.tistory.com/160)
+
 TL;DR · 한눈에 보기
 
 1 **AI에게 새 지식을 주는 길은 세 가지:** 질문할 때 자료를 붙여 주기(프롬프트), 관련 부분만 찾아서 붙여 주기(RAG), 모델 자체를 더 학습시키기(파인튜닝). 앞의 둘은 모델이 그대로이고, 파인튜닝만 가중치가 바뀝니다.
@@ -556,7 +558,7 @@ print(answer("회사를 그만두려면 언제까지 말해야 하나요?"))
 
  
 
-그렇다면 같은 방법으로 **사진과 글** 도 한 공간에 놓을 수 있을까요? 강아지 사진과 "a puppy"라는 글자가 서로 가까운 자리에 놓인다면, 사진 없이 글로 사진을 찾을 수도 있을 것입니다. [Vision AI ④편](https://dongseodong.tistory.com/152)에서 CLIP으로 이어 갑니다. LLM 시리즈의 다음 8편에서는 AI가 검색을 넘어 계산기, 데이터베이스, 다른 프로그램을 직접 부르는 방법(Function Calling, Tool Use, MCP)을 따라가 보겠습니다.
+그렇다면 같은 방법으로 **사진과 글** 도 한 공간에 놓을 수 있을까요? 강아지 사진과 "a puppy"라는 글자가 서로 가까운 자리에 놓인다면, 사진 없이 글로 사진을 찾을 수도 있을 것입니다. [Vision AI ④편](https://dongseodong.tistory.com/152)에서 CLIP으로 이어 갑니다. LLM 시리즈의 [다음 8편](https://dongseodong.tistory.com/160)에서는 AI가 검색을 넘어 계산기, 데이터베이스, 다른 프로그램을 직접 부르는 방법(Function Calling, Tool Use, MCP)을 따라가 보겠습니다.
 
 ## 자주 묻는 질문
 
