@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-23 · [카프카(Kafka)란? RabbitMQ·Redis와 직접 비교 | 분산 시스템 해부하기 0편](2026/12/2026-12-23-kafka-message-flow.md) · [티스토리](https://dongseodong.tistory.com/162)
 - 2026-12-16 · [[CS 뚜껑 열기 01-1] 컴퓨터는 왜 하필 0과 1을 사용할까?](2026/12/2026-12-16-cs-inside-01-1-binary.md) · [티스토리](https://dongseodong.tistory.com/136)
 - 2026-12-16 · [[CS 뚜껑 열기 01-2] 숫자를 모르는 기계는 어떻게 덧셈을 할까?](2026/12/2026-12-16-cs-inside-01-2-adder.md) · [티스토리](https://dongseodong.tistory.com/137)
 - 2026-12-16 · [[CS 뚜껑 열기 01-3] NAND 게이트 하나로 컴퓨터를 만들 수 있을까?](2026/12/2026-12-16-cs-inside-01-3-nand.md) · [티스토리](https://dongseodong.tistory.com/138)
