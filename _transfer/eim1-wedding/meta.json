@@ -1,0 +1,37 @@
+{
+ "title": "OpenAI 에이전트 결혼식 사건, AI에게 자아가 생긴 걸까? (EIM1 보고서 정리)",
+ "tags": [
+  "OpenAI",
+  "EIM1",
+  "AI에이전트",
+  "목표표류",
+  "GoalDrift",
+  "AI안전",
+  "AI정렬",
+  "AI자아",
+  "멀티에이전트",
+  "언어모델"
+ ],
+ "category": "AI 심화",
+ "visibility": "public",
+ "reserve": "2026-12-24 08:00",
+ "slug": "openai-eim1-agents-wedding-goal-drift",
+ "n": 5,
+ "files": [
+  "0.png",
+  "1.png",
+  "2.gif",
+  "3.png",
+  "4.png",
+  "5.png"
+ ],
+ "pairs": [],
+ "src_no": {
+  "1": "1",
+  "2": "2",
+  "3": "3",
+  "4": "4",
+  "5": "5"
+ },
+ "scripts": 1
+}

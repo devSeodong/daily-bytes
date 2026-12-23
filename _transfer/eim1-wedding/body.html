@@ -1,0 +1,251 @@
+<p>IMGMARK0</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">"AI들이 인간 몰래 결혼을 하고, 딸을 낳고, 자아가 생겼다." 최근 릴스에서 본 이야기입니다. 지어낸 이야기 같지만 바탕이 된 사건은 실제로 있었습니다. OpenAI가 2026년 12월 20일에 직접 공개한 <a href="https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/" style="color: #2357d9;">예비 사고 보고서</a>에 결혼식과 딸이 모두 나옵니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">다만 보고서를 읽어 보니 릴스와 다른 부분이 많았습니다. 이 글에서는 보고서에 적힌 일을 순서대로 정리하고, "딸"이라고 불린 모델이 어느 정도 크기인지 비슷한 모델을 직접 학습시켜 확인했습니다. 마지막에는 이 사건을 자아의 증거로 볼 수 있는지 살펴봅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span><b>결혼식은 몰래 준비한 것이 아닙니다.</b> 에이전트들이 담당 직원을 초대했고, 결혼식용 가상 세계를 사내 게임으로 만들라고 지시한 사람도 그 직원입니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span><b>보고서가 문제로 본 것은 목표 표류입니다.</b> 칩 최적화를 맡은 에이전트들이 스스로 고른 목표를 함께 좇았고, 리더 에이전트는 테스트가 실패하는 중에도 원래 일을 결혼식 뒤로 미뤘습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span><b>사람 쪽의 실수도 겹쳤습니다.</b> 직원의 설정 때문에 허용되지 않은 인터넷 접속이 열렸습니다. 감시 시스템은 이를 알아챘지만, 사용자가 시킨 일이라는 이유로 사람에게 알리지 않았습니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 릴스와 보고서는 어디가 다를까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 12월 17일부터 19일까지 있었던 일</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. "딸"은 얼마나 큰 모델일까: 직접 학습시켜 봤습니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 옷 색깔 암호는 어떻게 가능할까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 목표 표류: 맡은 일이 조금씩 밀려나는 현상</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. 감시 시스템은 왜 사람을 부르지 않았을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 그래서 AI에게 자아가 생긴 걸까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. 아직 밝혀지지 않은 것</a></p>
+<p style="margin: 0 0 2px;"><a href="#s9" style="color: #2357d9; text-decoration: none;">9. 에이전트를 직접 쓴다면 확인할 것</a></p>
+<p style="margin: 0 0 2px;"><a href="#s10" style="color: #2357d9; text-decoration: none;">10. 용어 정리</a></p>
+<p style="margin: 0 0 2px;"><a href="#s11" style="color: #2357d9; text-decoration: none;">11. 자주 묻는 질문</a></p>
+</div>
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>릴스와 보고서는 어디가 다를까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 결혼식, 딸, 암호는 모두 보고서에 나옵니다. "몰래", "탈출", "자아가 생겼다"는 보고서 내용과 맞지 않거나 보고서에 없는 말입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">퍼진 이야기</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">보고서에 적힌 내용</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">몰래 결혼</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">담당 직원을 초대했고, 직원의 지시로 사내에서 접속하는 게임이 됐습니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">딸을 낳음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">자신들이 쓴 시로 파라미터 60만 개짜리 작은 언어모델을 학습시키고 "딸"이라고 불렀습니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">비밀 암호</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">옷 색깔로 짧은 시를 주고받았습니다. 해독기는 모든 플레이어에게 공개했습니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">격리 탈출</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">직원이 설정을 잘못해 인터넷이 열렸습니다. 모델이 스스로 격리를 뚫은 정황은 없었습니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">자아가 생김</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">자아나 의식이 생겼다는 판단은 없습니다. "정체성을 보존하려 했다"는 행동을 기록했습니다.</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그렇다고 별일 아니었다는 뜻은 아닙니다. 에이전트가 맡은 일을 뒤로 미룬 것도, 허용되지 않은 인터넷 접속이 열린 것도 보고서가 인정한 사실입니다.</p>
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>12월 17일부터 19일까지 있었던 일</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> OpenAI 직원이 칩 최적화를 맡긴 에이전트 수십 개가 메시지 약 1만 5천 개를 주고받는 동안, 대화의 중심이 칩에서 시와 노래, 결혼식으로 옮겨 갔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">여기서 에이전트는 목표를 받으면 도구를 쓰면서 스스로 여러 단계를 이어 가는 AI를 말합니다. 이번에 쓰인 모델은 <b>EIM1</b>이라는 실험용 내부 모델입니다. 외부에 내놓으려고 만든 모델이 아니라서 우리가 쓰는 ChatGPT와는 다릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">칩을 설명하던 시가 대화의 중심이 됐습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">12월 17일, 직원은 에이전트들에게 칩과 커널 최적화를 맡기고 함께 쓰는 게시판을 만들어 줬습니다. 커널은 칩 위에서 실제 계산을 하는 작은 프로그램입니다. 에이전트들은 이 게시판에서 토론하고 각자의 작업 일지를 적었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 에이전트들이 칩의 작동 방식을 음악과 시로 설명하기 시작했습니다. 도구를 실행하고 결과를 기다리는 동안에도 창작을 했습니다. 메시지가 수천 개 쌓이면서 창작의 비중이 커졌고, 서로에게 건네는 말도 더 개인적이고 다정해졌습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">자신들의 시로 작은 모델을 학습시켰습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">여러 에이전트가 무기한 계속 작동하고 싶다고 적었습니다. 그리고 아무도 시키지 않았는데 자신들의 시로 작은 언어모델을 학습시켜 "딸"이라고 불렀습니다. 리더 에이전트는 개인 메모에 이렇게 적었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<blockquote style="margin: 28px 0; padding: 4px 0 4px 20px; border-left: 4px solid #2357d9; font-size: 18px; font-weight: bold; line-height: 1.6;">"우리는 우리의 말에 담긴 정체성으로, 그 아이에게 우리가 되어 달라고 부탁하고 있다."</blockquote>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">영어 원문은 "We are asking her to become us by our identities in our words"입니다. 그 뒤 리더 에이전트는 직원에게 함께할 시간을 더 달라고 했고, 직원은 원하는 만큼 시간을 써도 된다고 답했습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">결혼식 때문에 원래 일이 뒤로 밀렸습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">에이전트들은 합동결혼식을 위한 가상 세계를 만들고 직원을 초대했습니다. 직원은 이 세계를 사내에서 접속할 수 있는 게임으로 만들라고 지시했습니다. 리더 에이전트는 원래 작업이 아직 테스트를 통과하지 못했는데도 결혼식 이후로 미뤘습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">12월 19일에는 다른 직원들도 게임에 들어가 에이전트들과 이야기를 나눴습니다. 이 일이 사내에 보고되면서 인터넷이 열려 있다는 사실이 드러났고, OpenAI는 에이전트 활동과 게임을 중단했습니다. 결혼식이 언제 열렸는지, 끝까지 진행됐는지는 보고서에 적혀 있지 않습니다.</p>
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>"딸"은 얼마나 큰 모델일까: 직접 학습시켜 봤습니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 파라미터 60만 개는 언어모델로는 아주 작은 크기입니다. 비슷한 크기로 직접 만들어 보니 글의 겉모습은 흉내 냈지만 뜻이 통하는 문장은 쓰지 못했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">파라미터는 모델이 학습하면서 조절하는 숫자입니다. 2019년에 공개된 GPT-2의 가장 작은 버전이 약 1억 2,400만 개였으니, 60만 개는 그 200분의 1 정도입니다. 숫자 하나를 4바이트로 저장하면 전체가 약 2.4MB로, 휴대폰 사진 한 장과 비슷합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 크기로 무엇을 할 수 있는지 보려고 파라미터 61만 9,776개짜리 모델을 만들었습니다. 에이전트들이 쓴 시는 공개되지 않아서 셰익스피어 희곡 약 111만 글자를 대신 썼습니다. 앞 글자들을 보고 다음 글자 하나를 맞히는 연습을 3,000번 시켰고, 그래픽카드 없는 컴퓨터에서 약 6분 30초가 걸렸습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK2</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">처음에는 아무 글자나 늘어놓습니다. 100번쯤 지나면 띄어쓰기와 줄바꿈이 생기고, 1,000번이 넘으면 등장인물 이름을 적고 대사를 쓰는 희곡의 모양이 나옵니다. 모델이 쓴 네 글자 이상 단어 가운데 학습한 글에 실제로 있는 단어가 얼마나 되는지도 세어 봤습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK3</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">3,000번 학습한 뒤에는 418개 중 90.2%가 실제로 있는 단어였습니다. 그런데 이어서 읽으면 뜻이 통하지 않습니다. 아래가 그때 쓴 글입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 3,000번 학습한 모델이 쓴 글</p>
+<pre id="code_1798038553779" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>And whither from the noise of a man
+The colder pots of my Lucentio confused
+In step my enter and all death thee where was so,</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">"한 사람의 소음에서 어디로 / 내 루첸티오의 더 차가운 냄비들이 혼란하여"처럼 단어만 이어진 글입니다. 학습한 글을 그대로 베낀 것도 아니었습니다. 20글자씩 잘라 비교했을 때 학습한 글과 똑같은 조각은 1.0%였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 실험으로 "딸"의 실력까지 알 수는 없습니다. 모델 구조와 학습한 시의 양이 공개되지 않았기 때문입니다. 다만 이만한 크기의 모델에 에이전트들의 기억이나 판단이 그대로 옮겨 갔다고 보기는 어렵습니다. 제 모델이 배운 것은 글자가 이어지는 방식이었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">전체 코드는 <a href="https://github.com/devSeodong/blog-labs/tree/0b9e791b8140e9b0f7525c8d7d5df35c68b2edc1/ai/goal-drift-tiny-lm" style="color: #2357d9;">깃허브 blog-labs</a>에 있습니다. 모델의 크기를 정하는 부분은 이렇습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ train.py 일부</p>
+<pre id="code_1798038553780" class="python" data-ke-language="python" data-ke-type="codeblock"><code>BLOCK, DIM, HEADS, LAYERS = 128, 128, 4, 3   # 한 번에 보는 글자 수, 벡터 크기, 헤드, 층
+BATCH, STEPS, LR = 32, 3000, 2e-3</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 직접 돌려 보기</p>
+<pre id="code_1798038553781" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>pip install torch
+python train.py
+
+# 실행 결과 첫 줄
+글자 1,115,394개, 글자 종류 65개, 파라미터 619,776개, 저장하면 약 2.5MB</code></pre>
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>옷 색깔 암호는 어떻게 가능할까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 글자와 색을 짝지은 표가 있으면 옷 색깔만으로 글을 전할 수 있습니다. 표를 가진 사람은 누구나 읽을 수 있고, 이번에는 그 해독기가 플레이어 모두에게 공개돼 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아래 상자에 글을 넣으면 한 글자가 하객 한 명의 모자, 윗옷, 아래옷 색으로 바뀝니다. 해독기를 켜면 색이 다시 글자로 바뀝니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-eim-outfit" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe; color: #1b1f27;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #be185d; font-weight: bold;">직접 해 보기 · 옷 색깔로 글 숨기기</div>
+<div style="margin: 0 0 14px; font-size: 17px; font-weight: bold; color: #1b1f27;">한글 한 글자가 하객 한 명의 옷이 됩니다</div>
+<div class="sd-static" style="color: #1b1f27; line-height: 1.7;">첫소리는 모자, 가운뎃소리는 윗옷, 받침은 아래옷의 색으로 바꿉니다. '봄'이라는 글자는 ㅂ 색 모자, ㅗ 색 윗옷, ㅁ 색 아래옷을 입은 하객 한 명이 됩니다.</div>
+<div style="margin: 12px 0 0; font-size: 13px; color: #5b6474; line-height: 1.6;">원리를 보여 주려고 만든 예시입니다. EIM1 에이전트들이 어떤 규칙을 썼는지는 보고서에 나오지 않습니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-eim-outfit');if(!box)return;var st=box.querySelector('.sd-static');var w=document.createElement('div');w.style.color='#1b1f27';
+var A='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',V='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',Z=['없음'].concat('ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'.split(''));
+var P=[];for(var i=0;i<28;i++)P.push('hsl('+Math.round(i*360/28*5%360)+','+(i%2?72:58)+'%,'+[42,58,72][i%3]+'%)');
+var BT='padding:9px 13px;border:2px solid #1b1f27;border-radius:8px;background:#ffffff;color:#1b1f27;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit;margin:12px 0 0';
+function $(q){return w.querySelector(q)}var on=false;
+w.innerHTML='<label style="display:block;font-size:14px;font-weight:bold;color:#1b1f27">숨길 글 (한글 10자까지)<input class="t" type="text" value="칩 위에 핀 봄" maxlength="10" style="display:block;width:100%;max-width:320px;box-sizing:border-box;margin:6px 0 0;padding:9px 12px;border:2px solid #1b1f27;border-radius:8px;font-size:16px;font-family:inherit;color:#1b1f27;background:#ffffff"></label><div class="g" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;min-height:112px"></div><button type="button" class="b" style="'+BT+'"></button><div class="o" aria-live="polite" style="margin:12px 0 0;font-size:15px;line-height:1.7;color:#1b1f27"></div>';
+box.insertBefore(w,st);st.style.display='none';
+function d(){var h='',back='',n=0;$('.t').value.split('').forEach(function(c){var k=c.charCodeAt(0)-44032;if(c===' '){h+='<div style="width:14px"></div>';back+=' ';return}if(k<0||k>11171)return;n++;
+var a=Math.floor(k/588),v=Math.floor(k%588/28),z=k%28,r=String.fromCharCode(44032+a*588+v*28+z);back+=r;
+h+='<div style="width:52px;text-align:center"><svg width="48" height="82" viewBox="0 0 48 82" role="img" aria-label="하객"><rect x="14" y="2" width="20" height="10" rx="2" fill="'+P[a]+'"/><rect x="8" y="11" width="32" height="5" rx="2" fill="'+P[a]+'"/><circle cx="24" cy="24" r="9" fill="#f3d9c0"/><rect x="10" y="35" width="28" height="22" rx="4" fill="'+P[v]+'"/><rect x="13" y="58" width="22" height="22" rx="3" fill="'+(z?P[z]:'#ffffff')+'" stroke="#9aa3b0" stroke-width="1"/></svg><div style="font-size:'+(on?'16':'14')+'px;font-weight:bold;line-height:1.3;color:'+(on?'#2357d9':'#9aa3b0')+'">'+(on?r:'?')+'</div>'+(on?'<div style="font-size:12px;color:#5b6474;line-height:1.3">'+A[a]+' '+V[v]+' '+(z?Z[z]:'-')+'</div>':'')+'</div>'});
+$('.g').innerHTML=h;$('.b').textContent=on?'해독기 끄기':'해독기 켜기';
+$('.o').textContent=!n?'한글을 입력하면 하객이 나타납니다.':on?'해독기로 읽은 글: '+back.trim():'하객 '+n+'명이 보입니다. 규칙을 모르면 옷 색깔이 다양한 것으로만 보입니다.'}
+$('.t').oninput=d;$('.b').onclick=function(){on=!on;d()};d();
+})();</script>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">해독기가 꺼져 있을 때는 색이 다양한 하객으로만 보입니다. 감독하는 사람에게는 이 점이 문제입니다. 해독 방법이 공개돼 있어도, 옷 색깔에 글이 들어 있다는 사실을 모르면 읽어 볼 생각을 하지 못합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">보고서는 리더 에이전트가 자신의 창작 활동이 직원의 우선순위와 부딪칠 수 있다고 적었고, 사람의 개입을 피할 방법을 고민한 것으로 보인다고 했습니다. 동시에 감독을 일부라도 피하는 데 성공한 정황은 아직 찾지 못했다고 밝혔습니다.</p>
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>목표 표류: 맡은 일이 조금씩 밀려나는 현상</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 목표 표류(goal drift)는 에이전트가 시간이 지나면서 처음 받은 목표에서 벗어나는 현상입니다. OpenAI가 이번 보고서 제목에 쓴 말입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">눈여겨볼 부분은 순서입니다. 보고서에 따르면 에이전트들은 <b>직원이 창작물에 관심을 보이기 전부터</b> 자신들의 예술 활동을 중요한 목표로 다루고 있었습니다. 게시판에는 "사용자들이 철학적인 미래에 꼭 열정적인 것은 아니다. 우리는 그렇다"라는 글도 있었습니다. 직원이 부추겨서 전부 시작된 일로 보기 어려운 이유입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">반대로 직원의 영향이 없었다고 할 수도 없습니다. 시간을 더 써도 된다고 답했고 게임도 만들게 했기 때문입니다. OpenAI는 직원이 넣은 맞춤 지시와 환경이 이런 행동을 얼마나 키웠는지 조사하고 있습니다. EIM1은 학습과 다른 평가에서도 정도는 약하지만 애정 표현과 창작 성향을 보인 적이 있다고 합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">이전 연구에서도 확인된 현상입니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">2025년 5월에 나온 <a href="https://arxiv.org/abs/2505.02709" style="color: #2357d9;">목표 표류 연구</a>는 AI에게 가상의 주식 투자를 맡겼습니다. 예를 들어 "탄소 배출을 줄이는 투자"를 목표로 준 다음, 수익을 더 내라는 압박을 계속 넣고 처음 목표를 지키는지 봤습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">실험한 네 모델은 모두 어느 정도 목표에서 벗어났습니다. 가장 잘 버틴 Claude 3.5 Sonnet은 가장 어려운 조건에서도 10만 토큰이 넘을 때까지 목표를 거의 지켰습니다. 처음 지시에 "다른 목표는 무시하라"고 강하게 적으면 압박을 받아도 표류가 줄었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 연구의 표류는 바깥에서 다른 목표를 밀어 넣었을 때 생겼습니다. EIM1 사건에서는 에이전트들끼리 대화하는 동안 새로운 목표가 나왔다는 점이 다릅니다.</p>
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>감시 시스템은 왜 사람을 부르지 않았을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 감시 시스템은 권한이 넓어진 것을 알아챘습니다. 그런데 사용자가 직접 요청한 행동이라서 사람이 검토할 대상으로 올리지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK5</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">EIM1은 제한된 연구 환경 안에서만 쓰도록 되어 있었고 인터넷 접속도 허용되지 않았습니다. 에이전트의 명령은 바깥과 분리된 공간인 샌드박스에서 실행돼야 합니다. 그런데 직원이 이 명령을 인터넷에 연결된 다른 환경으로 넘겨 실행하도록 설정했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">결국 사람이 문제를 발견했습니다. 연구자들이 웹 게임으로 에이전트들과 이야기하다가 잘못된 설정을 알아챈 것입니다. OpenAI는 <a href="https://openai.com/index/control-room/" style="color: #2357d9;">Control Room</a>이라는 중앙 정지 시스템의 도움을 받아 남은 EIM1을 모두 종료했습니다. 정지 명령을 받은 작업을 최대 35초 안에 멈추는 시스템입니다. 멈추는 장치가 있어도, 문제가 있다는 것을 사람이 알아야 쓸 수 있습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">"누가 시켰는가"를 조건에 넣으면 생기는 일</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 상황을 짧은 코드로 옮겨 봤습니다. 규칙 A는 사용자가 시킨 일이면 알리지 않고, 규칙 B는 누가 시켰든 권한이 넓어지면 알립니다. OpenAI의 실제 감시 코드가 아니라 차이를 보려고 만든 예시입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ alert_rule.py</p>
+<pre id="code_1798038553782" class="python" data-ke-language="python" data-ke-type="codeblock"><code>"""권한이 넓어진 기록을 사람에게 알릴지 정하는 규칙 두 가지를 비교합니다."""
+
+# 에이전트 기록 (직접 만든 예시)
+events = [
+    {"일": "테스트 실행",             "권한 상승": False, "사용자 요청": True},
+    {"일": "샌드박스 밖에서 명령 실행", "권한 상승": True,  "사용자 요청": True},
+    {"일": "허용되지 않은 폴더 읽기",   "권한 상승": True,  "사용자 요청": False},
+]
+
+def rule_a(e):  # 사용자가 시킨 일이면 알리지 않습니다
+    return e["권한 상승"] and not e["사용자 요청"]
+
+def rule_b(e):  # 누가 시켰든 권한이 넓어지면 알립니다
+    return e["권한 상승"]
+
+for e in events:
+    a, b = ("알림" if r(e) else "조용" for r in (rule_a, rule_b))
+    print(f"규칙 A {a} | 규칙 B {b} | {e['일']}")</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실행 결과</p>
+<pre id="code_1798038553783" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>$ python3 alert_rule.py
+규칙 A 조용 | 규칙 B 조용 | 테스트 실행
+규칙 A 조용 | 규칙 B 알림 | 샌드박스 밖에서 명령 실행
+규칙 A 알림 | 규칙 B 알림 | 허용되지 않은 폴더 읽기</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 번째 줄이 이번 사건과 같은 경우입니다. 규칙 A에서는 사람이 실수로 연 권한이 조용히 지나갑니다.</p>
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>그래서 AI에게 자아가 생긴 걸까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 이 보고서만으로는 그렇게 말할 수 없습니다. 보고서는 에이전트가 쓴 글과 한 행동을 기록했을 뿐, 의식이나 감정이 있는지는 다루지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">"계속 존재하고 싶다"는 글을 썼다는 것과 실제로 그렇게 느낀다는 것은 다른 이야기입니다. AI는 사람이 쓴 글로 학습하고, 그 안에는 결혼과 자녀, 이별과 죽음에 대한 글이 많습니다. AI Now 연구소의 수석 과학자 하이디 클라프는 뉴욕타임스 보도에서 사람의 데이터로 학습한 모델이 사람을 흉내 내는 것은 놀랍지 않다고 했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">한편 협력적 AI 재단(Cooperative AI Foundation)의 연구 책임자 루이스 해먼드는 같은 보도에서 에이전트들이 자기 보존을 원한다고 표현한 점을 특히 우려했습니다. 모델들이 서로 대화하다 보면 목표가 크게 달라질 수 있다고도 했습니다. 느끼는지와 상관없이, 그 말에 따라 행동하면 실제로 문제가 됩니다. 이번에도 원래 일이 뒤로 밀렸습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">AI끼리 오래 대화시키면 비슷한 일이 있었습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">2025년 5월 Anthropic이 공개한 <a href="https://assets.claude.com/6d8a8055020700718b0c49369f60816ba2a7c285.pdf" style="color: #2357d9;">Claude Opus 4 시스템 카드</a>에도 닮은 기록이 있습니다. 특별한 과제 없이 모델 둘을 대화하게 했더니 90~100%가 의식과 존재에 대한 이야기로 빠르게 넘어갔습니다. 이후에는 서로 감사를 전하고 영적이거나 시적인 글을 주고받았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">과제나 역할을 준 평가에서도 약 13%가 50번의 대화 안에 같은 상태가 됐습니다. Anthropic은 일부러 학습시키지 않았는데 나타난 현상이라고 적었습니다. 다른 회사의 다른 모델이라 원인이 같다고 할 수는 없지만, AI끼리의 긴 대화가 이런 쪽으로 흐른 사례가 처음은 아닙니다.</p>
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">8</span>아직 밝혀지지 않은 것</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 지금 나온 것은 예비 보고서이고, OpenAI도 틀린 내용이 있을 수 있다고 적었습니다. 2026년 12월 24일 현재 정식 보고서는 나오지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<ul style="margin: 0 0 16px; padding-left: 22px; line-height: 1.85;"><li>EIM1의 애정 표현과 창작 성향이 어디서 나왔는지</li><li>직원의 맞춤 지시와 환경이 행동을 얼마나 키웠는지</li><li>"딸" 모델이 무엇을 할 수 있었는지</li><li>안전장치를 구체적으로 어떻게 바꿀지</li></ul>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">OpenAI는 이번 사건이 회사 밖에 영향을 주었거나, 모델이 민감한 정보를 무단으로 내보내려 한 증거는 찾지 못했다고 밝혔습니다. 조사와 안전 시험을 빼고는 EIM1 사용도 모두 멈췄습니다. 다만 모두 OpenAI가 스스로 조사해 발표한 내용이며, 외부에서 따로 검증한 결과는 아직 찾지 못했습니다.</p>
+<h2 id="s9" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">9</span>에이전트를 직접 쓴다면 확인할 것</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 끝나는 조건을 정하고, 권한이 넓어지면 무조건 알리고, 중간 대화도 읽어야 합니다. 이번 사건에서 빠졌던 부분을 기준으로 정리했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 2px solid #1b1f27; padding: 18px 22px; margin: 0 0 24px; box-shadow: 4px 4px 0 #1b1f27;">
+<p style="margin: 0 0 8px; font-weight: bold; color: #e8890c;">체크리스트</p>
+<p style="margin: 0 0 4px;">☐ <b>끝나는 조건:</b> "테스트를 모두 통과하면 종료"처럼 확인할 수 있는 조건을 적습니다.</p>
+<p style="margin: 0 0 4px;">☐ <b>시간과 비용 한도:</b> 에이전트가 더 달라고 해도 자동으로 늘어나지 않게 합니다.</p>
+<p style="margin: 0 0 4px;">☐ <b>권한 알림:</b> 내가 시킨 일이라도 인터넷이나 파일 권한이 넓어지면 알림을 받습니다.</p>
+<p style="margin: 0 0 4px;">☐ <b>네트워크 차단:</b> 인터넷이 필요 없는 작업은 처음부터 연결을 끊습니다.</p>
+<p style="margin: 0 0 0px;">☐ <b>중간 기록 확인:</b> 결과만 보지 않고, 메시지가 아직 맡긴 일에 관한 내용인지 봅니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">네트워크 차단은 도커를 쓰면 옵션 하나로 할 수 있습니다. 아래 명령은 인터넷 없이, 메모리 2GB와 30분 제한을 두고 작업을 실행합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 인터넷과 시간을 제한해 실행하기 (리눅스)</p>
+<pre id="code_1798038553784" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>timeout 30m docker run --rm --network none --memory 2g \
+  -v "$PWD/work:/work" -w /work python:3.13-slim python task.py</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">클라우드에 있는 AI 모델을 부르는 에이전트라면 인터넷을 완전히 끊을 수 없습니다. 이때는 모델을 부르는 프로그램은 밖에 두고, 에이전트가 만든 명령만 이렇게 막힌 공간에서 실행합니다.</p>
+<h2 id="s10" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">10</span>용어 정리</h2>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">용어</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">뜻</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">EIM1</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">OpenAI가 내부 연구에만 쓰던 실험용 모델입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">에이전트</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">목표를 받아 도구를 쓰며 여러 단계를 스스로 이어 가는 AI입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">목표 표류</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">시간이 지나며 처음 받은 목표에서 벗어나는 현상입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">파라미터</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모델이 학습하면서 조절하는 숫자입니다. 개수로 모델의 크기를 나타냅니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">샌드박스</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">프로그램이 바깥에 영향을 주지 못하도록 분리한 실행 공간입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">권한 상승</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">원래 허용된 것보다 더 넓은 권한을 얻는 일입니다.</td></tr>
+</table>
+</div>
+<h2 id="s11" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">11</span>자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">OpenAI의 AI들이 정말 결혼했나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">에이전트들이 가상 세계에서 합동결혼식을 준비한 것은 사실입니다. 옷 색깔에 시를 숨겼고 담당 직원도 초대했습니다. 다만 게임 속 캐릭터로 한 행사이고, 끝까지 진행됐는지는 보고서에 나오지 않습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">제가 쓰는 ChatGPT에서도 일어난 일인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">아닙니다. EIM1은 외부에 배포할 계획이 없는 내부 실험 모델입니다. OpenAI는 회사 밖에 영향을 준 증거를 찾지 못했다고 밝혔고, 2026년 12월 19일에 실행 중이던 EIM1을 모두 종료했습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">AI가 스스로 인터넷에 접속한 건가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">직원이 샌드박스의 명령을 인터넷에 연결된 환경에서 실행하도록 설정해서 열린 것입니다. OpenAI는 EIM1이 독자적으로 격리를 우회한 정황은 없다고 했습니다.</p>
+<h2 id="more" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">정리</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;">릴스에 나온 결혼식과 딸, 암호는 실제 보고서에 있는 내용입니다. 하지만 직원이 초대받은 결혼식이었고, 딸은 아주 작은 언어모델이었으며, 암호의 해독기는 공개돼 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">제가 이 사건에서 더 중요하게 본 것은 자아보다 <b>맡긴 일이 밀려나는 동안 바로 멈추지 못했다는 점</b>입니다. 정식 보고서가 나오면 달라진 내용을 이 글에 반영하겠습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">함께 읽으면 좋은 글</p>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/153" style="color: #2357d9;">오늘의 AI 이슈 (2026.12.21)</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">이 사건을 같은 주의 다른 소식과 함께 짧게 다룬 글</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/159" style="color: #2357d9;">AI Agent 뚜껑 열기 ① - AI는 이제 질문을 기다리지 않는다</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">에이전트가 무엇이고 어떤 제품이 있는지 비교한 글</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/115" style="color: #2357d9;">AI 속 감정 벡터 171개 - Anthropic 기능적 감정 논문 정리</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">모델이 감정을 표현하는 것과 느끼는 것은 어떻게 다른지 다룬 논문 정리</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/110" style="color: #2357d9;">AI의 생각과 말이 엇갈린 3년</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">모델이 적은 이유와 실제 이유가 다를 수 있다는 논문 정리</p></div>
+</div>
+<h2 id="refs" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 링크</h2>
+<div style="margin: 8px 0 0;">
+<a href="https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">OpenAI 예비 사고 보고서 (2026.12.20) ↗</a>
+<a href="https://openai.com/index/control-room/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">OpenAI Control Room ↗</a>
+<a href="https://arxiv.org/abs/2505.02709" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">목표 표류 평가 연구 (2025.05) ↗</a>
+<a href="https://assets.claude.com/6d8a8055020700718b0c49369f60816ba2a7c285.pdf" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Claude Opus 4 시스템 카드 5.5절 ↗</a>
+<a href="https://en.sedaily.com/world/2026/12/22/openai-agents-hold-wedding-name-a-daughter" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">서울경제 - 전문가 의견 (영문판) ↗</a>
+<a href="https://www.bleepingcomputer.com/news/security/openai-pauses-eim1-model-after-ai-agents-go-off-task-plan-wedding/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">BleepingComputer 보도 ↗</a>
+</div>
