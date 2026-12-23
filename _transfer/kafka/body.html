@@ -1,0 +1,333 @@
+<p>IMGMARK0</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">카프카를 처음 찾아보면 토픽, 파티션, 오프셋, 컨슈머 그룹 같은 말이 한꺼번에 나옵니다. RabbitMQ나 Redis도 메시지를 전달한다는데, 무엇이 다른지는 설명만 읽어서는 잘 와닿지 않습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 카프카, RabbitMQ, Redis를 모두 띄워 놓고 <b>같은 메시지를 보내 비교했습니다.</b> 순서가 지켜지는지, 컨슈머를 늘리면 빨라지는지, 서버가 갑자기 죽으면 메시지가 어떻게 되는지를 하나씩 확인했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">실험하면서 메시지가 움직이는 모습을 볼 수 있는 화면도 만들었습니다. 글을 읽다가 각 장의 버튼을 누르면 그 장면이 바로 재생됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">실험이 끝나면 <a href="#s8" style="color: #2357d9;">배달의민족이 카프카를 쓰는 방법</a>을 살펴봅니다. 우아한형제들이 공개한 기술 글을 바탕으로, 주문 한 건이 사장님과 라이더에게 가는 길에서 카프카가 무슨 일을 하는지 따라가 봅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글은 <b>분산 시스템 해부하기</b> 연재의 0편입니다. 여기서는 네 가지를 나란히 놓고 차이를 보고, 하나하나 자세히 쓰는 방법과 밑바탕이 되는 원리는 다음 글에서 따로 다룹니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 18px 0; text-align: center;"><a href="https://devseodong.github.io/blog-labs/cs/kafka-flow/?play=relay" target="_blank" rel="noopener" style="display: inline-block; background: #2357d9; color: #ffffff; font-weight: bold; font-size: 15px; padding: 11px 22px; border-radius: 10px; text-decoration: none;">메시지 흐름 관찰기 열기</a></div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span><b>카프카는 메시지를 지우지 않고 파티션에 이어 적습니다.</b> 그래서 나중에 접속한 팀도 처음부터 읽을 수 있습니다. 실험에서 카프카는 100개를 모두 다시 읽었고, RabbitMQ는 0개였습니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span><b>같은 키의 메시지는 순서가 지켜집니다.</b> 주문 20건 중 순서가 뒤집힌 주문은 카프카 0건, RabbitMQ와 Redis Streams는 14건이었습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span><b>대신 파티션 수보다 많은 컨슈머는 놀게 되고, 컨슈머가 죽으면 늦게 알아챕니다.</b> 기본 설정에서 카프카는 46.3초, RabbitMQ는 0.15초 만에 다른 컨슈머가 일을 이어받았습니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 메시지 시스템은 왜 쓸까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 파티션: 카프카는 메시지를 어디에 적을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 순서: 접수보다 배송이 먼저 처리될 수 있을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 컨슈머 그룹: 컨슈머를 늘리면 빨라질까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 보관: 나중에 온 팀도 읽을 수 있을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. 컨슈머 장애: 일하던 서버가 갑자기 죽으면</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 복제: 카프카 서버가 죽어도 메시지가 남아 있을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. 배달의민족 해부: 카프카는 어디에 쓰일까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s9" style="color: #2357d9; text-decoration: none;">9. 그래서 언제 무엇을 쓸까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s10" style="color: #2357d9; text-decoration: none;">10. 직접 돌려 보기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s11" style="color: #2357d9; text-decoration: none;">11. 용어 한 줄 정리</a></p>
+</div>
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>메시지 시스템은 왜 쓸까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 보내는 서버와 받는 서버가 서로를 기다리지 않게 하려고 씁니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">쇼핑몰에서 주문이 들어오면 결제, 배송, 분석 서버가 모두 그 사실을 알아야 합니다. 주문 서버가 세 서버를 직접 부르면, 결제 서버 하나만 느려져도 주문 서버가 함께 기다리게 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">메시지 시스템을 가운데 두면 주문 서버는 "주문이 들어왔다"는 메시지를 맡기고 바로 다음 일을 합니다. 나머지 서버는 자기 속도에 맞춰 메시지를 가져갑니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #d6e0fb; border-left: 5px solid #2357d9; border-radius: 10px; padding: 16px 20px; margin: 22px 0; background: #f7f9ff;">
+<div style=""><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">프로듀서 (Producer)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">메시지를 보내는 프로그램입니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 주문 서버</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">컨슈머 (Consumer)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">메시지를 받아 처리하는 프로그램입니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 결제 서버, 배송 서버, 분석 서버</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">브로커 (Broker)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">가운데에서 메시지를 받아 두었다가 전달하는 서버입니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 카프카 서버 한 대, RabbitMQ 서버 한 대</p></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글에서 비교하는 넷은 메시지를 보관하는 방법부터 다릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">시스템</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">메시지를 다루는 방법</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">카프카</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">기록장에 이어 적고, 누가 어디까지 읽었는지 따로 기억합니다</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">RabbitMQ</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">큐에 담아 두었다가 하나씩 꺼내 주고, 처리가 끝나면 지웁니다</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Redis Streams</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">기록은 남기고, 처리 완료 표시가 없는 메시지를 따로 관리합니다</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Redis Pub/Sub</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">저장하지 않고, 지금 접속해 있는 구독자에게 바로 보냅니다</td></tr>
+</table>
+</div>
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>파티션: 카프카는 메시지를 어디에 적을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 토픽을 나눈 파티션 중 하나의 맨 뒤에 적습니다. 어느 파티션인지는 메시지의 키가 정합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #d6e0fb; border-left: 5px solid #2357d9; border-radius: 10px; padding: 16px 20px; margin: 22px 0; background: #f7f9ff;">
+<div style=""><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">토픽 (Topic)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">메시지를 주제별로 모아 둔 이름입니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; orders (주문 메시지만 모은 토픽)</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">파티션 (Partition)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">토픽 하나를 여러 개로 나눈 기록장입니다. 뒤에 이어 적기만 합니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; orders 토픽의 파티션 0, 1, 2</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">오프셋 (Offset)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">파티션 안에서 메시지에 차례로 붙는 번호입니다. 0번부터 시작합니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 파티션 1의 5번 메시지</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">키 (Key)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">어느 파티션에 적을지 정할 때 쓰는 값입니다. 키가 같으면 같은 파티션으로 갑니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 주문 번호, 고객 번호</p></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아래는 주문마다 접수, 결제, 배송 메시지를 3개씩 보내는 장면입니다. 상자에 적힌 "3 접수"는 주문 3의 접수 메시지입니다. 움직이는 동그라미 안의 숫자는 주문 번호입니다. 같은 주문은 같은 색이고, 늘 같은 파티션에 모입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK2</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 18px 0; text-align: center;"><a href="https://devseodong.github.io/blog-labs/cs/kafka-flow/?play=relay" target="_blank" rel="noopener" style="display: inline-block; background: #2357d9; color: #ffffff; font-weight: bold; font-size: 15px; padding: 11px 22px; border-radius: 10px; text-decoration: none;">파티션과 복제 직접 보기</a></div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">키로 파티션을 고르는 방법은 나머지 계산입니다. 키를 해시 함수에 넣어 큰 숫자로 바꾸고, 그 숫자를 파티션 수로 나눈 나머지를 파티션 번호로 씁니다. 파티션이 3개면 나머지는 0, 1, 2 중 하나입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">주문 20건, 메시지 60개를 실제 카프카에 보내 보니 파티션 0, 1, 2에 각각 21개, 15개, 24개가 쌓였습니다. 키로 나누면 이렇게 개수가 똑같지는 않습니다. 주문이 유난히 많은 고객의 번호를 키로 쓰면 한 파티션에만 메시지가 몰릴 수도 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">파티션 수를 나중에 늘릴 때</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">파티션을 3개에서 6개로 늘리면 나누는 수가 바뀌므로, 같은 키가 전과 다른 파티션으로 갈 수 있습니다. 키별 순서가 중요한 토픽은 처음부터 파티션을 넉넉하게 잡는 편이 안전합니다.</p>
+</div>
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>순서: 접수보다 배송이 먼저 처리될 수 있을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 카프카는 같은 키끼리 순서를 지킵니다. RabbitMQ와 Redis Streams는 컨슈머가 여럿이면 순서가 바뀔 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">주문 20건이 접수, 결제, 배송 메시지를 잇달아 보내게 했습니다. 컨슈머는 6개를 띄웠고, 메시지 하나를 처리하는 시간은 10ms에서 150ms까지 제각각으로 정했습니다. 그런 다음 처리가 끝난 순서가 접수, 결제, 배송과 달라진 주문을 셌습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK3</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">RabbitMQ와 Redis Streams에서는 20건 중 14건의 순서가 뒤집혔습니다. 큐에서 꺼내는 순서는 맞지만, 접수를 받은 컨슈머가 150ms 동안 일하는 사이 결제를 받은 다른 컨슈머가 10ms 만에 끝내면 결제가 먼저 끝납니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">카프카에서는 같은 주문의 메시지가 한 파티션에 있고, 한 파티션은 그룹 안에서 컨슈머 하나만 읽습니다. 앞 메시지를 끝내야 다음으로 넘어가므로 뒤집힌 주문이 0건이었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 18px 0; text-align: center;"><a href="https://devseodong.github.io/blog-labs/cs/kafka-flow/?play=order" target="_blank" rel="noopener" style="display: inline-block; background: #2357d9; color: #ffffff; font-weight: bold; font-size: 15px; padding: 11px 22px; border-radius: 10px; text-decoration: none;">순서 비교 직접 보기</a></div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">카프카도 토픽 전체의 순서는 지키지 않습니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">순서가 보장되는 범위는 파티션 하나입니다. 서로 다른 파티션에 있는 주문 1과 주문 6은 어느 쪽이 먼저 처리될지 정해져 있지 않습니다.</p>
+</div>
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>컨슈머 그룹: 컨슈머를 늘리면 빨라질까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 카프카는 파티션 수까지만 빨라집니다. 파티션이 3개면 컨슈머를 6개 띄워도 3개만 일합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #d6e0fb; border-left: 5px solid #2357d9; border-radius: 10px; padding: 16px 20px; margin: 22px 0; background: #f7f9ff;">
+<div style=""><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">컨슈머 그룹 (Consumer Group)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">같은 일을 나눠서 하는 컨슈머의 묶음입니다. 파티션 하나는 그룹 안에서 컨슈머 하나만 맡습니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 결제 서버 3대를 묶은 결제팀 그룹</p></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">한 건에 50ms가 걸리는 메시지 120개를 처리했습니다. 컨슈머가 하나면 50ms × 120개 = 6초가 걸리는 양입니다. 컨슈머를 1개, 2개, 3개, 6개로 늘리며 모두 끝날 때까지의 시간을 쟀습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK5</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">RabbitMQ와 Redis Streams는 3개에서 6개로 늘리자 2초에서 1초로 절반이 됐습니다. 카프카는 2.17초와 2.23초로 그대로였습니다. 파티션 3개를 컨슈머 3개가 하나씩 맡고 나면, 나머지 3개는 맡을 파티션이 없기 때문입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">일을 여러 서버에 나눈다는 점은 로드밸런서와 비슷합니다. 로드밸런서는 가운데에서 요청을 골라 보내 주고, 카프카는 컨슈머가 자기가 맡은 파티션에서 직접 가져간다는 점이 다릅니다. 로드밸런서가 요청을 나누는 방법은 <a href="https://dongseodong.tistory.com/85" style="color: #2357d9;">로드밸런서 종류 정리</a>에서 따로 설명했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">컨슈머가 2개일 때 카프카가 4.38초로 더 느린 이유도 같습니다. 파티션 3개를 둘이 나누면 한쪽이 2개를 맡게 되고, 그 컨슈머가 80개를 모두 처리할 때까지 기다려야 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK6</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 18px 0; text-align: center;"><a href="https://devseodong.github.io/blog-labs/cs/kafka-flow/?play=scale" target="_blank" rel="noopener" style="display: inline-block; background: #2357d9; color: #ffffff; font-weight: bold; font-size: 15px; padding: 11px 22px; border-radius: 10px; text-decoration: none;">컨슈머 6개 직접 보기</a></div>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">파티션 수에 묶이지 않는 셰어 그룹</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">실험 화면에 있는 '카프카 셰어 그룹'은 이 한계를 없앤 기능입니다. 카프카 4.2에서 정식 기능이 됐고, 파티션이 아니라 메시지 단위로 일을 나눕니다. 컨슈머 6개가 모두 일해서 1.26초에 끝났습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">대신 순서 보장은 사라집니다. 3장의 실험에서 셰어 그룹은 20건 중 8건의 순서가 뒤집혔습니다. 순서가 필요하면 컨슈머 그룹, 순서보다 처리량이 중요하면 셰어 그룹을 쓰는 식으로 고를 수 있습니다.</p>
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>보관: 나중에 온 팀도 읽을 수 있을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 카프카와 Redis Streams는 처음부터 다시 읽을 수 있습니다. RabbitMQ 큐와 Redis Pub/Sub은 지나간 메시지를 줄 수 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">결제팀이 메시지 100개를 모두 처리한 다음, 같은 메시지가 필요한 분석팀이 뒤늦게 접속하게 했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK7</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">카프카는 결제팀이 읽었다고 메시지를 지우지 않습니다. "결제팀은 여기까지 읽었다"는 오프셋만 적어 둡니다. 분석팀은 자기 오프셋이 따로 있으므로 0번부터 100개를 모두 읽었습니다. 이렇게 읽은 위치를 적어 두는 일을 커밋이라고 부릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">RabbitMQ는 처리가 끝났다는 신호(ack)를 받으면 큐에서 메시지를 지웁니다. 분석팀 큐를 미리 만들어 두었다면 두 큐에 똑같이 복사됐겠지만, 나중에 만든 큐에는 그 뒤에 온 메시지만 들어옵니다. Redis Pub/Sub은 애초에 저장하지 않습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK8</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 18px 0; text-align: center;"><a href="https://devseodong.github.io/blog-labs/cs/kafka-flow/?play=late" target="_blank" rel="noopener" style="display: inline-block; background: #2357d9; color: #ffffff; font-weight: bold; font-size: 15px; padding: 11px 22px; border-radius: 10px; text-decoration: none;">늦게 온 분석팀 직접 보기</a></div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">영원히 남는 것은 아닙니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">카프카는 보관 기간이 지난 메시지를 지웁니다. 기본값은 7일(<code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">log.retention.hours=168</code>)입니다. Redis Streams는 직접 길이를 줄이지 않으면 계속 쌓이고, 메모리를 차지합니다.</p>
+</div>
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>컨슈머 장애: 일하던 서버가 갑자기 죽으면</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> RabbitMQ는 바로, 카프카는 약 46초 뒤에 다른 컨슈머가 이어받았습니다. Redis Streams는 직접 넘겨 줘야 했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">컨슈머 3개 중 하나가 메시지를 처리하는 도중에 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">kill -9</code>로 강제 종료했습니다. 그 컨슈머가 들고 있던 메시지를 다른 컨슈머가 다시 시작할 때까지의 시간을 쟀습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK9</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">왜 이렇게 차이가 날까</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">RabbitMQ는 컨슈머와 연결을 유지하고 있다가, 연결이 끊기면 완료 신호를 받지 못한 메시지를 바로 큐로 되돌립니다. 그래서 0.15초밖에 걸리지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">카프카의 컨슈머는 "살아 있다"는 신호(하트비트)를 주기적으로 보냅니다. 신호가 45초 동안 오지 않아야 죽었다고 보고, 그제야 파티션을 남은 컨슈머에게 다시 나눠 줍니다. 이 과정을 리밸런싱이라고 합니다. 45초는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">session.timeout.ms</code>의 기본값이고, 6초로 줄이자 7.3초 만에 넘어갔습니다. 너무 짧게 잡으면 잠깐 느려진 컨슈머까지 죽은 것으로 볼 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">Redis Streams는 20초를 지켜봐도 메시지가 대기 목록에 그대로 있었고, 60개 중 59개만 끝났습니다. <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">XAUTOCLAIM</code> 명령으로 직접 넘기는 코드가 있어야 합니다. Redis 8.4부터는 메시지를 읽는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">XREADGROUP</code> 명령에 오래 방치된 메시지를 함께 가져오는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">CLAIM</code> 옵션이 생겼습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK10</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 18px 0; text-align: center;"><a href="https://devseodong.github.io/blog-labs/cs/kafka-flow/?play=crash" target="_blank" rel="noopener" style="display: inline-block; background: #2357d9; color: #ffffff; font-weight: bold; font-size: 15px; padding: 11px 22px; border-radius: 10px; text-decoration: none;">컨슈머 장애 직접 보기</a></div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">같은 메시지가 두 번 처리될 수 있습니다</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">컨슈머가 일을 거의 끝내고 완료 표시만 못 한 채 죽었어도, 시스템은 그 사실을 알 수 없어 다시 보냅니다. 실험에서도 죽은 컨슈머가 들고 있던 메시지는 두 번 시작됐습니다. 그래서 결제처럼 두 번 하면 안 되는 일은 주문 번호를 저장해 두고, 이미 처리한 번호면 건너뛰게 만들어야 합니다. 여러 번 실행해도 결과가 같은 성질을 멱등성이라고 합니다.</p>
+</div>
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>복제: 카프카 서버가 죽어도 메시지가 남아 있을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 복사본이 다른 브로커에 있어서 1,000개가 모두 남았습니다. 다만 새 리더를 뽑는 약 10초 동안 쓰기가 멈췄습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #d6e0fb; border-left: 5px solid #2357d9; border-radius: 10px; padding: 16px 20px; margin: 22px 0; background: #f7f9ff;">
+<div style=""><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">리더와 복제본 (Leader, Replica)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">파티션마다 쓰기를 받는 브로커가 리더, 그 기록을 따라 적는 나머지가 복제본입니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 파티션 2의 리더는 kafka3, 복제본은 kafka1과 kafka2</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">ISR (In-Sync Replicas)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">리더의 기록을 제때 따라오고 있는 브로커 목록입니다. 리더가 죽으면 이 중에서 새 리더가 나옵니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; Isr: 1,2,3</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">acks=all</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">ISR에 있는 브로커가 모두 적은 뒤에야 프로듀서에게 저장 성공을 알리는 설정입니다.</p></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">브로커 3대에 복제본 3개를 두고, 카프카에 딸린 명령으로 리더를 확인했습니다. 그런 다음 파티션 2의 리더인 kafka3을 강제로 죽이고 다시 확인했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK11</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK12</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 18px 0; text-align: center;"><a href="https://devseodong.github.io/blog-labs/cs/kafka-flow/?play=broker" target="_blank" rel="noopener" style="display: inline-block; background: #2357d9; color: #ffffff; font-weight: bold; font-size: 15px; padding: 11px 22px; border-radius: 10px; text-decoration: none;">브로커 장애 직접 보기</a></div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이번에는 메시지를 초당 50개씩 1,000개 보내는 도중에 리더를 멈췄습니다. 강제로 죽인 경우와 정상 종료한 경우를 비교했습니다. 컨트롤러는 브로커들의 상태를 관리하고 새 리더를 정하는 역할입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK13</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">멈춘 방법</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">쓰기가 멈춘 시간 / 남은 메시지</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">강제 종료</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">9.98초 / 1,000개</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">컨트롤러<br>강제 종료</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">12.02초 / 1,000개</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">정상 종료</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;"><b>0.22초</b> / 1,000개</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">강제로 죽이면 카프카가 그 브로커의 신호가 끊긴 것을 알아챌 때까지 기다립니다. 기본값은 9초(<code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">broker.session.timeout.ms=9000</code>)입니다. 정상 종료할 때는 브로커가 꺼지기 전에 리더 자리를 먼저 넘겨주므로 거의 멈추지 않습니다. 서버를 점검하거나 버전을 올릴 때 프로세스를 강제로 끄지 말아야 하는 이유입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">멈춘 동안 보낸 메시지는 프로듀서가 들고 있다가 새 리더에게 다시 보냈습니다. 다시 읽어 보니 빠진 것도, 순서가 바뀐 것도 없었습니다. 이 실험은 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">acks=all</code>과 중복 저장을 막는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">enable.idempotence=true</code>를 켠 결과입니다.</p>
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">8</span>배달의민족 해부: 카프카는 어디에 쓰일까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 배달 상태를 순서대로 전달하고, 같은 기록을 배차 준비와 현황 집계가 함께 읽게 하고, 가게에 주문 알림을 보내는 데 씁니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">배달 앱에서 주문하면 가게 사장님에게 알림이 가고, 라이더가 정해지고, 음식을 픽업해서 배달이 끝납니다. 이 상태들은 서로 다른 시스템이 맡습니다. 우아한형제들 기술블로그의 여러 글에 나온 구조를 한 장으로 이어 붙이면 아래와 같습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK14</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">배달 상태의 순서 지키기 (3장)</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">배민배달을 중계하는 딜리버리서비스팀은 하루 100만 건 이상의 배달을 다룹니다. 이 팀은 주문 번호나 배달 번호처럼 순서가 필요한 값을 카프카의 키로 씁니다. 그러면 배달 한 건의 생성, 배차, 픽업, 완료가 한 파티션에 차례로 쌓입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글의 실험에서 주문 번호를 키로 썼을 때 순서가 뒤집힌 주문이 0건이었던 것과 같은 방법입니다. 이 팀은 거의 동시에 생긴 배차 완료와 픽업 준비 요청의 순서를 알 수 없으면 처리에 문제가 생길 수 있다고 설명합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">배차 준비: 키를 지역으로 바꾸기 (2장)</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">배차시스템팀은 라이더를 정할 때 쓸 도로 거리를 미리 계산합니다. 이 계산은 배달 한 건이 아니라, 같은 지역에 있는 배달들을 모아서 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 배달 이벤트의 키는 배달 ID였습니다. 강남에서 배달 두 건이 동시에 생기면 서로 다른 파티션으로 갈 수 있고, 뒤의 배달을 계산할 때 앞의 배달이 빠질 수 있습니다. 그래서 이 팀은 이벤트를 받아 키를 지역 ID로 바꾼 뒤 카프카에 다시 보냈습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK15</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">키는 메시지를 고르게 나누는 값이면서, <b>무엇끼리 순서를 지킬지</b> 정하는 값이기도 합니다. 배달 한 건의 순서가 중요하면 배달 ID, 한 지역 안의 순서가 중요하면 지역 ID가 맞습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">같은 기록으로 현황 집계하기 (5장)</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">딜리버리서비스팀은 배달 기록을 분석용 토픽에도 모읍니다. 이 기록을 읽어 지금 어떤 상태의 배달이 몇 건인지 실시간으로 세고, 오래 보관할 기록은 파일 저장소(S3)에 남깁니다. 분석용 토픽을 따로 둔 이유는 분석에 문제가 생겨도 실제 배달 처리에 영향을 주지 않게 하려는 것입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">사장님에게 주문 알림 보내기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">가게의 주문 접수 프로그램에 알림을 보내는 서버도 카프카에서 메시지를 받습니다. 하루 평균 약 4천만 건의 이벤트를 처리하고, 파트너(가게)별로 파티션을 나눠 순서를 지킵니다. 이 팀은 카프카를 거치면서 전달이 수십 ms 늦어졌지만, 빠뜨리지 않고 정확하게 보내는 쪽을 골랐다고 밝혔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">저장은 됐는데 메시지를 못 보냈다면</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">주문이 취소돼 데이터베이스에는 배달 취소가 저장됐는데, 카프카로 보내는 데 실패하면 배달이 계속 진행될 수 있습니다. 딜리버리서비스팀은 배달 데이터를 바꿀 때 보낼 메시지도 같은 데이터베이스에 함께 저장하고, 별도 프로그램이 그 기록을 읽어 카프카로 옮기게 했습니다. 이 방법을 트랜잭셔널 아웃박스라고 합니다. 이 연재의 뒤쪽에서 직접 만들어 볼 예정입니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">배달의민족도 카프카만 쓰지는 않습니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">2022년에 공개된 글에서 회원시스템은 아마존의 메시지 서비스인 SNS와 SQS를 썼습니다. 주문 알림 팀은 2025년 글에서 Redis Streams 같은 다른 도구도 시험해 볼 예정이라고 했습니다. 이 장은 2022년부터 2025년 사이에 공개된 글을 바탕으로 했으므로 지금의 구조와 다를 수 있습니다.</p>
+</div>
+<h2 id="s9" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">9</span>그래서 언제 무엇을 쓸까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 여러 팀이 같은 기록을 읽거나 순서가 중요하면 카프카, 일감을 나눠 처리하는 것이 목적이면 RabbitMQ가 잘 맞습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">필요한 것</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">실험 결과로 본 선택</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">다시 읽기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">카프카, Redis Streams (100개 모두 다시 읽음)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">주문별 순서</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">카프카 컨슈머 그룹 (뒤집힌 주문 0건)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">일감 나누기</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">RabbitMQ, 카프카 셰어 그룹 (컨슈머 6개가 모두 일함)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">빠른 재전달</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">RabbitMQ (0.15초)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">놓쳐도 되는<br>실시간 알림</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Redis Pub/Sub (저장하지 않음)</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이메일 발송이나 이미지 변환처럼 한 번 처리하면 끝나는 일감이라면 카프카가 꼭 필요하지는 않습니다. 이미 Redis를 쓰고 있고 양이 많지 않다면 Redis Streams로 시작할 수도 있습니다. 주문 기록 하나를 결제, 배송, 분석, 추천이 각자 읽어야 하는 상황이라면 기록을 남겨 두는 카프카의 방식이 잘 맞습니다.</p>
+<h2 id="s10" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">10</span>직접 돌려 보기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 도커와 파이썬만 있으면 명령 다섯 줄로 같은 실험을 할 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 실험 전체 실행 (약 5분)</p>
+<pre id="code_1797992631103" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>git clone https://github.com/devSeodong/blog-labs
+cd blog-labs/cs/kafka-flow
+docker compose up -d                          # 카프카 3대, RabbitMQ, Redis
+pip install confluent-kafka pika redis
+python lab.py                                 # order, scale, late, crash, broker</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">하나만 돌리려면 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">python lab.py crash</code>처럼 실험 이름을 붙이면 됩니다. 카프카만 가볍게 만져 보고 싶다면 아래처럼 한 대만 띄워도 충분합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 카프카 한 대로 메시지 주고받기</p>
+<pre id="code_1797992631104" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>docker run -d --name kafka -p 9092:9092 apache/kafka:4.4.0
+
+# 파티션 3개짜리 토픽 만들기
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --create --topic orders --partitions 3
+
+# 보내기: "키:내용" 형식으로 입력하고 Ctrl+C로 끝냄
+docker exec -it kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 \
+  --topic orders --reader-property parse.key=true --reader-property key.separator=:
+
+# 처음부터 읽기: 어느 파티션에 들어갔는지 함께 표시
+docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 \
+  --topic orders --from-beginning --formatter-property print.partition=true --formatter-property print.key=true</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">코드와 측정 원자료는 <a href="https://github.com/devSeodong/blog-labs/tree/main/cs/kafka-flow" style="color: #2357d9;">깃허브 blog-labs</a>에 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">이 실험의 범위</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">2026년 12월 22일에 리눅스 4코어 컴퓨터 한 대에서 카프카 4.4.0, RabbitMQ 4.4.2, Redis 8.12.2를 기본 설정으로 돌린 결과입니다. 처리 시간은 일부러 넣은 대기 시간이라 성능 순위를 뜻하지 않습니다. RabbitMQ Streams처럼 기본 큐와 다르게 동작하는 기능은 다루지 않았습니다. 관찰기 화면은 실험에서 확인한 규칙을 옮긴 모형이고, 45초 같은 긴 대기는 줄여서 보여 줍니다.</p>
+</div>
+<h2 id="s11" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">11</span>용어 한 줄 정리</h2>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">용어</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">뜻</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">토픽</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">메시지를 주제별로 모아 둔 이름</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">파티션</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">토픽을 나눈 기록장. 순서는 이 안에서만 지켜짐</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">오프셋</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">파티션 안에서 메시지에 붙는 번호</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">키</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">어느 파티션에 적을지 정하는 값</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">컨슈머 그룹</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">파티션을 나눠 맡는 컨슈머 묶음</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">커밋</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">어디까지 처리했는지 적어 두는 일</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">리밸런싱</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">파티션을 컨슈머에게 다시 나눠 주는 일</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">ISR</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">리더를 제때 따라오는 브로커 목록</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">멱등성</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">여러 번 실행해도 결과가 같은 성질</td></tr>
+</table>
+</div>
+<h2 id="next" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">다음에 이어질 이야기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글에서는 같은 메시지를 네 시스템에 보내 결과를 비교했습니다. 왜 그런 결과가 나오는지, 실제 서비스에서는 어떻게 쓰는지는 <b>분산 시스템 해부하기</b> 연재에서 두 갈래로 나누어 이어서 쓰겠습니다. <a href="https://dongseodong.tistory.com/84" style="color: #2357d9;">네트워크</a>처럼 CS 글에서 이미 다룬 내용은 짧게 짚고 그 글로 연결하겠습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">분산 시스템의 뿌리</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">실험에서 그냥 지나친 질문들의 답을 찾는 글입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<ul style="margin: 0; padding-left: 22px; line-height: 1.7;"><li style="margin: 0 0 8px;">컴퓨터 한 대로 하던 일을 왜 여러 대로 나누게 됐을까</li><li style="margin: 0 0 8px;">응답이 오지 않을 때, 서버가 죽은 것과 늦는 것을 어떻게 구분할까 (6장)</li><li style="margin: 0 0 8px;">서버마다 시계가 다른데 무엇이 먼저 일어났는지 어떻게 정할까 (3장)</li><li style="margin: 0 0 8px;">리더가 죽으면 남은 서버들은 새 리더를 어떻게 정할까 (7장)</li></ul>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">하나씩 예제로 만들어 보기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">카프카, RabbitMQ, Redis를 한 편에 하나씩 다룹니다. 이 글의 쇼핑몰 주문을 이어받아 카프카로는 주문 기록을 여러 팀이 함께 쓰는 구조를, RabbitMQ로는 오래 걸리는 작업을 나눠 맡기는 구조를, Redis로는 실시간 알림을 만들어 볼 예정입니다.</p>
+<h2 id="faq" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">카프카와 RabbitMQ의 가장 큰 차이는 무엇인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">처리한 메시지를 남기는지가 다릅니다. 카프카는 보관 기간(기본 7일) 동안 남겨 두고 팀마다 읽은 위치만 기록합니다. RabbitMQ의 큐는 처리 완료 신호를 받으면 지웁니다. 나중에 접속한 팀이 받은 메시지는 실험에서 카프카 100개, RabbitMQ 0개였습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">카프카 파티션은 몇 개로 정해야 하나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">동시에 일할 컨슈머의 최대 수보다 적지 않게 잡아야 합니다. 파티션이 3개면 컨슈머를 6개 띄워도 3개만 일합니다. 나중에 늘리면 같은 키가 다른 파티션으로 갈 수 있으므로, 앞으로 늘어날 양까지 생각해 정하는 편이 안전합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">카프카를 쓰면 메시지가 절대 사라지지 않나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">설정에 따라 다릅니다. 이 실험은 복제본 3개, <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">acks=all</code>로 리더 브로커를 죽여도 1,000개가 모두 남았습니다. 리더만 적으면 성공으로 보는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">acks=1</code>에서는, 다른 브로커로 복사되기 전에 리더가 죽으면 메시지를 잃을 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">함께 읽으면 좋은 글</p>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/85" style="color: #2357d9;">로드밸런서 종류 정리</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">요청을 여러 서버에 나눠 주는 방법</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/102" style="color: #2357d9;">부하 테스트 입문 (JMeter 실습)</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">서버가 요청을 얼마나 견디는지 재는 방법</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/103" style="color: #2357d9;">Prometheus와 Grafana로 모니터링 대시보드 만들기</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">밀린 메시지 수 같은 지표를 화면으로 지켜보는 방법</p></div>
+</div>
+<h2 id="src" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 링크</h2>
+<div style="margin: 8px 0 0;">
+<a href="https://kafka.apache.org/42/design/design/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">카프카 문서: 설계 ↗</a>
+<a href="https://kafka.apache.org/44/getting-started/quickstart/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">카프카 4.4 빠른 시작 ↗</a>
+<a href="https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">카프카 4.2.0 발표 (셰어 그룹 정식화) ↗</a>
+<a href="https://www.rabbitmq.com/docs/confirms" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">RabbitMQ 문서: 완료 신호와 재전달 ↗</a>
+<a href="https://redis.io/docs/latest/develop/use-cases/streaming/redis-py/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Redis 문서: Streams ↗</a>
+<a href="https://redis.io/docs/latest/develop/pubsub/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Redis 문서: Pub/Sub ↗</a>
+<a href="https://redis.io/blog/single-shot-reliable-consumers-with-xreadgroup-claim-in-redis-84/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Redis 8.4 XREADGROUP CLAIM ↗</a>
+<a href="https://techblog.woowahan.com/17386/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">우아한형제들: 우리 팀은 카프카를 어떻게 사용하고 있을까 (2024) ↗</a>
+<a href="https://techblog.woowahan.com/22396/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">우아한형제들: 배차 실거리 시스템 (2025) ↗</a>
+<a href="https://techblog.woowahan.com/23199/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">우아한형제들: SSE로 실시간 알림 전달하기 (2025) ↗</a>
+<a href="https://techblog.woowahan.com/7835/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">우아한형제들: 회원시스템 이벤트기반 아키텍처 (2022) ↗</a>
+<a href="https://poloclub.github.io/transformer-explainer/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Transformer Explainer (화면 구성 참고) ↗</a>
+</div>
