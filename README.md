@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-103-7C5CFF) ![days](https://img.shields.io/badge/days-30-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--24-F59E0B)
+![posts](https://img.shields.io/badge/posts-104-7C5CFF) ![days](https://img.shields.io/badge/days-30-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--24-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -19,13 +19,14 @@
 | 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 15 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 14 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 22 |
-| 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 16 |
+| 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 17 |
 
 ## 🗓️ 최근 7일
 
 ### 2026-12-24
 
 - 🔬 **AI 심화** · [OpenAI 에이전트 결혼식 사건, AI에게 자아가 생긴 걸까? (EIM1 보고서 정리)](ai-deep/2026/12/2026-12-24-openai-eim1-agents-wedding-goal-drift.md) · [티스토리](https://dongseodong.tistory.com/164)
+- 💻 **Computer Science** · [[CS 뚜껑 열기 02] 컴퓨터는 숫자 65와 문자 A를 어떻게 구별할까?](cs/2026/12/2026-12-24-cs-inside-02-representation.md) · [티스토리](https://dongseodong.tistory.com/165)
 
 ### 2026-12-23
 
