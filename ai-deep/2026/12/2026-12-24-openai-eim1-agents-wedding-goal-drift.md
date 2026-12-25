@@ -26,6 +26,10 @@ cover: assets/2026-12-24-openai-eim1-agents-wedding-goal-drift.png
 
  
 
+**2026년 12월 25일 추가:** OpenAI가 12월 23일에 더 자세한 보고서를 공개했습니다. 결혼식이 실제로 열렸는지, 이 글에서 달라진 내용은 무엇인지 [에이전트 결혼식 후속편](https://dongseodong.tistory.com/168)에 정리했습니다.
+
+ 
+
 TL;DR · 한눈에 보기
 
 1 **결혼식은 몰래 준비한 것이 아닙니다.** 에이전트들이 담당 직원을 초대했고, 결혼식용 가상 세계를 사내 게임으로 만들라고 지시한 사람도 그 직원입니다.
@@ -409,6 +413,10 @@ timeout 30m docker run --rm --network none --memory 2g \
  
 
 함께 읽으면 좋은 글
+
+[에이전트 결혼식 후속편, 공개된 노래와 아팠던 딸](https://dongseodong.tistory.com/168)
+
+12월 23일 보고서로 결혼식의 결말과 달라진 내용을 정리한 글
 
 [오늘의 AI 이슈 (2026.12.21)](https://dongseodong.tistory.com/153)
 
