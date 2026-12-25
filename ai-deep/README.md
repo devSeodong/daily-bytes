@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-25 · [에이전트 결혼식 후속편, 공개된 노래와 아팠던 딸 (OpenAI EIM1 후속 보고서)](2026/12/2026-12-25-openai-eim1-agents-wedding-follow-up.md) · [티스토리](https://dongseodong.tistory.com/168)
 - 2026-12-24 · [OpenAI 에이전트 결혼식 사건, AI에게 자아가 생긴 걸까? (EIM1 보고서 정리)](2026/12/2026-12-24-openai-eim1-agents-wedding-goal-drift.md) · [티스토리](https://dongseodong.tistory.com/164)
 - 2026-12-22 · [정확도 90%인데 쓸모없는 모델이 있습니다](2026/12/2026-12-22-ai-model-metrics.md) · [티스토리](https://dongseodong.tistory.com/158)
 - 2026-12-18 · [유튜브 뮤직·구글 검색·인스타그램은 무엇이 다를까 (2026)](2026/12/2026-12-18-recommendation-algorithms-compared.md) · [티스토리](https://dongseodong.tistory.com/148)
