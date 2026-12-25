@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-107-7C5CFF) ![days](https://img.shields.io/badge/days-31-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--25-F59E0B)
+![posts](https://img.shields.io/badge/posts-108-7C5CFF) ![days](https://img.shields.io/badge/days-32-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--26-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -16,12 +16,16 @@
 | 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 12 |
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 11 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 15 |
-| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 16 |
+| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 17 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 14 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 22 |
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 17 |
 
 ## 🗓️ 최근 7일
+
+### 2026-12-26
+
+- 🔬 **AI 심화** · [스마트폰은 정말 듣고 있을까?](ai-deep/2026/12/2026-12-26-is-my-phone-listening-to-me.md) · [티스토리](https://dongseodong.tistory.com/169)
 
 ### 2026-12-25
 
@@ -59,12 +63,9 @@
 - 🌱 **AI 입문** · [AI에게 책 한 권을 읽히면 새로운 지식을 얻을까?](ai-intro/2026/12/2026-12-20-llm-inside-07-rag-embedding.md) · [티스토리](https://dongseodong.tistory.com/151)
 - 🌱 **AI 입문** · [AI는 어떻게 사진과 단어가 같은 의미라는 것을 알까?](ai-intro/2026/12/2026-12-20-vision-inside-04-clip.md) · [티스토리](https://dongseodong.tistory.com/152)
 
-### 2026-12-19
-
-- 📈 **AI 트렌드** · [데스크톱 에이전트가 권한 경계를 README 맨 앞에 쓰기 시작했습니다](ai-trend/2026/12/2026-12-19-github-ai-trends-agent-permission-boundaries-december-2026.md) · [티스토리](https://dongseodong.tistory.com/150)
-
 ## 🗄️ 지난 글
 
+- **2026-12-19** · [📈 데스크톱 에이전트가 권한 경계를 README 맨 앞에 쓰기 시작했습니다](ai-trend/2026/12/2026-12-19-github-ai-trends-agent-permission-boundaries-december-2026.md)
 - **2026-12-18** · [🛠️ 실제 악용 중인 드루팔 JSON:API 취약점과 PHP 크리티컬 보안 릴리스 15건](dev-issue/2026/12/2026-12-18-drupal-sa-core-2026-020-json-api-php-december-2026-security-releases.md) · [🔬 유튜브 뮤직·구글 검색·인스타그램은 무엇이 다를까 (2026)](ai-deep/2026/12/2026-12-18-recommendation-algorithms-compared.md) · [🔬 3억 곡에서 내 취향을 찾는 원리 (2026)](ai-deep/2026/12/2026-12-18-youtube-music-recommendation.md)
 - **2026-12-17** · [🤖 G20 정상의 \"6개월 안\" 경고와 오픈소스의 AI 기여 금지](ai-issue/2026/12/2026-12-17-g20-ai-catastrophe-warning-open-source-ai-contribution-policy.md) · [🧪 6편 실사용: 직접 써 보며 다시 짠 지원서 자동 입력 (Chrome 확장, LLM)](ai-usage/2026/12/2026-12-17-job-helper-06-real-use.md)
 - **2026-12-16** · [📈 스카이다이브 공개 이틀 만에 별 1만 2천 개, 데스크톱 제어 에이전트가 몰려왔습니다](ai-trend/2026/12/2026-12-16-github-ai-trends-desktop-control-agents-december-2026.md) · [💻 [CS 뚜껑 열기 01-1] 컴퓨터는 왜 하필 0과 1을 사용할까?](cs/2026/12/2026-12-16-cs-inside-01-1-binary.md) · [💻 [CS 뚜껑 열기 01-2] 숫자를 모르는 기계는 어떻게 덧셈을 할까?](cs/2026/12/2026-12-16-cs-inside-01-2-adder.md) · [💻 [CS 뚜껑 열기 01-3] NAND 게이트 하나로 컴퓨터를 만들 수 있을까?](cs/2026/12/2026-12-16-cs-inside-01-3-nand.md) · [💻 [CS 뚜껑 열기 01-4] 전기 회로는 어떻게 과거를 기억할까?](cs/2026/12/2026-12-16-cs-inside-01-4-memory.md) · [💻 [CS 뚜껑 열기 01-6] 컴퓨터는 어떻게 내부의 시간을 만들어 낼까?](cs/2026/12/2026-12-16-cs-inside-01-6-clock.md) · [💻 [CS 뚜껑 열기 01-7] 전기로 전기를 제어하는 방법](cs/2026/12/2026-12-16-cs-inside-01-7-mosfet-cmos.md) · [💻 [CS 뚜껑 열기 01-8] CPU는 왜 뜨거워질까?](cs/2026/12/2026-12-16-cs-inside-01-8-cpu-heat.md) · [💻 [CS 뚜껑 열기 01-9] CPU는 어떻게 반복문을 실행할까?](cs/2026/12/2026-12-16-cs-inside-01-9-loop.md) · [💻 [CS 뚜껑 열기 01] 전기는 어떻게 계산을 할 수 있게 되었을까?](cs/2026/12/2026-12-16-cs-inside-01-electricity-to-computation.md)
