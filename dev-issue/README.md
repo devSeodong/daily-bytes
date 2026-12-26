@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-26 · [AI 스킬 9,100여 개가 가짜였던 사건, 에이전트가 대신 실행하는 구조](2026/12/2026-12-26-skills-sh-leaderboardcoup-fake-ai-skills-windows-infostealer.md) · [티스토리](https://dongseodong.tistory.com/170)
 - 2026-12-25 · [모든 주요 브라우저가 지원하는 WebTransport, 그리고 연말 EOL 점검](2026/12/2026-12-25-webtransport-all-major-browsers-spec-editors-draft-eol-check.md) · [티스토리](https://dongseodong.tistory.com/167)
 - 2026-12-22 · [Node.js 26 JSON.parse 크리티컬 취약점과 버추얼박스 유지보수 공백](2026/12/2026-12-22-nodejs-26-json-parse-critical-cve-2026-143945-virtualbox-maintenance.md) · [티스토리](https://dongseodong.tistory.com/161)
 - 2026-12-18 · [실제 악용 중인 드루팔 JSON:API 취약점과 PHP 크리티컬 보안 릴리스 15건](2026/12/2026-12-18-drupal-sa-core-2026-020-json-api-php-december-2026-security-releases.md) · [티스토리](https://dongseodong.tistory.com/149)
