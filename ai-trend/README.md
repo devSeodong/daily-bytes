@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-26 · [에이전트가 쓰는 도구를 직접 다시 만드는 저장소들](2026/12/2026-12-26-github-ai-trends-rebuilding-the-agent-toolchain-december-2026.md) · [티스토리](https://dongseodong.tistory.com/171)
 - 2026-12-23 · [증명 가능한 언어 Rattle과 특정 회사를 제외한 라이선스](2026/12/2026-12-23-github-ai-trends-rattle-dependent-types-mitnc-license-december-2026.md) · [티스토리](https://dongseodong.tistory.com/163)
 - 2026-12-19 · [데스크톱 에이전트가 권한 경계를 README 맨 앞에 쓰기 시작했습니다](2026/12/2026-12-19-github-ai-trends-agent-permission-boundaries-december-2026.md) · [티스토리](https://dongseodong.tistory.com/150)
 - 2026-12-16 · [스카이다이브 공개 이틀 만에 별 1만 2천 개, 데스크톱 제어 에이전트가 몰려왔습니다](2026/12/2026-12-16-github-ai-trends-desktop-control-agents-december-2026.md) · [티스토리](https://dongseodong.tistory.com/144)
