@@ -1,0 +1,332 @@
+<p>IMGMARK0</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">"마크다운 시대는 끝났습니다. 이제 AI의 결과물은 HTML로 받아야 합니다." 얼마 전 인스타그램 릴스에서 이런 내용을 봤습니다. Anthropic에서 Claude Code를 만드는 사람도 그렇게 한다는 설명이 붙어 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">정말 그런지 궁금해서 원문을 찾아 읽고, 같은 계획서를 네 가지 형식으로 만들어 비교했습니다. 왼쪽은 마크다운이고 오른쪽은 같은 내용을 담은 HTML입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span><b>원문은 "마크다운이 끝났다"고 하지 않았습니다.</b> 사람이 읽고 검토할 긴 문서에는 HTML이 낫다는 개인 의견입니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span><b>HTML은 토큰을 더 씁니다.</b> 같은 계획서가 마크다운은 1,006토큰, 디자인한 HTML은 2,870토큰으로 약 2.9배였습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span><b>읽는 대상에 맞춰 고르면 됩니다.</b> 원본은 마크다운으로 두고, 사람이 검토할 때만 HTML로 보는 방법도 있습니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 릴스의 주장과 원문은 무엇이 다를까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 마크다운과 HTML은 원래 역할이 다릅니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 같은 계획서를 네 가지 형식으로 만들어 봤습니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 사람은 어떤 화면을 더 좋아했을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. AI가 읽을 때는 어떤 형식이 좋을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. HTML이 특히 잘 맞는 일</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. HTML로 받을 때 불편한 점</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. 마크다운과 HTML을 함께 쓰는 방법</a></p>
+<p style="margin: 0 0 2px;"><a href="#s9" style="color: #2357d9; text-decoration: none;">9. 바로 써 볼 수 있는 프롬프트</a></p>
+<p style="margin: 0 0 2px;"><a href="#s10" style="color: #2357d9; text-decoration: none;">10. 상황별로 고르는 기준</a></p>
+<p style="margin: 0 0 2px;"><a href="#s11" style="color: #2357d9; text-decoration: none;">11. 용어 정리</a></p>
+<p style="margin: 0 0 2px;"><a href="#s12" style="color: #2357d9; text-decoration: none;">12. 자주 묻는 질문</a></p>
+</div>
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>릴스의 주장과 원문은 무엇이 다를까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> HTML을 추천한 것은 맞지만, 원문은 Anthropic의 공식 방침이 아니라 글쓴이의 개인 의견입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">원문은 Claude Code 팀의 Thariq Shihipar가 쓴 <a href="https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/" style="color: #2357d9;">Using Claude Code: The unreasonable effectiveness of HTML</a>입니다. Claude 공식 블로그에 2026년 5월 20일 자로 올라와 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">릴스에서 본 내용</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">원문에서 확인한 내용</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">마크다운은 끝났다</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">글쓴이가 거의 모든 작업에서 쓰지 않게 됐다는 경험담입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">HTML로 받아야 한다</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">자신은 HTML을 극단적으로 좋아하는 쪽일 것이라고 덧붙였습니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Anthropic 팀의 방식</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">글 끝에 개인 의견이라고 적혀 있습니다.</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">글쓴이가 HTML로 바꾼 가장 큰 이유는 <b>읽지 않게 되기 때문</b>입니다. 100줄이 넘는 마크다운 파일은 본인도 잘 읽지 않고, 회사 동료에게 읽게 하기는 더 어렵다고 했습니다. AI가 맡는 일이 커지면서 계획서도 길어졌는데, 사람이 읽지 않으면 AI가 어떤 결정을 했는지 모른 채 넘어가게 됩니다.</p>
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>마크다운과 HTML은 원래 역할이 다릅니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 마크다운은 사람이 글을 쉽게 쓰려고 만든 형식이고, HTML은 웹 브라우저가 화면을 보여 줄 때 읽는 형식입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">같은 내용을 두 형식으로 쓰면 이렇습니다. 마크다운은 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">##</code>이나 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">**</code> 같은 기호로 제목과 굵은 글씨를 표시합니다. HTML은 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">&lt;h2&gt;</code>처럼 꺾쇠로 감싼 이름표를 붙입니다. 이 이름표를 <b>태그</b>라고 부릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 마크다운</p>
+<pre id="code_1798207524618" class="markdown" data-ke-language="markdown" data-ke-type="codeblock"><code>## 해결 방법
+**추천은 B입니다.** 주말이 끼는 예약 문제를 해결합니다.</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ HTML</p>
+<pre id="code_1798207524619" class="html" data-ke-language="html" data-ke-type="codeblock"><code>&lt;h2&gt;해결 방법&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;추천은 B입니다.&lt;/strong&gt; 주말이 끼는 예약 문제를 해결합니다.&lt;/p&gt;</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">마크다운을 만든 존 그루버도 처음부터 둘을 구분했습니다. <a href="https://daringfireball.net/projects/markdown/syntax" style="color: #2357d9;">마크다운 문법 설명서</a>에는 마크다운이 HTML을 대체하는 형식이 아니라는 설명과 함께 이런 문장이 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<blockquote style="margin: 28px 0; padding: 4px 0 4px 20px; border-left: 4px solid #2357d9; font-size: 18px; font-weight: bold; line-height: 1.6;">"HTML은 발행을 위한 형식이고, 마크다운은 글을 쓰기 위한 형식입니다."</blockquote>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">AI는 왜 마크다운으로 답하게 됐을까</h3>
+<p>IMGMARK2</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">개발자 Simon Willison은 <a href="https://simonwillison.net/2026/May/8/unreasonable-effectiveness-of-html/" style="color: #2357d9;">자신의 블로그</a>에서 GPT-4 시절부터 결과물을 마크다운으로 받아 왔다고 설명했습니다. 당시에는 AI가 한 번에 다룰 수 있는 양이 8,192토큰이어서 짧은 형식이 크게 유리했습니다. <b>토큰</b>은 AI가 글을 읽고 쓸 때 나누는 단위입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">지금은 100만 토큰을 다루는 모델도 있습니다. 형식 때문에 토큰이 조금 늘어도 예전만큼 부담스럽지 않게 된 것이 HTML을 다시 보게 된 배경입니다.</p>
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>같은 계획서를 네 가지 형식으로 만들어 봤습니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> HTML은 마크다운보다 토큰을 1.6배에서 3.4배 썼습니다. 늘어난 양의 상당 부분은 내용이 아니라 디자인 코드였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">동네 서점 앱의 예약 기능을 고치는 가상의 계획서를 준비했습니다. 문제 설명, 해결 방법 비교, 일정, 위험, 할 일이 들어간 86줄짜리 문서입니다. 마크다운 원본을 먼저 만들고, 같은 내용을 세 가지 HTML로 옮겼습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<ul style="margin: 0 0 16px; padding-left: 22px; line-height: 1.85;"><li><b>태그만 붙인 HTML:</b> 변환 프로그램으로 태그만 바꿨습니다.</li><li><b>디자인한 HTML:</b> 표를 색 막대와 일정표로 바꾸고 카드로 정리했습니다.</li><li><b>조작하는 HTML:</b> 여기에 메뉴, 숫자를 바꾸는 막대, 복사 버튼을 더했습니다.</li></ul>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-mh-view" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe; color: #1b1f27;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #be185d; font-weight: bold;">직접 해 보기 · 같은 내용을 네 형식으로 보기</div>
+<div style="margin: 0 0 14px; font-size: 17px; font-weight: bold; color: #1b1f27;">예약 결과 표가 형식에 따라 어떻게 보일까요?</div>
+<div class="sd-static" style="color: #1b1f27; line-height: 1.7;">마크다운은 기호로 칸을 나눈 글자로 보이고, 디자인한 HTML은 비율을 색 막대로 보여 줍니다. 조작하는 HTML에는 날짜를 바꾸면 필요한 보관 칸을 다시 계산하는 막대가 있습니다.</div>
+<div style="margin: 12px 0 0; font-size: 13px; color: #5b6474; line-height: 1.6;">토큰 수는 이 표 하나가 아니라 계획서 전체를 센 값입니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-mh-view');if(!box)return;var st=box.querySelector('.sd-static'),w=document.createElement('div');w.style.color='#1b1f27';
+var BT='padding:9px 13px;border:2px solid #1b1f27;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit;margin:0 6px 8px 0;';
+function on(b,v){b.setAttribute('aria-pressed',v);b.style.cssText=BT+(v?'background:#2357d9;color:#ffffff;border-color:#2357d9':'background:#ffffff;color:#1b1f27')}
+function copy(t,b){function ok(){b.textContent='복사했습니다';setTimeout(function(){b.textContent=b.dataset.t},1500)}function old(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();if(r)ok();else b.textContent='아래 글을 직접 복사해 주세요'}if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,old);else old()}
+var R=[['수령 완료',780,65,'#2357d9'],['자동 취소',276,23,'#d64545'],['고객 취소',96,8,'#8b95a1'],['재고 없음',48,4,'#c3c9d2']];
+var T=[['마크다운',1006],['태그만',1632],['디자인',2870],['조작 가능',3467]];
+w.innerHTML='<div class="n"></div><div class="o" style="background:#ffffff;border:1px solid #e3e6eb;border-radius:10px;padding:16px;min-height:190px;line-height:1.7;overflow-x:auto"></div><div style="display:flex;align-items:center;margin:12px 0 0"><div style="flex:1;height:14px;background:#eef1f5;border-radius:7px;overflow:hidden"><div class="b" style="height:14px;background:#e8890c;transition:width .3s"></div></div><div class="k" aria-live="polite" style="width:150px;text-align:right;font-size:14px;font-weight:bold"></div></div>';
+box.insertBefore(w,st);st.style.display='none';var o=w.querySelector('.o');
+var bar='<div style="display:flex;height:40px;border-radius:8px;overflow:hidden;margin:4px 0 12px">'+R.map(function(r){return '<div style="width:'+r[2]+'%;background:'+r[3]+';color:#ffffff;font-weight:bold;text-align:center;line-height:40px;font-size:14px">'+(r[2]>5?r[2]+'%':'')+'</div>'}).join('')+'</div><div style="font-size:14px">'+R.map(function(r){return '<span style="display:inline-block;margin-right:16px"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:'+r[3]+'"></span>'+r[0]+' '+r[1]+'건</span>'}).join('')+'</div>';
+var B=T.map(function(t,k){var b=document.createElement('button');b.type='button';b.textContent=t[0];b.onclick=function(){go(k)};w.querySelector('.n').appendChild(b);return b});
+function go(i){B.forEach(function(b,k){on(b,k===i)});
+if(i===0)o.innerHTML='<div style="font-family:monospace;font-size:14px;white-space:pre;line-height:1.8">| 결과 | 건수 | 비율 |\n| --- | ---: | ---: |\n'+R.map(function(r){return '| '+r[0]+' | '+r[1]+' | '+r[2]+'% |'}).join('\n')+'</div>';
+if(i===1)o.innerHTML='<div style="font-family:serif;font-size:15px;line-height:1.5"><b>결과 건수 비율</b>'+R.map(function(r){return '<div>'+r[0]+' '+r[1]+' '+r[2]+'%</div>'}).join('')+'</div>';
+if(i===2)o.innerHTML=bar;
+if(i===3){o.innerHTML=bar+'<label style="display:block;margin:18px 0 0;font-size:15px">예약하고 <b class="d"></b>일 뒤까지 받을 수 있게 하기<input type="range" min="1" max="7" value="3" style="display:block;width:100%;margin:8px 0;accent-color:#2357d9"></label><div style="font-size:15px">하루 43건 × <span class="d"></span>일 = 최대 <b class="r" style="font-size:22px;color:#2357d9"></b></div>';var s=o.querySelector('input');s.oninput=function(){o.querySelectorAll('.d').forEach(function(e){e.textContent=s.value});o.querySelector('.r').textContent=43*s.value+'칸'};s.oninput()}
+w.querySelector('.b').style.width=T[i][1]/3467*100+'%';w.querySelector('.k').textContent=T[i][1].toLocaleString()+'토큰'}
+go(0);
+})();</script>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">제목 한 줄에서도 차이가 납니다</h3>
+<p>IMGMARK3</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">제목 한 줄은 마크다운으로 3토큰이었고, HTML 태그를 붙이면 10토큰이었습니다. 디자인에 쓰는 이름까지 붙이면 18토큰으로 늘었습니다. 이런 차이가 문서 전체에 쌓입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">디자인한 HTML 2,870토큰 가운데 1,008토큰이 색, 간격, 글자 크기를 정하는 <b>CSS</b>였습니다. 문서의 내용과 관계없이 들어가는 양이므로, 문서가 길어질수록 차지하는 비율은 작아집니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">토큰이 늘면 기다리는 시간도 늘어납니다</h3>
+<p>IMGMARK5</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">AI는 토큰을 차례대로 씁니다. 1초에 50토큰을 쓴다고 가정하면 마크다운은 약 20초, 디자인한 HTML은 약 57초가 걸립니다. 실제 속도는 모델과 접속 상황에 따라 다르지만 비율은 토큰 수를 따라갑니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">숫자를 읽을 때 주의할 점</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">토큰은 OpenAI가 공개한 계산 방식인 o200k_base로 셌습니다. Claude나 Gemini는 글을 나누는 방식이 달라 숫자도 달라집니다. 디자인을 얼마나 넣느냐에 따라서도 배수가 바뀝니다. 계획서와 코드는 <a href="https://github.com/devSeodong/blog-labs/tree/main/ai/markdown-vs-html" style="color: #2357d9;">깃허브 blog-labs</a>에서 볼 수 있습니다.</p>
+</div>
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>사람은 어떤 화면을 더 좋아했을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> Google 연구에서는 사람들이 AI의 마크다운 답변보다 AI가 만든 HTML 화면을 훨씬 자주 골랐습니다. 다만 만드는 데 걸리는 시간은 평가에서 뺐습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">Google Research는 2026년 <a href="https://arxiv.org/abs/2604.09577" style="color: #2357d9;">Generative UI: LLMs are Effective UI Generators</a>라는 논문을 공개했습니다. 질문을 받은 AI가 글 대신 작은 웹페이지를 만들어 답하게 한 연구입니다. 평가자에게 같은 질문의 답변 두 개를 나란히 보여 주고 어느 쪽이 나은지 고르게 했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK6</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">질문 종류</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">마크다운보다 HTML 화면을 고른 비율</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">LMArena에서 뽑은 질문</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">82.8%</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">정보를 찾는 질문</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">90.5%</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">LMArena는 사람들이 여러 AI의 답변을 비교하고 투표하는 사이트입니다. 전문가가 직접 만든 페이지는 AI가 만든 화면보다 더 높은 점수를 받았습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">이 결과를 그대로 적용하기 어려운 이유</h3>
+<ul style="margin: 0 0 16px; padding-left: 22px; line-height: 1.85;"><li><b>기다린 시간이 빠졌습니다.</b> 화면을 만드는 데 1~2분이 걸리기도 하지만, 평가자에게는 미리 만들어 둔 결과를 보여 줬습니다.</li><li><b>업무 문서를 비교한 연구가 아닙니다.</b> 계획서나 코드 리뷰가 아니라 일반적인 질문의 답변을 평가했습니다.</li><li><b>모델에 따라 품질이 다릅니다.</b> 화면에 오류가 난 비율이 Gemini 2.0 Flash는 29%였지만 Gemini 2.5 Pro와 Gemini 3는 0%였습니다.</li></ul>
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>AI가 읽을 때는 어떤 형식이 좋을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 웹페이지처럼 디자인 코드가 많은 HTML은 마크다운으로 바꾸면 토큰이 크게 줄어듭니다. 하지만 AI가 언제나 마크다운을 더 정확하게 읽는 것은 아닙니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">토큰은 마크다운이 적게 씁니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">Cloudflare는 2026년 2월 <a href="https://blog.cloudflare.com/ko-kr/markdown-for-agents/" style="color: #2357d9;">Markdown for Agents</a>를 발표했습니다. AI가 웹페이지를 요청하면 HTML을 마크다운으로 바꿔 보내는 기능입니다. 발표 글 자체를 예로 들면 HTML은 16,180토큰, 마크다운은 3,150토큰이었습니다. 약 80%가 줄어든 셈입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글에는 Claude Code가 이미 마크다운을 달라고 요청하고 있다는 설명도 있습니다. 결과물을 HTML로 보여 주자는 도구도 웹페이지를 읽을 때는 마크다운을 먼저 요청합니다. 읽는 쪽이 AI인지 사람인지에 따라 맞는 형식이 다르기 때문입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">표는 HTML을 더 잘 읽은 실험도 있습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">Microsoft 연구진이 참여한 논문 <a href="https://arxiv.org/abs/2305.13062" style="color: #2357d9;">Table Meets LLM</a>은 같은 표를 여러 형식으로 AI에게 주고, 칸을 찾거나 합쳐진 칸을 알아보는 문제 7종류를 풀게 했습니다. 아래는 논문의 문제별 정확도를 제가 평균 낸 값입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">모델</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">마크다운 표</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">HTML 표</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">GPT-3.5</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">54.7%</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">62.4%</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">GPT-4</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">71.8%</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">73.6%</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 모델 모두 HTML이 높았지만 GPT-4에서는 차이가 1.8%p로 줄었습니다. 2023년에 처음 나온 논문이고 모델도 오래됐으므로, 요즘 모델에서도 같은 차이가 난다고 볼 수는 없습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">불필요한 코드를 빼는 것이 먼저입니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">웹 학회 TheWebConf 2025에 실린 <a href="https://arxiv.org/abs/2411.02959" style="color: #2357d9;">HtmlRAG</a> 논문은 실제 웹페이지가 평균 8만 토큰이 넘고, 그중 90% 이상이 디자인 코드나 주석처럼 답을 찾는 데 필요 없는 내용이라고 밝혔습니다. 정리하지 않은 HTML을 그대로 준 경우에는 정답률이 마크다운이나 일반 텍스트보다 낮았습니다. 불필요한 부분을 정리한 HTML은 비슷하거나 더 높은 경우가 많았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">세 자료를 함께 보면</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">AI에게 읽힐 때는 태그가 있느냐보다 <b>내용과 상관없는 코드가 얼마나 섞였느냐</b>가 중요합니다. 디자인이 들어간 보고서 HTML을 다음 AI에게 그대로 넘기면 색과 간격을 정하는 코드까지 함께 읽게 됩니다.</p>
+</div>
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>HTML이 특히 잘 맞는 일</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 여러 안을 나란히 비교하거나, 그림으로 봐야 이해되거나, 사람이 직접 조작하면서 결정할 때 잘 맞습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">Anthropic은 원문과 함께 쓸 수 있는 <a href="https://github.com/anthropics/html-effectiveness" style="color: #2357d9;">HTML 예시 20개</a>를 깃허브에 공개했습니다. 설치 없이 파일을 열면 바로 볼 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK7</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">움직여 보고 결정하기</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">글로는 전달하기 어려운 취향도 있습니다. "버튼이 조금 더 부드럽게 커지면 좋겠다"는 말만으로는 AI가 0.3초를 원하는지 0.6초를 원하는지 알 수 없습니다. 원문은 이럴 때 조절 막대가 있는 HTML을 만들어 달라고 하라고 권합니다. 마음에 드는 값을 찾은 뒤 복사해서 다시 AI에게 주는 방식입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-mh-tune" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe; color: #1b1f27;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #be185d; font-weight: bold;">직접 해 보기 · 눈으로 고르고 프롬프트로 복사하기</div>
+<div style="margin: 0 0 14px; font-size: 17px; font-weight: bold; color: #1b1f27;">버튼 움직임을 직접 맞춰 보세요</div>
+<div class="sd-static" style="color: #1b1f27; line-height: 1.7;">움직이는 시간, 커지는 정도, 색을 고르면 그 값이 들어간 프롬프트가 만들어집니다. 복사해서 AI에게 붙여 넣으면 됩니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-mh-tune');if(!box)return;var st=box.querySelector('.sd-static'),w=document.createElement('div');w.style.color='#1b1f27';
+var BT='padding:9px 13px;border:2px solid #1b1f27;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit;margin:0 6px 8px 0;';
+function on(b,v){b.setAttribute('aria-pressed',v);b.style.cssText=BT+(v?'background:#2357d9;color:#ffffff;border-color:#2357d9':'background:#ffffff;color:#1b1f27')}
+function copy(t,b){function ok(){b.textContent='복사했습니다';setTimeout(function(){b.textContent=b.dataset.t},1500)}function old(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();if(r)ok();else b.textContent='아래 글을 직접 복사해 주세요'}if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,old);else old()}
+var C=[['보라','#7c3aed'],['초록','#0f9d6b'],['주황','#e8890c']],c=0;
+function row(l,k,a,b,v,s){return '<label style="display:block;margin:0 0 12px;font-size:15px">'+l+' <b class="v'+k+'"></b><input class="r'+k+'" type="range" min="'+a+'" max="'+b+'" value="'+v+'" step="'+s+'" style="display:block;width:100%;margin:6px 0 0;accent-color:#2357d9"></label>'}
+w.innerHTML='<div style="background:#f0f2f7;border-radius:10px;height:130px;display:flex;align-items:center;justify-content:center;margin:0 0 16px;overflow:hidden"><button type="button" class="t" style="border:0;color:#ffffff;background:#1b1f27;font:bold 17px sans-serif;padding:14px 30px;border-radius:10px;cursor:pointer">주문하기</button></div>'+row('움직이는 시간',1,100,1000,300,50)+row('커지는 정도',2,100,140,112,2)+'<div style="font-size:15px;margin:0 0 6px">누른 뒤 색</div><div class="c"></div><div class="p" style="background:#0f1b33;color:#e6edf7;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.7;margin:6px 0 12px"></div><button type="button" class="y" data-t="프롬프트로 복사" style="padding:10px 16px;border:0;border-radius:8px;background:#2357d9;color:#ffffff;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit">프롬프트로 복사</button>';
+box.insertBefore(w,st);st.style.display='none';var q=function(s){return w.querySelector(s)},t=q('.t'),tm;
+var B=C.map(function(v,k){var b=document.createElement('button');b.type='button';b.textContent=v[0];b.onclick=function(){c=k;up();play()};q('.c').appendChild(b);return b});
+function up(){var a=q('.r1').value,s=q('.r2').value;q('.v1').textContent=a/1000+'초';q('.v2').textContent=s+'%';B.forEach(function(b,k){on(b,k===c)});q('.p').textContent='주문하기 버튼을 누르면 '+a/1000+'초 동안 '+s+'% 크기로 커졌다가 돌아오고, 배경색은 '+C[c][0]+'('+C[c][1]+')으로 바뀌게 해 주세요.'}
+function play(){clearTimeout(tm);var a=+q('.r1').value;t.style.transition='all '+a/2+'ms ease-out';t.style.transform='scale('+q('.r2').value/100+')';t.style.background=C[c][1];tm=setTimeout(function(){t.style.transform='scale(1)';tm=setTimeout(function(){t.style.background='#1b1f27'},a/2+700)},a/2)}
+t.onclick=play;q('.r1').oninput=q('.r2').oninput=up;q('.r1').onchange=q('.r2').onchange=play;q('.y').onclick=function(){copy(q('.p').textContent,this)};up();
+})();</script>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">순서를 정하고 다시 마크다운으로 돌려주기</h3>
+<p>IMGMARK8</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">업무 카드를 옮겨 우선순위를 정하는 예시입니다. 버튼을 누르면 정리한 순서가 <b>마크다운으로</b> 복사됩니다. 사람은 HTML 화면에서 결정하고, AI는 마크다운으로 그 결정을 받습니다. HTML을 추천하는 글의 예시 안에서도 두 형식을 함께 쓰고 있는 셈입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">공식 예시에서 가장 많이 차지한 것은 디자인 코드</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">예시 20개의 토큰을 모두 세어 보니 103,382개였습니다. 이 중 CSS가 45,977개로 44%를 차지했습니다. 문서형 예시 두 개는 글만 마크다운으로 뽑아 비교했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">예시</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">HTML</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">글만 뽑은 마크다운</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">장애 보고서</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">4,627토큰</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">739토큰</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">PR 설명</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">6,867토큰</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1,453토큰</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">장애 보고서는 6.3배, PR 설명은 4.7배 차이입니다. <b>PR</b>은 고친 코드를 합치기 전에 동료에게 검토를 요청하는 글입니다. 마크다운으로 옮기면 색 구분과 배치가 사라지므로 두 결과가 똑같이 읽기 좋다는 뜻은 아닙니다.</p>
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>HTML로 받을 때 불편한 점</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 비용과 시간이 더 들고, Git에서 바뀐 내용을 읽기 어렵고, 깃허브 PR 설명에는 디자인을 넣을 수 없습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">바뀐 내용을 확인하기 어렵습니다</h3>
+<p>IMGMARK9</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">계획서에서 시범 운영 시작일을 하루 앞당겨 봤습니다. 마크다운에서는 14일이 13일로 바뀐 것이 바로 보입니다. HTML 일정표에서는 막대의 시작 위치인 12가 11로 바뀝니다. 고친 줄은 똑같이 한 줄이지만, HTML 쪽은 화면을 열어 봐야 무엇이 달라졌는지 알 수 있습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">깃허브 PR 설명에는 그대로 붙일 수 없습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">릴스에서는 PR 설명도 HTML로 쓰라고 했습니다. 하지만 깃허브는 문서를 보여 줄 때 스크립트와 디자인 코드를 <a href="https://github.com/github/markup" style="color: #2357d9;">보안을 위해 제거</a>합니다. HTML로 만든 설명은 따로 올려 두고 PR에는 링크를 붙여야 합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">HTML은 실행되는 파일이기도 합니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">마크다운은 글자지만 HTML에는 프로그램이 들어갈 수 있습니다. 출처를 모르는 HTML 파일을 여는 것은 모르는 웹페이지를 여는 것과 같습니다. AI에게 만들어 달라고 할 때도 외부 파일을 불러오지 않게 하면 확인할 범위가 줄어듭니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">Claude Code에는 결과물을 웹페이지로 만들어 링크로 여는 <a href="https://code.claude.com/docs/en/artifacts" style="color: #2357d9;">아티팩트</a> 기능이 있습니다. 이 페이지는 허용된 곳 외에는 외부 연결이 막혀 있고, 공유하기 전에는 만든 사람만 볼 수 있습니다. 공식 문서도 디자인이 들어간 페이지는 같은 내용의 글보다 토큰을 더 쓴다고 안내합니다.</p>
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">8</span>마크다운과 HTML을 함께 쓰는 방법</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 내용은 마크다운 파일 하나로 관리하고, 사람이 볼 때만 디자인을 입혀 HTML로 바꾸면 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK10</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">디자인 코드를 AI가 매번 새로 쓸 필요는 없습니다. 한 번 만든 디자인을 템플릿으로 저장해 두고, AI가 쓴 마크다운을 그 안에 넣으면 됩니다. 이번 실험에서는 AI가 1,006토큰만 쓰고도 목차와 표 디자인이 있는 화면이 나왔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK11</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ render.js의 핵심 부분</p>
+<pre id="code_1798207524620" class="javascript" data-ke-language="javascript" data-ke-type="codeblock"><code>import fs from "node:fs";
+import { marked } from "marked"; // 마크다운을 HTML로 바꾸는 라이브러리
+
+const md = fs.readFileSync("plan.md", "utf8");
+const template = fs.readFileSync("template.html", "utf8"); // 미리 만든 디자인
+
+// 템플릿의 {{body}} 자리에 변환한 내용을 넣습니다
+fs.writeFileSync("plan.html", template.replace("{{body}}", () =&gt; marked.parse(md)));</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 방법으로는 표가 저절로 그래프로 바뀌지 않습니다. 그림이나 조작 기능이 꼭 필요한 문서만 AI에게 HTML로 만들어 달라고 하면 됩니다. 저도 블로그 글을 쓸 때 간단한 표시로 원고를 쓰고 프로그램으로 디자인을 입힙니다. 지난번에 올린 <a href="https://dongseodong.tistory.com/168" style="color: #2357d9;">에이전트 결혼식 후속편</a>은 원고가 7,017토큰이었고 변환한 HTML은 17,774토큰이었습니다.</p>
+<h2 id="s9" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">9</span>바로 써 볼 수 있는 프롬프트</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> "HTML로 만들어 줘"라고만 해도 되지만, 무엇을 판단할 문서인지 함께 적으면 원하는 화면에 가까워집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 1. 여러 안을 비교할 때</p>
+<pre id="code_1798207524621" class="text" data-ke-language="text" data-ke-type="codeblock"><code>설정 화면을 어떻게 바꿀지 아직 정하지 못했습니다.
+서로 확실히 다른 안 4개를 만들어 HTML 파일 하나에 나란히 보여 주세요.
+각 안 아래에는 좋은 점과 포기해야 하는 점을 한 줄씩 적어 주세요.</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 2. 긴 계획서를 검토할 때</p>
+<pre id="code_1798207524622" class="text" data-ke-language="text" data-ke-type="codeblock"><code>구현 계획을 plan.md에 쓰고, 제가 검토할 plan.html도 만들어 주세요.
+- 맨 위에 결론과 제가 결정해야 할 것을 먼저 보여 주세요.
+- 일정은 막대, 데이터 흐름은 그림으로 보여 주세요.
+- 외부 스크립트와 외부 이미지 없이 파일 하나로 열리게 해 주세요.
+- 내용을 고칠 때는 plan.md를 먼저 고쳐 주세요.</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 3. 직접 조작해서 정할 때</p>
+<pre id="code_1798207524623" class="text" data-ke-language="text" data-ke-type="codeblock"><code>할 일 목록을 카드로 만들어 지금, 다음, 나중 칸으로 옮길 수 있게 해 주세요.
+다 정리하면 결과를 마크다운으로 복사하는 버튼도 넣어 주세요.</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">매번 적기 번거롭다면 Claude Code가 작업을 시작할 때 읽는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">CLAUDE.md</code> 파일에 기준을 적어 둘 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ CLAUDE.md 예시</p>
+<pre id="code_1798207524624" class="markdown" data-ke-language="markdown" data-ke-type="codeblock"><code>## 결과물 형식
+- 짧은 답변과 Git에 저장할 문서는 마크다운으로 쓴다.
+- 여러 안의 비교, 일정, 구조 설명은 HTML 파일 하나로 만든다.
+- HTML을 만들 때는 외부 파일을 불러오지 않는다.
+- 다른 에이전트에게 넘길 내용은 마크다운으로 정리한다.</code></pre>
+<h2 id="s10" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">10</span>상황별로 고르는 기준</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 누가 읽을지, 비교할 내용이 많은지, 계속 고칠 문서인지를 보면 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-mh-pick" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe; color: #1b1f27;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #be185d; font-weight: bold;">직접 해 보기 · 어떤 형식으로 받을지 고르기</div>
+<div style="margin: 0 0 14px; font-size: 17px; font-weight: bold; color: #1b1f27;">지금 받으려는 문서는 어떤 문서인가요?</div>
+<div class="sd-static" style="color: #1b1f27; line-height: 1.7;">다른 AI가 이어서 읽거나 Git에서 자주 고치는 문서는 마크다운, 사람이 비교하고 판단할 긴 문서는 HTML, 둘 다라면 마크다운 원본에 HTML 화면을 더하는 방법이 맞습니다.</div>
+<div style="margin: 12px 0 0; font-size: 13px; color: #5b6474; line-height: 1.6;">제가 이 글에서 정리한 기준으로 만든 간단한 도구입니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-mh-pick');if(!box)return;var st=box.querySelector('.sd-static'),w=document.createElement('div');w.style.color='#1b1f27';
+var BT='padding:9px 13px;border:2px solid #1b1f27;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit;margin:0 6px 8px 0;';
+function on(b,v){b.setAttribute('aria-pressed',v);b.style.cssText=BT+(v?'background:#2357d9;color:#ffffff;border-color:#2357d9':'background:#ffffff;color:#1b1f27')}
+function copy(t,b){function ok(){b.textContent='복사했습니다';setTimeout(function(){b.textContent=b.dataset.t},1500)}function old(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();if(r)ok();else b.textContent='아래 글을 직접 복사해 주세요'}if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,old);else old()}
+var Q=[['누가 읽나요?',['사람이 한 번 검토','AI가 이어서 작업','둘 다']],['길이와 내용은요?',['짧은 글','긴 글','비교, 일정, 그림']],['앞으로 자주 고치나요?',['거의 안 고침','Git에서 계속 고침']]],A=[0,2,0];
+w.innerHTML='<div class="n"></div><div class="o" aria-live="polite" style="border-top:1px solid #e3e6eb;padding:14px 0 0;margin:6px 0 0;line-height:1.75;font-size:15px"></div>';box.insertBefore(w,st);st.style.display='none';
+var G=Q.map(function(q,i){var d=document.createElement('div');d.innerHTML='<div style="font-size:15px;margin:4px 0 6px">'+q[0]+'</div>';w.querySelector('.n').appendChild(d);return q[1].map(function(x,k){var b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=function(){A[i]=k;go()};d.appendChild(b);return b})});
+function go(){G.forEach(function(g,i){g.forEach(function(b,k){on(b,A[i]===k)})});var r,h=A[0]!==1&&A[1]>0;
+if(A[0]===1||!h)r=['마크다운',A[0]===1?'다음 AI가 다시 읽을 문서이므로 디자인 코드가 없는 쪽이 토큰을 적게 씁니다.':'짧은 글은 마크다운으로도 한눈에 읽힙니다.','결과를 마크다운으로 간단히 정리해 주세요.'];
+else if(A[0]===2||A[2]===1)r=['마크다운 원본 + HTML 화면','고치는 파일은 마크다운 하나로 두고, 검토할 때만 HTML로 바꿔 봅니다.','plan.md를 원본으로 작성하고, 검토용 plan.html을 따로 만들어 주세요. 내용을 고칠 때는 plan.md를 먼저 고쳐 주세요.'];
+else r=['HTML',A[1]===2?'비교표, 일정 막대, 그림을 한 화면에 놓고 판단할 수 있습니다.':'목차와 접기를 넣어 필요한 부분부터 읽을 수 있습니다.','외부 파일 없이 열리는 HTML 파일 하나로 만들어 주세요. 결론을 맨 위에 두고 '+(A[1]===2?'비교와 일정은 그림으로 보여 주세요.':'목차를 넣어 주세요.')];
+w.querySelector('.o').innerHTML='<div style="font-size:20px;font-weight:bold;color:#2357d9">'+r[0]+'</div><div>'+r[1]+'</div><div style="background:#0f1b33;color:#e6edf7;border-radius:10px;padding:12px 16px;margin:10px 0 0;font-size:14px">'+r[2]+'</div>'}
+go();
+})();</script>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">상황</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">맞는 형식</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">짧은 답변, 메모</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">마크다운</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">README, 규칙 문서</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">마크다운</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">다음 AI에게 넘길 자료</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">마크다운</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">디자인 시안 비교</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">HTML</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">구조도와 일정 검토</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">HTML</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">계속 고치는 긴 계획서</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">마크다운 원본 + HTML 화면</td></tr>
+</table>
+</div>
+<h2 id="s11" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">11</span>용어 정리</h2>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">용어</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">뜻</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">마크다운</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">기호 몇 개로 제목, 목록, 강조를 표시하는 글쓰기 형식입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">HTML</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">웹 브라우저가 읽어 화면으로 보여 주는 문서 형식입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">CSS</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">HTML의 색, 간격, 배치를 정하는 디자인 코드입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">토큰</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">AI가 글을 읽고 쓸 때 나누는 단위입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">생성형 UI</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">AI가 답변 내용에 맞는 화면을 그때그때 만들어 주는 방식입니다.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">아티팩트</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">Claude가 만든 결과물을 따로 열어 볼 수 있게 한 페이지입니다.</td></tr>
+</table>
+</div>
+<h2 id="s12" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">12</span>자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Anthropic이 마크다운 대신 HTML을 쓰라고 공식 발표했나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">아닙니다. Claude Code 팀의 Thariq Shihipar가 Claude 공식 블로그에 쓴 글이며, 글 끝에 개인 의견이라고 적혀 있습니다. 게시일은 2026년 5월 20일입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">HTML은 마크다운보다 토큰을 얼마나 더 쓰나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">디자인의 양에 따라 다릅니다. 이 글의 실험에서는 같은 계획서가 마크다운 1,006토큰, 태그만 붙인 HTML 1,632토큰, 디자인한 HTML 2,870토큰, 조작 기능까지 넣은 HTML 3,467토큰이었습니다. OpenAI의 o200k_base로 센 값입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">CLAUDE.md나 README도 HTML로 바꿔야 하나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">바꾸지 않아도 됩니다. AI가 반복해서 읽거나 Git에서 자주 고치는 문서는 토큰이 적고 바뀐 내용이 잘 보이는 마크다운이 편합니다. HTML은 사람이 비교하고 검토할 결과물에 쓰면 좋습니다.</p>
+<h2 id="more" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">정리</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;">릴스의 방향은 맞았지만 "마크다운은 끝났다"는 말은 과장이었습니다. 실험해 보니 HTML은 토큰을 최대 3.4배 썼고, 대신 비교와 일정을 그림으로 보고 숫자까지 바꿔 볼 수 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">저는 앞으로 <b>AI가 다시 읽을 내용은 마크다운으로, 제가 보고 결정할 내용은 HTML로</b> 받으려고 합니다. 원문이 강조한 것도 결국 형식보다 사람이 AI의 결과물을 끝까지 읽고 판단하는 일이었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">함께 읽으면 좋은 글</p>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/118" style="color: #2357d9;">LLM 뚜껑 열기 ④ - 같은 AI인데 왜 답변이 다를까?</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">질문을 어떻게 쓰느냐에 따라 답이 달라지는 이유를 정리한 글</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/120" style="color: #2357d9;">AI에게 일 잘 시키는 프롬프트 쓰는 법</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">바로 쓸 수 있는 프롬프트 작성법을 정리한 글</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/131" style="color: #2357d9;">LLM 뚜껑 열기 ⑥ - 왜 어제 한 말을 기억 못할까?</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">컨텍스트 윈도우와 AI가 대화를 기억하는 방법을 설명한 글</p></div>
+</div>
+<h2 id="refs" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 링크</h2>
+<div style="margin: 8px 0 0;">
+<a href="https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Claude 블로그 원문 (Thariq Shihipar) ↗</a>
+<a href="https://github.com/anthropics/html-effectiveness" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Anthropic HTML 예시 20개 ↗</a>
+<a href="https://code.claude.com/docs/en/artifacts" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Claude Code 아티팩트 문서 ↗</a>
+<a href="https://arxiv.org/abs/2604.09577" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Generative UI 논문 (Google Research) ↗</a>
+<a href="https://arxiv.org/abs/2305.13062" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Table Meets LLM 논문 ↗</a>
+<a href="https://arxiv.org/abs/2411.02959" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">HtmlRAG 논문 ↗</a>
+<a href="https://blog.cloudflare.com/ko-kr/markdown-for-agents/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Cloudflare Markdown for Agents ↗</a>
+<a href="https://daringfireball.net/projects/markdown/syntax" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">마크다운 문법 설명서 (John Gruber) ↗</a>
+<a href="https://simonwillison.net/2026/May/8/unreasonable-effectiveness-of-html/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Simon Willison의 글 ↗</a>
+<a href="https://github.com/github/markup" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">깃허브의 문서 표시 방식 ↗</a>
+</div>

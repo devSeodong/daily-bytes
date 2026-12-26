@@ -1,0 +1,48 @@
+{
+ "title": "마크다운 시대는 정말 끝났을까? AI 결과물을 HTML로 받아 비교해 봤습니다 (Claude Code)",
+ "tags": [
+  "마크다운",
+  "HTML",
+  "ClaudeCode",
+  "AI에이전트",
+  "바이브코딩",
+  "토큰",
+  "프롬프트",
+  "생성형UI",
+  "아티팩트",
+  "AI활용법"
+ ],
+ "category": "AI 심화",
+ "visibility": "public",
+ "slug": "markdown-vs-html-ai-agent-output",
+ "n": 11,
+ "files": [
+  "0.png",
+  "1.gif",
+  "2.png",
+  "3.png",
+  "4.png",
+  "5.gif",
+  "6.png",
+  "7.png",
+  "8.gif",
+  "9.png",
+  "10.png",
+  "11.png"
+ ],
+ "pairs": [],
+ "src_no": {
+  "1": "1",
+  "2": "2",
+  "3": "3",
+  "4": "4",
+  "5": "5",
+  "6": "7",
+  "7": "10",
+  "8": "6",
+  "9": "9",
+  "10": "8",
+  "11": "11"
+ },
+ "scripts": 3
+}
