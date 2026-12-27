@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-27 · [AI의 성격도 숫자 하나로 바꿀 수 있을까?](2026/12/2026-12-27-activation-steering.md) · [티스토리](https://dongseodong.tistory.com/173)
 - 2026-12-27 · [마크다운 시대는 정말 끝났을까? AI 결과물을 HTML로 받아 비교해 봤습니다 (Claude Code)](2026/12/2026-12-27-markdown-vs-html-ai-agent-output.md) · [티스토리](https://dongseodong.tistory.com/172)
 - 2026-12-26 · [스마트폰은 정말 듣고 있을까?](2026/12/2026-12-26-is-my-phone-listening-to-me.md) · [티스토리](https://dongseodong.tistory.com/169)
 - 2026-12-25 · [에이전트 결혼식 후속편, 공개된 노래와 아팠던 딸 (OpenAI EIM1 후속 보고서)](2026/12/2026-12-25-openai-eim1-agents-wedding-follow-up.md) · [티스토리](https://dongseodong.tistory.com/168)
