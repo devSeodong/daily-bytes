@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-114-7C5CFF) ![days](https://img.shields.io/badge/days-33-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--27-F59E0B)
+![posts](https://img.shields.io/badge/posts-115-7C5CFF) ![days](https://img.shields.io/badge/days-33-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--27-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -16,7 +16,7 @@
 | 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 12 |
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 12 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 16 |
-| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 19 |
+| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 20 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 15 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 22 |
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 18 |
@@ -26,6 +26,7 @@
 ### 2026-12-27
 
 - 🔬 **AI 심화** · [AI의 성격도 숫자 하나로 바꿀 수 있을까?](ai-deep/2026/12/2026-12-27-activation-steering.md) · [티스토리](https://dongseodong.tistory.com/173)
+- 🔬 **AI 심화** · [밑바닥부터 만들어보는 나만의 이미지 AI](ai-deep/2026/12/2026-12-27-ai-lab-01-tiny-cnn.md) · [티스토리](https://dongseodong.tistory.com/176)
 - 🔬 **AI 심화** · [마크다운 시대는 정말 끝났을까? AI 결과물을 HTML로 받아 비교해 봤습니다 (Claude Code)](ai-deep/2026/12/2026-12-27-markdown-vs-html-ai-agent-output.md) · [티스토리](https://dongseodong.tistory.com/172)
 - 🌱 **AI 입문** · [AI는 그림을 그리기 위해 먼저 그림을 망가뜨린다](ai-intro/2026/12/2026-12-27-generative-inside-01-diffusion.md) · [티스토리](https://dongseodong.tistory.com/175)
 - 💻 **Computer Science** · [[쿠버네티스 뚜껑 열기 01] 서버 한 대에 프로그램 여러 개를 실행하면 안 될까?](cs/2026/12/2026-12-27-k8s-inside-01-one-server.md) · [티스토리](https://dongseodong.tistory.com/174)
