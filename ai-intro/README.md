@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-27 · [AI는 그림을 그리기 위해 먼저 그림을 망가뜨린다](2026/12/2026-12-27-generative-inside-01-diffusion.md) · [티스토리](https://dongseodong.tistory.com/175)
 - 2026-12-22 · [AI는 이제 질문을 기다리지 않는다 (Dots, Skydive, Duet, Muse 등 7종 비교)](2026/12/2026-12-22-agent-inside-01-proactive-agents.md) · [티스토리](https://dongseodong.tistory.com/159)
 - 2026-12-22 · [말만 하던 AI는 어떻게 행동하게 됐을까?](2026/12/2026-12-22-llm-inside-08-tool-use-mcp.md) · [티스토리](https://dongseodong.tistory.com/160)
 - 2026-12-20 · [AI에게 책 한 권을 읽히면 새로운 지식을 얻을까?](2026/12/2026-12-20-llm-inside-07-rag-embedding.md) · [티스토리](https://dongseodong.tistory.com/151)
