@@ -1,0 +1,316 @@
+<p>IMGMARK0</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">서버 한 대에서 여러 프로그램을 안전하게 나누는 방법으로 <b>가상머신</b>이 있습니다. 서버 안에 컴퓨터를 여러 대 만드는 기술이고, 지금도 클라우드의 바탕이 됩니다. 그런데 2013년에 <b>Docker</b>가 나왔고, 많은 회사가 프로그램을 컨테이너로 옮겼습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이미 잘 나누는 방법이 있었는데 왜 새 도구가 필요했을까요? 이 글에서는 같은 프로그램 세 개를 가상머신과 컨테이너에 각각 넣어 보고, 두 방법이 무엇을 따로 갖고 무엇을 함께 쓰는지 쟀습니다. 마지막에는 가상 서버의 커널을 일부러 멈춰서 컨테이너의 약점도 확인했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #d5dae1; border-radius: 14px; padding: 16px 20px; margin: 0 0 24px; background: #f7f9fc;">
+<p style="margin: 0 0 8px; font-size: 14px; font-weight: bold; color: #1b1f27;">쿠버네티스 뚜껑 열기 · PART 1. 쿠버네티스는 왜 태어났을까?</p>
+<p style="margin: 0 0 4px; line-height: 1.7;"><span style="display: inline-block; width: 30px; font-weight: bold; color: #475569;">01</span><a href="https://dongseodong.tistory.com/174" style="color: #2357d9;">서버 한 대에 프로그램 여러 개를 실행하면 안 될까?</a></p>
+<p style="margin: 0 0 4px; line-height: 1.7;"><span style="display: inline-block; width: 30px; font-weight: bold; color: #475569;">02</span><b style="color: #1b1f27;">가상머신이 있는데 왜 Docker가 등장했을까?</b> <span style="font-size: 12px; color: #475569; font-weight: bold;">지금 글</span></p>
+<p style="margin: 0 0 4px; line-height: 1.7;"><span style="display: inline-block; width: 30px; font-weight: bold; color: #475569;">03</span><span style="color: #5b6474;">Docker만으로는 무엇이 부족했을까?</span></p>
+<p style="margin: 0 0 4px; line-height: 1.7;"><span style="display: inline-block; width: 30px; font-weight: bold; color: #475569;">04</span><span style="color: #5b6474;">서버 100대를 한 대처럼 사용할 수 있을까?</span></p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span><b>가상머신은 컴퓨터를 통째로 나눕니다.</b> 그래서 튼튼하지만 프로그램마다 운영체제가 한 벌씩 필요합니다. 실험에서는 아무것도 켜지 않은 가상 서버 한 대가 메모리를 약 260MB 썼습니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span><b>컨테이너는 커널을 함께 쓰는 프로세스입니다.</b> 각자 자기 컴퓨터에 있는 것처럼 보이게만 하므로 운영체제를 새로 켜지 않습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span><b>Docker가 바꾼 것은 포장과 배포입니다.</b> 컨테이너 기술은 전부터 있었습니다. Docker는 프로그램과 필요한 파일을 이미지 하나로 묶어 어디서든 똑같이 실행하게 했습니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 지난 글에서 남은 문제</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 가상머신: 컴퓨터를 통째로 나누기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 그런데 운영체제도 세 벌이 됩니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 컨테이너: 컴퓨터는 그대로, 보이는 것만 나누기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 컨테이너는 전에도 있었는데 왜 Docker일까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. 커널을 함께 쓰면 무엇이 위험할까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 그래서 둘을 함께 씁니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. 아직 풀리지 않은 문제</a></p>
+<p style="margin: 0 0 2px;"><a href="#s9" style="color: #2357d9; text-decoration: none;">9. 직접 돌려 보기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s10" style="color: #2357d9; text-decoration: none;">10. 용어 한 줄 정리</a></p>
+</div>
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>지난 글에서 남은 문제</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 메모리의 양은 나눴지만, 세 프로그램은 여전히 같은 컴퓨터 안에서 부딪혔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><a href="https://dongseodong.tistory.com/174" style="color: #2357d9;">지난 글</a>에서는 서버 한 대에 쇼핑몰, 관리자, 배치를 함께 띄웠습니다. 배치가 메모리를 끝없이 쓰는 문제는 프로세스를 묶어 한도를 거는 cgroup으로 막았습니다. 하지만 다음 문제는 그대로 남았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<ul style="margin: 0; padding-left: 22px; line-height: 1.7;"><li style="margin: 0 0 6px;"><b>포트 충돌:</b> 쇼핑몰이 쓰는 포트를 다른 프로그램은 쓸 수 없습니다.</li><li style="margin: 0 0 6px;"><b>버전 충돌:</b> 쇼핑몰은 Java 17, 관리자는 Java 8이 필요합니다.</li><li style="margin: 0 0 6px;"><b>서로 보임:</b> 배치에서 다른 프로그램의 프로세스가 모두 보입니다.</li><li style="margin: 0 0 6px;"><b>커널 공유:</b> 커널이 멈추면 셋이 함께 멈춥니다.</li></ul>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">무신사 사례와 가상 상황</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">이 연재는 무신사의 공개된 인프라 이야기를 길잡이로 삼습니다. 무신사에 대한 사실은 출처가 있는 것만 씁니다. 쇼핑몰, 관리자, 배치를 한 서버에 올린 구성은 설명을 위해 만든 <b>가상 상황</b>입니다.</p>
+</div>
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>가상머신: 컴퓨터를 통째로 나누기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 하드웨어를 나눠 가짜 컴퓨터를 여러 대 만들고, 컴퓨터마다 운영체제를 따로 설치합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">가장 확실한 방법은 프로그램마다 컴퓨터를 한 대씩 주는 것입니다. 서버를 더 살 수 없다면 서버 한 대를 여러 대처럼 보이게 만들면 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<div style="border: 1px solid #d6e0fb; border-left: 5px solid #2357d9; border-radius: 10px; padding: 16px 20px; margin: 22px 0; background: #f7f9ff;">
+<div style=""><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">가상머신 (Virtual Machine, VM)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">소프트웨어로 만든 컴퓨터입니다. 진짜 컴퓨터처럼 전원을 켜고 운영체제를 설치합니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 메모리 4GB, CPU 2개짜리 가상 서버</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">하이퍼바이저 (Hypervisor)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">물리 서버의 CPU와 메모리를 가상머신에 나눠 주고, 가상머신끼리 침범하지 못하게 막는 소프트웨어입니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; VMware ESXi, KVM</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">커널 (Kernel)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">하드웨어를 직접 다루는 운영체제의 핵심입니다. 프로그램이 파일을 읽거나 메모리를 받으려면 커널에 부탁해야 합니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 리눅스 6.8, 리눅스 6.18</p></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">오래된 생각입니다. IBM은 1960년대에 비싼 대형 컴퓨터 한 대를 여러 사람이 나눠 쓰는 연구를 했고, 1972년에 VM/370을 발표했습니다. 1999년에는 VMware가 개인용 컴퓨터에서 여러 운영체제를 함께 돌리는 제품을 내놓았습니다. 클라우드에서 빌리는 서버도 대부분 가상머신입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">무신사도 2019년에 물리 서버에서 AWS의 EC2로 서비스를 옮겼습니다. EC2의 일반적인 서버는 AWS의 하이퍼바이저 위에서 도는 가상 서버입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">가상머신 안에서는 무엇이 보일까</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">리눅스 서버 위에 우분투 가상 서버를 켜고, 안에서 보이는 것을 바깥의 서버와 비교했습니다. 가상 서버에는 메모리 2GB를 줬습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">확인한 것</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">바깥 서버 / 가상 서버 안</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">커널</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">6.18 / <b>6.8</b></td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">전체 메모리</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">16,087MB / <b>1,966MB</b></td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">다른 프로그램</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모두 보임 / <b>자기 것만 보임</b></td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">지난 글에서 배치 묶음에 한도를 걸었을 때는 서버 전체의 메모리가 그대로 보였습니다. 가상 서버는 받은 만큼만 보고, 커널도 자기 것을 씁니다. 포트, Java 버전, 프로세스가 모두 따로이므로 1장의 네 문제가 한꺼번에 풀립니다.</p>
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>그런데 운영체제도 세 벌이 됩니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 작은 프로그램 하나를 띄우려고 운영체제 하나를 통째로 켜야 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">가상 서버를 켜기만 하고 아무 프로그램도 올리지 않은 상태에서 쟀습니다. 불필요한 것을 많이 뺀 우분투 최소 설치판을 썼습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">아무것도 안 하는 가상 서버</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">측정값</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">사용 중인 메모리</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">약 260MB (두 대에서 267MB, 254MB)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">디스크</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">449MB</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">실행 중인 프로세스</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">97개 (커널이 쓰는 것 포함)</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">세 프로그램을 가상머신 세 대에 나누면 프로그램을 켜기도 전에 260 × 3 = 780MB를 씁니다. 실험용으로 만든 작은 프로그램 세 개는 합쳐서 56MB밖에 쓰지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK2</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">실제 쇼핑몰은 프로그램 하나가 몇 GB를 쓰기도 하므로 비율이 이렇게까지 벌어지지는 않습니다. 하지만 프로그램을 작게 나눌수록 운영체제의 몫이 커집니다. 프로그램 100개를 가상머신 100대에 나누면 260MB × 100 = 약 26GB가 운영체제에 들어갑니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">메모리만의 문제도 아닙니다. 운영체제가 세 벌이면 보안 업데이트와 설정도 세 번 해야 합니다. 새 서버를 추가할 때마다 운영체제가 켜지고, 필요한 프로그램이 준비되기를 기다려야 합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">무신사가 말한 불편은 배포 속도였습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">2021년 발표 내용을 정리한 기사에 따르면, EC2를 쓰던 때 무신사의 배포는 15분 안팎이 걸렸습니다. 배포가 느려 자주 하기 어려우니 여러 변경을 모아 한 번에 배포하게 됐고, 그만큼 영향 범위가 커져 장애로 이어지기도 했다고 합니다. 쿠버네티스를 도입한 뒤에는 15분이 7분으로 줄었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">15분에서 7분이 된 이유는 하나가 아닙니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">기사에는 15분 중 운영체제를 켜는 데 몇 분이 걸렸는지 나오지 않습니다. 배포 방식 전체를 바꾼 결과이므로 컨테이너 덕분에만 빨라졌다고 볼 수는 없습니다. 여기서는 <b>느린 배포가 실제로 어떤 불편을 만드는지</b> 보여 주는 사례로만 읽어 주시기 바랍니다.</p>
+</div>
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>컨테이너: 컴퓨터는 그대로, 보이는 것만 나누기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 운영체제를 새로 켜지 않고, 프로세스마다 보이는 범위를 다르게 만듭니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">1장의 문제를 다시 보면 세 프로그램에 정말 필요한 것은 컴퓨터 세 대가 아니었습니다. 자기 포트, 자기 파일, 자기 프로세스 목록이 있으면 됩니다. 커널은 이미 하나가 돌고 있고, 그 커널이 포트와 파일과 프로세스를 관리합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 리눅스는 커널이 프로세스마다 <b>다른 목록을 보여 주는</b> 기능을 넣었습니다. 이것을 네임스페이스라고 합니다. 여기에 지난 글의 cgroup을 더하면 컨테이너의 뼈대가 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK3</p>
+<div style="border: 1px solid #d6e0fb; border-left: 5px solid #2357d9; border-radius: 10px; padding: 16px 20px; margin: 22px 0; background: #f7f9ff;">
+<div style=""><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">네임스페이스 (Namespace)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">프로세스가 볼 수 있는 범위를 나누는 커널 기능입니다. 프로세스 목록, 네트워크, 파일 위치, 컴퓨터 이름 등을 따로 갖게 합니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 배치 컨테이너 안에서는 프로세스가 1개만 보임</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">컨테이너 (Container)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">네임스페이스로 시야를 나누고 cgroup으로 자원의 양을 제한한 프로세스입니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; Java 8이 든 관리자 컨테이너</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">주의</b>&nbsp; 작은 가상머신이 아니라, 격리된 프로세스입니다.</p></div>
+</div>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">세 프로그램을 컨테이너로 띄웠습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">Java 코드 하나를 Java 17 컨테이너와 Java 8 컨테이너에 똑같이 넣고, 파이썬으로 만든 배치도 띄웠습니다. 셋 다 안에서는 8080번 포트를 쓰고 메모리 한도는 300MB입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 세 컨테이너에 접속한 결과 (일부)</p>
+<pre id="code_1798338746898" class="plaintext" data-ke-language="plaintext" data-ke-type="codeblock"><code>쇼핑몰 · Java 17.0.21.1
+관리자 · Java 1.8.0_514
+{"name": "배치", "python": "3.12.16",
+ "kernel": "6.18.44-fc-v5796",
+ "processes": 1, "mem_total_mb": 16087}</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">한 서버에서 Java 17과 Java 8이 함께 돌고, 셋 다 8080번을 써도 부딪히지 않았습니다. 배치 안에서는 프로세스가 자기 것 하나만 보입니다. 바깥 서버에는 97개가 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">나머지 두 값도 봐야 합니다. 커널은 바깥 서버와 같은 6.18이고, 전체 메모리도 서버의 16,087MB가 그대로 보입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">확인한 것</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">컨테이너 안에서 본 결과</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">포트</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">따로 가짐 (셋 다 8080번)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">프로세스 목록</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">따로 가짐 (1개만 보임)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">파일</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">따로 가짐 (Java 17과 8, 우분투와 데비안)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">커널</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;"><b>함께 씀</b> (서버와 같은 6.18)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">전체 메모리</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;"><b>서버의 값이 보임</b> (한도 300MB는 따로 걸려 있음)</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">운영체제를 켜지 않으므로 시작도 빠릅니다. 배치 컨테이너를 만들라고 명령한 순간부터 첫 응답이 올 때까지 10번 재 보니 중간값이 0.39초였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">커널은 같은데 어떻게 우분투와 데비안이 함께 돌까</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">쇼핑몰 컨테이너에는 우분투 파일이, 배치 컨테이너에는 데비안 파일이 들어 있었습니다. 둘 다 리눅스 커널을 쓰는 배포판이고, 다른 것은 커널 위에 올라가는 파일입니다. 컨테이너에는 이 파일만 들어 있습니다. 반대로 커널이 다른 윈도우 프로그램은 리눅스 컨테이너로 실행할 수 없습니다.</p>
+</div>
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>컨테이너는 전에도 있었는데 왜 Docker일까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> Docker는 프로그램을 실행에 필요한 파일과 함께 이미지로 포장하고, 주고받기 쉽게 만들었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">네임스페이스와 cgroup을 묶어 컨테이너를 만드는 LXC라는 도구는 2008년에 나왔습니다. Docker는 2013년 3월 파이썬 개발자 행사 PyCon에서 처음 공개됐고, 초기에는 안에서 LXC를 썼습니다. 격리 기술을 새로 발명한 것은 아니었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">달라진 것은 사용 방법입니다. 서버에 Java를 설치하고, 설정을 맞추고, 프로그램 파일을 복사하는 일을 파일 하나에 적습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 쇼핑몰 이미지를 만드는 Dockerfile</p>
+<pre id="code_1798338746899" class="dockerfile" data-ke-language="dockerfile" data-ke-type="codeblock"><code># Java 17이 설치된 우분투에서 시작
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+# 내가 만든 프로그램 넣기
+COPY Server.class .
+# 켜지면 실행할 명령
+CMD ["java", "Server"]</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이것으로 만든 결과물이 <b>이미지</b>입니다. 이미지는 프로그램과 Java, 라이브러리, 설정을 모두 담은 읽기 전용 묶음이고, 이미지를 실행한 것이 컨테이너입니다. 관리자는 첫 줄의 17을 8로 바꾸면 됩니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">개발자 컴퓨터에서 되면 서버에서도 됩니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">"제 컴퓨터에서는 됐는데요"라는 말은 대부분 두 컴퓨터에 설치된 것이 달라서 나옵니다. 이미지에는 필요한 파일이 함께 들어 있으므로 이 차이가 줄어듭니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">확인해 보려고 앞에서 만든 이미지 세 개를 파일로 저장해 우분투 가상 서버로 옮겼습니다. 가상 서버에는 Java가 설치돼 있지 않고 커널도 6.8로 다릅니다. 그대로 실행했더니 쇼핑몰은 Java 17.0.21.1, 관리자는 Java 1.8.0_514로 앞과 똑같이 응답했습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">고친 부분만 보내면 됩니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">이미지는 파일을 층층이 쌓아 만듭니다. 쇼핑몰과 관리자 이미지는 우분투 층이 같아서 175MB를 한 번만 저장합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">쇼핑몰 코드를 한 줄 고쳐 이미지를 다시 만들고, 이미지 저장소에 올려 봤습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 두 번째로 올릴 때 (일부)</p>
+<pre id="code_1798338746900" class="plaintext" data-ke-language="plaintext" data-ke-type="codeblock"><code>236d0b86bdf7: Pushed
+061e132f6062: Layer already exists
+07873f573b71: Layer already exists
+...</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">쇼핑몰 이미지의 층 8개 중 7개는 저장소에 이미 있어 건너뛰었습니다. 새로 올라간 것은 코드가 든 12KB짜리 층 하나와 설정 파일뿐입니다. 전체 이미지는 427MB이지만 코드를 고칠 때마다 전부 보낼 필요는 없습니다. 이미지를 받는 서버도 없는 층만 내려받습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">남은 문제</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">Docker의 답</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">포트와 버전 충돌</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">컨테이너마다 따로 가짐</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">운영체제가 여러 벌</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">커널 하나를 함께 씀</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">서버마다 다른 설치 상태</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">이미지에 함께 포장</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">느린 배포</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">바뀐 층만 전송, 부팅 없음</td></tr>
+</table>
+</div>
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>커널을 함께 쓰면 무엇이 위험할까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 커널이 멈추거나 뚫리면 그 위의 컨테이너가 모두 영향을 받습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">얻은 것이 커널 공유에서 나왔으니 약점도 거기에 있습니다. 가상 서버 두 대를 켜고, 1번에는 컨테이너 세 개를, 2번에는 배치 하나를 띄웠습니다. 그리고 1번의 커널만 일부러 멈췄습니다. 리눅스에는 시험용으로 커널을 멈추는 명령이 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK5</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">1번의 쇼핑몰, 관리자, 배치는 <b>모두 응답이 끊겼습니다.</b> 같은 물리 서버에 있던 2번 가상 서버는 끝까지 응답했습니다. 가상머신의 벽은 커널이 멈춰도 버티지만, 컨테이너의 벽은 커널이 살아 있어야 유지됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">보안도 마찬가지입니다. 2019년에는 컨테이너를 실행하는 프로그램 runc에서 취약점(CVE-2019-5736)이 발견됐습니다. 공격자가 컨테이너 안에서 관리자 권한으로 명령을 실행할 수 있으면 바깥 서버의 관리자 권한까지 얻을 수 있었습니다. 서로 믿을 수 없는 사용자의 프로그램을 한 서버에서 돌려야 한다면 컨테이너만으로 나누는 것은 조심해야 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아래에서 나누는 방법과 사고를 바꿔 가며 비교해 볼 수 있습니다. 메모리 사고의 결과는 가상머신과 컨테이너에 모두 한도를 걸었다고 가정했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-failsim" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe; color: #1b1f27;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #2357d9; font-weight: bold;">직접 해 보기 · 배치 방법 시뮬레이터</div>
+<div style="margin: 0 0 12px; font-size: 17px; font-weight: bold; color: #1b1f27;">세 프로그램을 나누는 방법과 일어날 사고를 고르고, 누가 살아남는지 확인해 보시기 바랍니다.</div>
+<div class="sd-static" style="font-size: 15px; line-height: 1.75; color: #1b1f27;">배치 쪽 커널이 멈추면, 컨테이너 3개로 나눈 경우에는 셋이 모두 멈추고 가상머신 3대로 나눈 경우에는 배치만 멈춥니다. 물리 서버가 고장 나면 어떤 방법이든 모두 멈춥니다. 이 상자는 브라우저에서 버튼을 눌러 보는 도구입니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-failsim');if(!box)return;box.querySelector('.sd-static').style.display='none';
+function el(t,css,txt,p){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(p)p.appendChild(e);return e;}
+var C={shop:'#2357d9',admin:'#0b8a5f',batch:'#b45f00'},N={shop:'쇼핑몰',admin:'관리자',batch:'배치'};
+var L={plain:{n:'그냥 함께 실행',g:[['shop','admin','batch']],box:['서버의 운영체제'],vm:0},
+ct:{n:'컨테이너 3개',g:[['shop','admin','batch']],box:['서버의 운영체제'],vm:0,iso:1},
+vm:{n:'가상머신 3대',g:[['shop'],['admin'],['batch']],box:['가상머신 1','가상머신 2','가상머신 3'],vm:3,iso:1},
+mix:{n:'가상머신 2대 + 컨테이너',g:[['shop','admin'],['batch']],box:['가상머신 1','가상머신 2'],vm:2,iso:1}};
+var how='plain',ev='none';
+function choices(label,list,get,set){el('div','font-size:13px;font-weight:bold;color:#5b6474;margin:0 0 6px',label,box);var w=el('div','display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px',null,box);
+var bs=list.map(function(c){var b=el('button','padding:8px 12px;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit;',c[1],w);b.type='button';b.onclick=function(){set(c[0]);paint();draw();};return [c[0],b];});
+function paint(){bs.forEach(function(x){var on=x[0]===get();x[1].style.background=on?'#2357d9':'#ffffff';x[1].style.color=on?'#ffffff':'#1b1f27';x[1].style.border='2px solid '+(on?'#2357d9':'#c3cad5');x[1].setAttribute('aria-pressed',on);});}paint();}
+choices('1. 어떻게 나눌까',Object.keys(L).map(function(k){return [k,L[k].n];}),function(){return how;},function(v){how=v;});
+choices('2. 어떤 일이 일어날까',[['none','아무 일 없음'],['port','셋 다 8080번 포트를 요구'],['mem','배치가 메모리를 끝없이 씀'],['kernel','배치 쪽 커널이 멈춤'],['server','물리 서버가 고장 남']],function(){return ev;},function(v){ev=v;});
+var view=el('div','border:2px solid #1b1f27;border-radius:12px;padding:10px;margin:4px 0 12px;background:#fff',null,box);
+var out=el('div','font-size:15px;line-height:1.75;background:#fff;border:1px solid #e3e6eb;border-radius:10px;padding:10px 14px;min-height:112px',null,box);out.setAttribute('aria-live','polite');
+function result(){var l=L[how],all=['shop','admin','batch'],same=l.g.filter(function(g){return g.indexOf('batch')>=0;})[0];
+if(ev==='none')return [[],'세 프로그램이 모두 응답합니다.'];
+if(ev==='port')return l.iso?[[],'각자 자기 네트워크가 있어서 셋 다 8080번을 쓸 수 있습니다.']:[['admin','batch'],'먼저 켜진 쇼핑몰이 8080번을 차지해 나머지는 시작하지 못합니다.'];
+if(ev==='mem')return l.iso?[['batch'],'배치가 자기 한도에 닿아 배치만 종료됩니다.']:[['shop','admin'],'배치가 여러 프로세스로 나뉘어 있으면 덩치가 큰 쇼핑몰과 관리자가 먼저 종료됩니다. 지난 글의 실험 결과입니다.'];
+if(ev==='kernel')return [same,same.length===3?'셋이 커널 하나를 함께 쓰므로 모두 멈춥니다.':'배치가 들어 있는 가상머신만 멈춥니다. 다른 가상머신에는 자기 커널이 있습니다.'];
+return [all,'물리 서버가 한 대라서 어떤 방법으로 나눠도 모두 멈춥니다.'];}
+function draw(){var l=L[how],r=result(),dead=r[0];view.innerHTML='';out.innerHTML='';
+var row=el('div','display:flex;gap:8px',null,view),kd=ev==='kernel',sd=ev==='server';
+l.g.forEach(function(g,i){var hit=sd||(kd&&g.indexOf('batch')>=0),b=el('div','flex:'+g.length+' 1 0;min-width:0;border-radius:10px;padding:8px;border:2px '+(l.vm?'solid #5b6474':'dashed #c3cad5')+';background:'+(hit?'#fff1f1':'#f7f9fc'),null,row);
+if(l.vm)el('div','font-size:13px;font-weight:bold;margin:0 0 6px;text-align:center',l.box[i],b);
+var rr=el('div','display:flex;gap:6px',null,b);g.forEach(function(k){var d=dead.indexOf(k)>=0;var c=el('div','flex:1 1 0;min-width:0;border-radius:8px;padding:8px 2px;text-align:center;color:'+(d?'#5b6474':'#fff')+';background:'+(d?'#e6e9ee':C[k])+(l.iso&&(how!=='vm')?';outline:2px solid #1b1f27;outline-offset:1px':''),null,rr);el('div','font-size:14px;font-weight:bold',N[k],c);el('div','font-size:13px;font-weight:bold;color:'+(d?'#c92a2a':'#fff'),d?'멈춤':'응답함',c);});
+el('div','margin-top:8px;border-radius:8px;padding:6px 2px;text-align:center;font-size:13px;font-weight:bold;color:#fff;background:'+(hit?'#c92a2a':'#5b6474'),hit&&kd?'커널 멈춤':'커널',b);});
+el('div','margin-top:8px;border-radius:8px;padding:7px;text-align:center;font-size:13px;font-weight:bold;color:'+(sd?'#fff':'#1b1f27')+';background:'+(sd?'#c92a2a':'#c9d2df'),sd?'물리 서버 고장':l.vm?'하이퍼바이저와 물리 서버':'물리 서버',view);
+var live=3-dead.length;el('div','font-weight:bold;color:'+(live===3?'#0b6b4a':'#c92a2a'),live===3?'결과: 셋 다 응답합니다':live?'결과: '+dead.map(function(k){return N[k];}).join(', ')+' 멈춤':'결과: 모두 멈춤',out);el('div','',r[1],out);
+el('div','color:#5b6474','나누느라 추가로 쓰는 운영체제 메모리: '+(l.vm?'260MB × '+l.vm+' = '+260*l.vm+'MB':'없음'),out);}
+draw();})();</script>
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>그래서 둘을 함께 씁니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 가상머신으로 서버를 나누고, 그 안에서 컨테이너로 프로그램을 나눕니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">비교</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">가상머신 / 컨테이너</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">나누는 것</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">하드웨어 / 프로세스가 보는 범위</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">커널</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">각자 / 함께</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">시작할 때</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">운영체제 부팅 / 프로세스 실행</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">격리</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">더 강함 / 커널에 의존</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">잘 맞는 곳</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">서버를 나눌 때 / 프로그램을 배포할 때</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">Docker가 나왔다고 가상머신이 사라지지는 않았습니다. 클라우드에서는 가상 서버를 빌려 그 안에서 컨테이너를 여러 개 돌리는 구성을 많이 씁니다. 위 실험의 1번 가상 서버가 바로 그 모습입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">맥이나 윈도우에서 Docker Desktop을 쓰는 분도 이미 둘을 함께 쓰고 있습니다. 리눅스 컨테이너에는 리눅스 커널이 필요하므로, Docker Desktop이 작은 리눅스 가상머신을 켜고 그 안에서 컨테이너를 실행합니다.</p>
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">8</span>아직 풀리지 않은 문제</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 컨테이너를 만들고 옮기기는 쉬워졌지만, 많아진 컨테이너를 누가 돌볼지는 정하지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">컨테이너 세 개는 명령어 세 줄로 띄울 수 있습니다. 서비스가 커져 쇼핑몰이 상품, 주문, 회원, 결제로 나뉘고 각각 여러 개씩 떠 있으면 질문이 달라집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<ul style="margin: 0; padding-left: 22px; line-height: 1.7;"><li style="margin: 0 0 6px;">새벽 2시에 주문 컨테이너가 종료되면 누가 알아채고 다시 켤까요?</li><li style="margin: 0 0 6px;">손님이 몰리면 누가 컨테이너를 늘릴까요?</li><li style="margin: 0 0 6px;">새 버전으로 바꾸는 동안 주문은 누가 받을까요?</li><li style="margin: 0 0 6px;">물리 서버가 고장 나면 그 위의 컨테이너는 어디로 갈까요?</li></ul>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">다음 글에서는 Docker만으로 이 문제들을 어디까지 풀 수 있고, 어디에서 막히는지 살펴봅니다.</p>
+<h2 id="s9" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">9</span>직접 돌려 보기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 컨테이너 실험은 Docker와 JDK가 있으면 바로 해 볼 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ Docker와 JDK 9 이상이 있는 리눅스에서</p>
+<pre id="code_1798338746901" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code>git clone https://github.com/devSeodong/blog-labs
+cd blog-labs/cs/k8s-02-vm-container
+python3 containers.py    # 세 컨테이너 비교, 시작 시간, 이미지 층
+python3 push.py          # 코드를 고친 뒤 올라가는 층 확인</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">커널을 멈추는 실험은 버려도 되는 가상 서버 두 대가 필요합니다. 준비 방법과 측정 원자료는 <a href="https://github.com/devSeodong/blog-labs/tree/main/cs/k8s-02-vm-container" style="color: #2357d9;">깃허브 blog-labs</a>에 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">이 실험의 범위</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">2026년 12월 27일에 클라우드의 리눅스 컴퓨터(커널 6.18, 메모리 16GB)에서 Docker 29.10과 QEMU로 잰 결과입니다. 가상 서버는 우분투 24.04 최소 설치판입니다. 이 컴퓨터에서는 가상머신용 하드웨어 가속을 쓸 수 없어 가상 서버가 켜지는 데 90초 넘게 걸렸습니다. 실제 서버의 가상머신은 훨씬 빨리 켜지므로 <b>시작 시간은 서로 비교하지 않았습니다.</b> 세 프로그램은 실험용으로 만든 아주 작은 웹 서버라서 실제 서비스보다 메모리를 훨씬 적게 씁니다. 가상머신도 디스크 원본을 함께 쓰게 만들 수 있으므로 디스크 크기 역시 구성에 따라 달라집니다.</p>
+</div>
+<h2 id="s10" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">10</span>용어 한 줄 정리</h2>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">용어</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">뜻</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">가상머신</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">소프트웨어로 만든 컴퓨터. 운영체제를 따로 가짐</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">하이퍼바이저</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">물리 서버를 가상머신 여러 대로 나누는 소프트웨어</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">커널</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">하드웨어를 직접 다루는 운영체제의 핵심</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">네임스페이스</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">프로세스가 볼 수 있는 범위를 나누는 커널 기능</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">컨테이너</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">보이는 범위와 자원의 양을 제한한 프로세스</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">이미지</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">프로그램과 필요한 파일을 담은 읽기 전용 묶음</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Docker</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">이미지를 만들고, 주고받고, 컨테이너로 실행하는 도구</td></tr>
+</table>
+</div>
+<h2 id="faq" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">가상머신과 컨테이너의 가장 큰 차이는 무엇인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">커널을 따로 갖는지, 함께 쓰는지입니다. 가상머신은 운영체제와 커널을 각자 갖고, 컨테이너는 서버의 커널 하나를 함께 씁니다. 그래서 컨테이너가 가볍고, 격리는 가상머신이 더 강합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Docker를 쓰면 가상머신은 필요 없나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">대개는 함께 씁니다. 클라우드에서 빌린 가상 서버 안에서 컨테이너를 실행하는 구성이 흔합니다. 맥과 윈도우의 Docker Desktop도 리눅스 가상머신 안에서 컨테이너를 실행합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">컨테이너와 이미지는 무엇이 다른가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">이미지는 프로그램과 필요한 파일을 담은 읽기 전용 묶음이고, 컨테이너는 그 이미지를 실행한 것입니다. 이미지 하나로 컨테이너를 여러 개 띄울 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">함께 읽으면 좋은 글</p>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/174" style="color: #2357d9;">[쿠버네티스 뚜껑 열기 01] 서버 한 대에 프로그램 여러 개를 실행하면 안 될까?</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">이 글의 출발점이 된 메모리 실험과 cgroup</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/162" style="color: #2357d9;">카프카(Kafka)란? RabbitMQ·Redis와 직접 비교</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">우아한형제들 사례로 시작한 분산 시스템 해부하기 0편</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/85" style="color: #2357d9;">로드밸런서 종류 정리</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">여러 대로 늘린 서버에 요청을 나누는 방법</p></div>
+</div>
+<h2 id="src" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 링크</h2>
+<div style="margin: 8px 0 0;">
+<a href="https://byline.network/2021/10/13-153/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">바이라인네트워크: 무신사가 가고 있는 클라우드 네이티브 여정 (2021) ↗</a>
+<a href="https://docs.docker.com/learn/content/what-is-a-container/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Docker 문서: 컨테이너란 ↗</a>
+<a href="https://docs.docker.com/engine/storage/drivers/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Docker 문서: 이미지 층과 저장 방식 ↗</a>
+<a href="https://www.docker.com/blog/docker-nine-years-young/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Docker 블로그: 2013년 PyCon 첫 공개 ↗</a>
+<a href="https://man7.org/linux/man-pages/man7/namespaces.7.html" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">man 문서: namespaces ↗</a>
+<a href="https://en.wikipedia.org/wiki/LXC" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">위키백과: LXC ↗</a>
+<a href="https://www.ibm.com/support/pages/zvm/history/timeline.html" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">IBM: 가상머신 연표 ↗</a>
+<a href="https://www.ibm.com/think/topics/vmware" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">IBM: VMware의 역사 ↗</a>
+<a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/amazon-ec2-nested-virtualization.html" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">AWS 문서: EC2와 Nitro 하이퍼바이저 ↗</a>
+<a href="https://ubuntu.com/security/CVE-2019-5736" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">우분투 보안: CVE-2019-5736 ↗</a>
+</div>

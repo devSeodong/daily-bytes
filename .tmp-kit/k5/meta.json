@@ -1,0 +1,36 @@
+{
+ "title": "AI 실험실 ② - 같은 LLM인데 PDF 읽는 방식을 바꿨더니 정확도가 달라졌다",
+ "tags": [
+  "PDF파싱",
+  "OCR",
+  "LLM",
+  "RAG",
+  "Vision LLM",
+  "pypdf",
+  "pdfplumber",
+  "마크다운",
+  "표추출",
+  "AI실험"
+ ],
+ "category": "- AI 심화",
+ "slug": "ai-lab-02-pdf-bench",
+ "n": 6,
+ "files": [
+  "0.png",
+  "1.png",
+  "2.png",
+  "3.png",
+  "4.png",
+  "5.png",
+  "6.png"
+ ],
+ "src_no": {
+  "1": "11",
+  "2": "12",
+  "3": "13",
+  "4": "14",
+  "5": "16",
+  "6": "15"
+ },
+ "scripts": 1
+}
