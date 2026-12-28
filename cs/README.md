@@ -8,6 +8,7 @@
 ## 2026-12
 
 - 2026-12-28 · [[CS 심화 B01] 컴퓨터가 만드는 무작위 숫자는 정말 무작위일까?](2026/12/2026-12-28-cs-advanced-b01-randomness.md) · [티스토리](https://dongseodong.tistory.com/179)
+- 2026-12-28 · [[쿠버네티스 뚜껑 열기 02] 가상머신이 있는데 왜 Docker가 등장했을까?](2026/12/2026-12-28-k8s-inside-02-vm-container.md) · [티스토리](https://dongseodong.tistory.com/180)
 - 2026-12-27 · [[쿠버네티스 뚜껑 열기 01] 서버 한 대에 프로그램 여러 개를 실행하면 안 될까?](2026/12/2026-12-27-k8s-inside-01-one-server.md) · [티스토리](https://dongseodong.tistory.com/174)
 - 2026-12-24 · [[CS 뚜껑 열기 02] 컴퓨터는 숫자 65와 문자 A를 어떻게 구별할까?](2026/12/2026-12-24-cs-inside-02-representation.md) · [티스토리](https://dongseodong.tistory.com/165)
 - 2026-12-23 · [카프카(Kafka)란? RabbitMQ·Redis와 직접 비교 | 분산 시스템 해부하기 0편](2026/12/2026-12-23-kafka-message-flow.md) · [티스토리](https://dongseodong.tistory.com/162)
