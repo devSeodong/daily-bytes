@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-119-7C5CFF) ![days](https://img.shields.io/badge/days-34-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--28-F59E0B)
+![posts](https://img.shields.io/badge/posts-120-7C5CFF) ![days](https://img.shields.io/badge/days-34-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--28-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -16,7 +16,7 @@
 | 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 12 |
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 12 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 16 |
-| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 21 |
+| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 22 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 15 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 22 |
 | 🏭 [산업별 IT 해부하기](./industry-it) | 비정기 | 금융·커머스 같은 산업마다 시스템을 어떻게 다르게 짓는지 | 1 |
@@ -26,6 +26,7 @@
 
 ### 2026-12-28
 
+- 🔬 **AI 심화** · [같은 LLM인데 PDF 읽는 방식을 바꿨더니 정확도가 달라졌다](ai-deep/2026/12/2026-12-28-ai-lab-02-pdf-benchmark.md) · [티스토리](https://dongseodong.tistory.com/181)
 - 🔬 **AI 심화** · [광고가 없어도 샀을 사람 찾기](ai-deep/2026/12/2026-12-28-does-ai-predict-or-create-desire.md) · [티스토리](https://dongseodong.tistory.com/177)
 - 🏭 **산업별 IT 해부하기** · [10만 원 송금과 10만 원 주문은 무엇이 다를까? | 산업별 IT 해부하기 0편](industry-it/2026/12/2026-12-28-transfer-vs-order.md) · [티스토리](https://dongseodong.tistory.com/178)
 - 💻 **Computer Science** · [[CS 심화 B01] 컴퓨터가 만드는 무작위 숫자는 정말 무작위일까?](cs/2026/12/2026-12-28-cs-advanced-b01-randomness.md) · [티스토리](https://dongseodong.tistory.com/179)

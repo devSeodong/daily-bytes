@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-28 · [같은 LLM인데 PDF 읽는 방식을 바꿨더니 정확도가 달라졌다](2026/12/2026-12-28-ai-lab-02-pdf-benchmark.md) · [티스토리](https://dongseodong.tistory.com/181)
 - 2026-12-28 · [광고가 없어도 샀을 사람 찾기](2026/12/2026-12-28-does-ai-predict-or-create-desire.md) · [티스토리](https://dongseodong.tistory.com/177)
 - 2026-12-27 · [AI의 성격도 숫자 하나로 바꿀 수 있을까?](2026/12/2026-12-27-activation-steering.md) · [티스토리](https://dongseodong.tistory.com/173)
 - 2026-12-27 · [밑바닥부터 만들어보는 나만의 이미지 AI](2026/12/2026-12-27-ai-lab-01-tiny-cnn.md) · [티스토리](https://dongseodong.tistory.com/176)
