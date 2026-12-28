@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-115-7C5CFF) ![days](https://img.shields.io/badge/days-33-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--27-F59E0B)
+![posts](https://img.shields.io/badge/posts-116-7C5CFF) ![days](https://img.shields.io/badge/days-34-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--28-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -16,12 +16,16 @@
 | 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 12 |
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 12 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 16 |
-| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 20 |
+| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 21 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 15 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 22 |
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 18 |
 
 ## 🗓️ 최근 7일
+
+### 2026-12-28
+
+- 🔬 **AI 심화** · [광고가 없어도 샀을 사람 찾기](ai-deep/2026/12/2026-12-28-does-ai-predict-or-create-desire.md) · [티스토리](https://dongseodong.tistory.com/177)
 
 ### 2026-12-27
 
@@ -60,16 +64,9 @@
 - 🌱 **AI 입문** · [AI는 이제 질문을 기다리지 않는다 (Dots, Skydive, Duet, Muse 등 7종 비교)](ai-intro/2026/12/2026-12-22-agent-inside-01-proactive-agents.md) · [티스토리](https://dongseodong.tistory.com/159)
 - 🌱 **AI 입문** · [말만 하던 AI는 어떻게 행동하게 됐을까?](ai-intro/2026/12/2026-12-22-llm-inside-08-tool-use-mcp.md) · [티스토리](https://dongseodong.tistory.com/160)
 
-### 2026-12-21
-
-- 🤖 **AI 이슈** · [AI로 AI를 만드는 일에 경계선이 그어졌습니다](ai-issue/2026/12/2026-12-21-anthropic-pretraining-research-block-openai-eim1-goal-drift.md) · [티스토리](https://dongseodong.tistory.com/153)
-- 🧪 **AI 활용** · [1편 기획: 오탈자 검사기 하나에서 문서 AI 플랫폼으로 (FastAPI, Next.js)](ai-usage/2026/12/2026-12-21-ax-docs-01-plan.md) · [티스토리](https://dongseodong.tistory.com/154)
-- 🧪 **AI 활용** · [2편 설계: 문서를 File, Version, Section, Chunk로 나눈 이유 (PostgreSQL, pgvector)](ai-usage/2026/12/2026-12-21-ax-docs-02-design.md) · [티스토리](https://dongseodong.tistory.com/155)
-- 🧪 **AI 활용** · [3편 개발: 승인한 교정만 원본에 반영하기 (python-docx, PyMuPDF)](ai-usage/2026/12/2026-12-21-ax-docs-03-apply.md) · [티스토리](https://dongseodong.tistory.com/156)
-- 🧪 **AI 활용** · [4편 개발: 한국어 임베딩 모델을 로컬에서 돌리고 고르기 (sentence-transformers, pgvector)](ai-usage/2026/12/2026-12-21-ax-docs-04-embedding.md) · [티스토리](https://dongseodong.tistory.com/157)
-
 ## 🗄️ 지난 글
 
+- **2026-12-21** · [🤖 AI로 AI를 만드는 일에 경계선이 그어졌습니다](ai-issue/2026/12/2026-12-21-anthropic-pretraining-research-block-openai-eim1-goal-drift.md) · [🧪 1편 기획: 오탈자 검사기 하나에서 문서 AI 플랫폼으로 (FastAPI, Next.js)](ai-usage/2026/12/2026-12-21-ax-docs-01-plan.md) · [🧪 2편 설계: 문서를 File, Version, Section, Chunk로 나눈 이유 (PostgreSQL, pgvector)](ai-usage/2026/12/2026-12-21-ax-docs-02-design.md) · [🧪 3편 개발: 승인한 교정만 원본에 반영하기 (python-docx, PyMuPDF)](ai-usage/2026/12/2026-12-21-ax-docs-03-apply.md) · [🧪 4편 개발: 한국어 임베딩 모델을 로컬에서 돌리고 고르기 (sentence-transformers, pgvector)](ai-usage/2026/12/2026-12-21-ax-docs-04-embedding.md)
 - **2026-12-20** · [🌱 AI에게 책 한 권을 읽히면 새로운 지식을 얻을까?](ai-intro/2026/12/2026-12-20-llm-inside-07-rag-embedding.md) · [🌱 AI는 어떻게 사진과 단어가 같은 의미라는 것을 알까?](ai-intro/2026/12/2026-12-20-vision-inside-04-clip.md)
 - **2026-12-19** · [📈 데스크톱 에이전트가 권한 경계를 README 맨 앞에 쓰기 시작했습니다](ai-trend/2026/12/2026-12-19-github-ai-trends-agent-permission-boundaries-december-2026.md)
 - **2026-12-18** · [🛠️ 실제 악용 중인 드루팔 JSON:API 취약점과 PHP 크리티컬 보안 릴리스 15건](dev-issue/2026/12/2026-12-18-drupal-sa-core-2026-020-json-api-php-december-2026-security-releases.md) · [🔬 유튜브 뮤직·구글 검색·인스타그램은 무엇이 다를까 (2026)](ai-deep/2026/12/2026-12-18-recommendation-algorithms-compared.md) · [🔬 3억 곡에서 내 취향을 찾는 원리 (2026)](ai-deep/2026/12/2026-12-18-youtube-music-recommendation.md)

@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-28 · [광고가 없어도 샀을 사람 찾기](2026/12/2026-12-28-does-ai-predict-or-create-desire.md) · [티스토리](https://dongseodong.tistory.com/177)
 - 2026-12-27 · [AI의 성격도 숫자 하나로 바꿀 수 있을까?](2026/12/2026-12-27-activation-steering.md) · [티스토리](https://dongseodong.tistory.com/173)
 - 2026-12-27 · [밑바닥부터 만들어보는 나만의 이미지 AI](2026/12/2026-12-27-ai-lab-01-tiny-cnn.md) · [티스토리](https://dongseodong.tistory.com/176)
 - 2026-12-27 · [마크다운 시대는 정말 끝났을까? AI 결과물을 HTML로 받아 비교해 봤습니다 (Claude Code)](2026/12/2026-12-27-markdown-vs-html-ai-agent-output.md) · [티스토리](https://dongseodong.tistory.com/172)
