@@ -1,0 +1,266 @@
+<p>IMGMARK0</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">지난 주말 Claude Desktop 앱 안에 들어 있던 암호화된 기기 검사 모듈이 공개 분석되면서, 이 모듈이 무엇을 보는지가 며칠째 화제입니다. Anthropic은 2026년 12월 28일 공식 도움말 문서를 올려 이것이 부정 사용을 잡기 위한 테스트였고 지금은 중단·삭제 중이라고 밝혔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 사안에는 <b>26, 153, 136</b>이라는 숫자가 함께 돌아다니는데, 세 숫자는 각각 의미가 다릅니다. 하나는 실제 통신에서 서버가 요청한 검사 개수이고, 둘은 분석자들이 실험실에서 모듈을 강제로 돌렸을 때 나온 수치입니다. 이 글에서는 공식 문서에 적힌 내용과 외부 분석 보고서에 적힌 내용을 나눠서 정리합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+  <p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+  <p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span>Anthropic은 2026년 12월 15일부터 27일까지 Claude Desktop의 Free·Pro·Max·Ultra 계정 10% 미만을 대상으로 부정 사용 방지 테스트를 했다고 밝혔습니다. 테스트는 종료됐고 수집 데이터는 삭제 중입니다.</p>
+  <p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span>외부 분석 보고서 기준, 실제 로그인 세션 한 번에서 서버가 요청한 검사는 <b>26개</b>입니다. <b>153회 질의</b>와 <b>136개 항목</b>은 모듈을 오프라인에서 강제로 실행했을 때 나온 값이라 실제 전송량이 아닙니다.</p>
+  <p style="margin: 0; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span>비활성 코드까지 지우려면 앱을 업데이트해야 합니다. 기본 stable 채널은 <code style="background: #1b2a4a; color: #ffd9a0; padding: 2px 6px; border-radius: 4px; font-size: 14px;">20.3155.2</code>, latest 채널은 20.9373.0 이상, staggered 채널은 19.39161.8 이상입니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+  <p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+  <p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 무슨 일이 있었나 (타임라인)</a></p>
+  <p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 26 · 153 · 136, 세 숫자를 구분해야 합니다</a></p>
+  <p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. Anthropic이 공식으로 밝힌 것</a></p>
+  <p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 내 앱 상태를 직접 확인하는 법</a></p>
+  <p style="margin: 0;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 클라이언트에 검사 코드를 넣는 쪽이 가져갈 점</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">01</span>무슨 일이 있었나 (타임라인)</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, Claude Desktop 설치 폴더에 있던 암호화 파일 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">umber-finch.bin</code>이 서버가 내려준 키로 복호화돼 기기 상태를 점검하는 프로그램이었다는 사실이 공개 분석으로 드러났고, Anthropic이 이를 부정 사용 방지 테스트였다고 인정한 뒤 중단했습니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">분석은 어떻게 이뤄졌나</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">LiteLoaderCC 프로젝트가 공개한 보고서 <i>What Does Claude Actually See?</i>에 따르면, 분석자들은 자기 컴퓨터에 설치된 공식 패키지를 풀어 Electron 앱의 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">app.asar</code>을 정적으로 읽고, 로그인 직후 발생하는 요청을 직접 캡처했습니다. 보고서는 서버 코드나 타인의 계정 데이터는 갖고 있지 않다고 명시합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">파일 크기는 버전마다 고정돼 있었습니다. 19.39161.4에서는 191,337바이트, 20.3155.1에서는 255,597바이트입니다. 로그인 약 30초 뒤 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">POST /api/organizations/{org}/device_check_token</code> 요청이 나가고, 서버가 1,136바이트짜리 JSON을 돌려줍니다. 이 JSON에는 64자 챌린지, 요청 검사 목록, 그리고 디코딩하면 670바이트가 되는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">grant</code>가 들어 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">grant</code>의 앞 32바이트가 AES-256-GCM 키이고, 이것으로 암호 파일 안의 블록 하나가 열려 814바이트 설명자와 61,712바이트짜리 WebAssembly 프로그램이 나왔다는 것이 보고서의 설명입니다. 즉 검사 로직은 앱 안에 평문으로 들어 있지 않고, 서버가 허락할 때만 복호화돼 실행되는 구조였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px;">
+  <div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">STEP 1</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27;">로그인 뒤 클라이언트가 서버에 검사 허가를 요청합니다</p></div>
+  <div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">STEP 2</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27;">서버가 검사 목록과 일회용 키(grant)를 내려줍니다</p></div>
+  <div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">STEP 3</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27;">그 키로 암호 파일을 풀어 WebAssembly 프로그램을 실행합니다</p></div>
+  <div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">STEP 4</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27;">목록에 있는 항목만 모아 보고서를 만들어 전송합니다</p></div>
+</div>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">날짜 순서</h3>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 26%;">날짜</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">내용</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">12월 15일</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">Anthropic 공식 문서 기준, 테스트 시작일</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">12월 25~26일</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">분석자들이 로그인 세션을 캡처하고, 복호화한 프로그램을 오프라인 환경에서 실행</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">12월 27일</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">Anthropic 공식 문서 기준, 테스트 종료일</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">12월 28일</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">보고서가 stable 20.3155.2 패키지를 바이트 단위로 검사해 해당 파일과 식별자가 모두 사라졌다고 기록. 같은 날 Anthropic 도움말 문서 공개</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="margin: 8px 0 0;"><a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; text-decoration: none; margin: 0 6px 6px 0;">출처 · Anthropic 도움말 ↗</a><a href="https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/README.en.md" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; text-decoration: none; margin: 0 6px 6px 0;">출처 · LiteLoaderCC 분석 보고서 ↗</a></p>
+
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">02</span>26 · 153 · 136, 세 숫자를 구분해야 합니다</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, 26은 실제 통신에서 서버가 요청한 검사 개수이고, 153과 136은 분석자들이 실험 환경에서 프로그램을 강제로 돌렸을 때 나온 질의 횟수와 보고서 필드 수입니다. 보고서 자체가 이 둘을 섞어 읽지 말라고 적어 두었습니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 16%;">숫자</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 30%;">무엇인가</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">어디서 나온 값인가</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">26</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">서버가 요청한 검사 목록의 항목 수</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">실제 로그인 세션 <b>한 번</b>을 캡처한 응답의 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">v</code> 필드</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">153</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">프로그램이 운영체제에 던진 질의 횟수</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">오프라인 실험 환경에서 프로그램을 강제로 끝까지 실행한 결과</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">136</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">그 실행이 메모리에 만든 보고서의 필드 수</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">같은 실험. 프로세스는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">node.exe</code>였고 일부 입력은 가짜 값이었습니다</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">보고서는 바깥 래퍼가 <b>화이트리스트</b>로 동작한다고 적습니다. 서버가 보낸 목록에 이름이 없는 항목은 수집하지 않는다는 뜻입니다. 그래서 "136개 항목을 실제로 전부 보냈다"는 설명은 보고서의 내용과 맞지 않습니다. 보고서의 표현을 그대로 옮기면, 그 결과는 이 부품이 <b>무엇을 물어볼 수 있는지</b>를 보여 줄 뿐 Claude가 <b>실제로 무엇을 보고했는지</b>를 보여 주지 않습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<blockquote style="margin: 28px 0; padding: 4px 0 4px 20px; border-left: 4px solid #2357d9; font-size: 18px; font-weight: bold; line-height: 1.6;">코드가 존재한다, 테스트가 실행됐다, 실제로 전송됐다. 이 셋은 각각 다른 주장입니다.</blockquote>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">자주 잘못 전해지는 두 가지</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">첫째, <b>키보드·마우스는 입력 내용이 아니라 횟수만 셌습니다.</b> 보고서는 Claude 메인 창에서 5초 동안 발생한 키·마우스 이벤트 수를 세는 것이며 글자나 좌표를 읽지 않는다고 적고, 그래도 행동 신호인 것은 맞다고 덧붙입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">둘째, <b>프록시 판정은 프로그램 이름이 아니라 포트 번호 규칙입니다.</b> 열려 있는 TCP 포트를 보고 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">^7890$</code> 규칙에 걸리면 특정 프록시 이름으로 표시하는 방식이라, 시험 기기에서는 다른 프록시가 그 포트를 쓰자 같은 이름으로 잘못 붙었다고 보고서에 적혀 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+  <p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">📌 알아둘 점</p>
+  <p style="margin: 0; color: #1b2a4a;">보고서는 출력 길이가 모든 질의에 가짜 값을 넣어도 항상 8,291바이트로 같았다고 적습니다. 길이가 같다는 것은 형식이 같다는 뜻이지 내용이 같다는 뜻이 아닙니다. 리버스 엔지니어링에서 "딱 맞아떨어진다"는 느낌이 오히려 사람을 속이기 쉽다는 점을 보고서 스스로 경계합니다.</p>
+</div>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">03</span>Anthropic이 공식으로 밝힌 것</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, Anthropic은 12월 15일부터 27일까지 Claude Desktop의 Free·Pro·Max·Ultra 계정 10% 미만에서 부정 사용 방지 테스트를 했고, 채팅·문서·입력 내용은 읽지 않았으며, 코드가 테스트에 필요한 범위보다 넓었다는 점을 인정했습니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">어디에서 돌았고, 어디에서는 돌지 않았나</h3>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 32%;">구분</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">내용</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">기간</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">2026년 12월 15일 ~ 27일</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">대상</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">Claude Desktop을 쓰는 Free·Pro·Max·Ultra 계정의 10% 미만</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">실행되지 않은 곳</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">Team·Enterprise 플랜, API 계정, 터미널에서 쓰는 Claude Code, 서드파티 Claude, Claude for Government</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">주의</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">회사 기기에서라도 개인 플랜으로 썼다면 포함됐을 수 있습니다</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">목적</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">대량 가짜 계정과 계정 되팔이 등 계정 부정 사용의 주체를 가려내기 위한 테스트</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">수집했다고 밝힌 항목</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">공식 문서는 기기마다 달랐다는 단서를 달고 일곱 가지를 적었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 30%;">항목</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">내용</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">기기 식별자</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">머신 ID, 하드웨어 일련번호, 보안 칩(TPM)의 공개 키. 전송 전에 컴퓨터에서 해시 처리</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">하드웨어</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">프로세서, 메모리, 그래픽카드, 디스크 모델</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">시스템·보안 설정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">운영체제 버전, 디스크 암호화 상태, 백신 상태</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">네트워크 설정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">연결 방식, VPN이나 프록시 사용 여부</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">지역 설정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">시간대, 언어, 국가</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">기기 구성</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">원격 접속 여부, 회사나 학교가 관리하는 기기인지 여부</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">특정 도구</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">기기를 위장하는 데 쓰이는 종류의 도구가 있는지 여부</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">수집하지 않았다고 밝힌 것은 분명합니다. 문서는 <b>채팅, 문서, 입력한 내용은 읽지 않았다</b>고 적고, 별도의 문답에서 이 검사로 기기를 제어할 수는 없다고 밝혔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+  <p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">💡 왜 중요할까</p>
+  <p style="margin: 0; color: #3b3220;">Anthropic은 같은 문서에서 이 코드가 테스트에 필요한 범위보다 넓었고, 실제로 수집하지 않은 데이터에도 접근할 수 있는 구조였다고 적었습니다. 외부 분석의 153·136이라는 숫자와 공식 설명의 일곱 항목 사이의 간격이 바로 이 부분입니다. 쟁점은 수집 목적보다도, 넓은 범위의 검사 코드를 사전 고지 없이 일부 사용자에게 실행했다는 점에 있습니다.</p>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">현재 상태도 문서에 적혀 있습니다. 테스트는 모든 사용자에게서 중단됐고, 수집한 데이터는 법적으로 보관해야 하는 제한적인 경우를 빼고 삭제 중이며, 앱에서 코드를 제거하고 있습니다. iOS와 Android 앱에도 비슷한 테스트 관련 코드가 있었고 역시 꺼졌으며, 관련 데이터도 삭제 중이고 다음 업데이트에서 코드가 빠진다고 밝혔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 8px 0 0;"><a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; text-decoration: none;">출처 · Anthropic 도움말 "Removing a fraud prevention test from Claude" ↗</a></p>
+
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">04</span>내 앱 상태를 직접 확인하는 법</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, 비활성 코드까지 지우려면 업데이트 채널에 맞는 버전 이상으로 올리면 됩니다. 데이터 삭제를 위해 사용자가 할 일은 없다고 공식 문서는 적고 있습니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 40%;">업데이트 채널</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">코드가 제거된 버전</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">stable (기본값)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">20.3155.2</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">latest</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">20.9373.0 이상</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">staggered</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">19.39161.8 이상</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">자동 업데이트가 적용되므로 대부분은 기다리면 됩니다. 다만 Linux를 쓰거나 조직이 업데이트를 관리하는 경우는 예외라고 문서에 적혀 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 설치된 버전 확인 (기본 설치 경로 기준)</p>
+<pre id="code_1798540000001" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code># macOS
+defaults read /Applications/Claude.app/Contents/Info.plist CFBundleShortVersionString
+
+# Linux (apt로 설치한 경우)
+sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ Windows PowerShell에서 설치된 버전 폴더 보기</p>
+<pre id="code_1798540000002" class="powershell" data-ke-language="powershell" data-ke-type="codeblock"><code>Get-ChildItem "$env:LOCALAPPDATA\AnthropicClaude" -Directory -Filter "app-*" |
+  Select-Object Name</code></pre>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">파일 자체를 찾아보고 싶다면 설치 폴더에서 이름으로 검색하면 됩니다. 다만 공식 문서는 <b>이 파일이 있다고 해서 검사가 실행됐거나 데이터가 수집된 것은 아니라고</b> 설명합니다. 앱이 서버에 검사 허가를 요청할 때 만든 파일이며, 그 전 단계라는 뜻입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 설치 폴더에서 파일 찾기</p>
+<pre id="code_1798540000003" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code># macOS
+find /Applications/Claude.app -name "umber-finch.bin"
+
+# Windows PowerShell
+Get-ChildItem "$env:LOCALAPPDATA\AnthropicClaude" -Recurse -Filter "umber-finch.bin" -ErrorAction SilentlyContinue</code></pre>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">모바일은 아직 할 일이 없습니다. 공식 문서는 업데이트가 올라오면 App Store나 Google Play에서 받으면 되고, 지금 당장 해야 할 일은 없다고 안내합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">05</span>클라이언트에 검사 코드를 넣는 쪽이 가져갈 점</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, 이번 사안에서 기술적으로 반복해서 지적된 부분은 수집 항목 자체보다 "코드가 할 수 있는 범위"와 "실제로 수집한 범위"가 크게 벌어져 있었다는 점입니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">부정 사용 방지를 위해 기기 신호를 모으는 일 자체는 결제나 계정 서비스에서 흔합니다. 다만 이번 분석에서 드러난 구조를 설계 관점에서 보면 생각할 지점이 몇 가지 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 30%;">지점</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">이번 사안에서 드러난 모습</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">코드 범위와 수집 범위</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">서버 화이트리스트로 실제 수집은 좁혔지만, 코드 자체는 훨씬 넓은 질문을 할 수 있었습니다. Anthropic도 이 점을 인정했습니다</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">암호화와 신뢰</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">검사 로직을 암호화해 두면 분석은 늦출 수 있지만, 풀렸을 때는 "왜 숨겼나"라는 질문이 함께 따라옵니다</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">판정 규칙의 정확도</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">포트 번호만으로 특정 프로그램을 단정하는 규칙은 다른 프로그램이 같은 포트를 쓰면 틀립니다</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">사전 고지</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">Anthropic은 앞으로 비슷한 테스트를 할 때 더 투명하게 알리겠다고 문서에 적었습니다</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+  <p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">📌 알아둘 점</p>
+  <p style="margin: 0; color: #1b2a4a;">분석 보고서는 서버가 수집한 보고서를 어떻게 저장하고 쓰는지, 키를 어떻게 교체하는지, 136개 필드와 153회 질의가 어떻게 대응되는지는 알 수 없다고 명시합니다. 또 정적 분석은 "할 수 있다"를 증명할 뿐 특정 검사가 특정 제재로 이어졌다는 것을 증명하지는 않는다고 못 박습니다.</p>
+</div>
+
+<h2 id="s-sum" style="margin: 48px 0 18px; font-size: 24px; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">정리</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">1. Anthropic 공식 문서 기준으로 테스트는 2026년 12월 15일부터 27일까지, Claude Desktop의 Free·Pro·Max·Ultra 계정 10% 미만에서 실행됐고 지금은 중단·삭제 중입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">2. 실제 세션에서 서버가 요청한 검사는 26개이고, 153회 질의와 136개 필드는 오프라인 강제 실행 결과입니다. 키보드는 내용이 아니라 5초간의 이벤트 횟수만 셌습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">3. 남은 쟁점은 수집 항목보다, 테스트에 필요한 범위보다 넓은 검사 코드를 사전 고지 없이 넣었다는 점입니다. 이는 Anthropic도 문서에서 인정했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="border: 2px solid #1b1f27; padding: 18px 22px; margin: 0 0 24px; box-shadow: 4px 4px 0 #1b1f27;">
+  <p style="margin: 0 0 8px; font-weight: bold; color: #e8890c;">✦ 지금 해볼 것</p>
+  <p style="margin: 0 0 4px;">☐ Claude Desktop 버전을 확인하고, 채널에 맞는 버전보다 낮으면 업데이트하기</p>
+  <p style="margin: 0 0 4px;">☐ Linux나 조직 관리 환경이라면 자동 업데이트가 적용되지 않으므로 직접 올리기</p>
+  <p style="margin: 0 0 4px;">☐ iOS·Android 앱 업데이트가 올라오면 설치하기</p>
+  <p style="margin: 0;">☐ 사내 클라이언트에 기기 신호 수집 코드가 있다면, 코드가 할 수 있는 범위와 실제 수집 범위의 간격을 점검하기</p>
+</div>
+
+<h2 id="s-faq" style="margin: 48px 0 18px; font-size: 24px; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 내 채팅 내용이 수집됐나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">Anthropic은 2026년 12월 28일 공개한 도움말 문서에서 이 테스트가 채팅, 문서, 입력한 내용을 읽지 않았다고 밝혔습니다. 외부 분석 보고서에서도 채팅 내용을 읽는 질의는 확인되지 않았습니다. 다만 보고서는 모든 명령을 해독하지는 못했다고 함께 적고 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 터미널에서 쓰는 Claude Code도 대상이었나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">아닙니다. 공식 문서는 Team·Enterprise 플랜, API 계정, 터미널의 Claude Code, 서드파티 Claude, Claude for Government에서는 실행되지 않았다고 적었습니다. 대상은 Claude Desktop을 쓰는 Free·Pro·Max·Ultra 계정의 10% 미만입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 어떤 버전으로 올려야 코드가 사라지나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">기본인 stable 채널은 20.3155.2, latest 채널은 20.9373.0 이상, staggered 채널은 19.39161.8 이상입니다. 외부 분석 보고서도 2026년 12월 28일 stable 20.3155.2의 macOS arm64 DMG와 Windows x64 설치 파일을 바이트 단위로 검사해 관련 파일과 식별자가 모두 사라진 것을 확인했다고 기록했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h2 id="s-ref" style="margin: 48px 0 18px; font-size: 24px; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 링크</h2>
+<div style="margin: 8px 0 0;">
+<a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Anthropic 도움말 · Removing a fraud prevention test from Claude ↗</a>
+<a href="https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/README.en.md" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">LiteLoaderCC · What Does Claude Actually See? ↗</a>
+<a href="https://claude.ai/download" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Claude Desktop 내려받기 ↗</a>
+</div>

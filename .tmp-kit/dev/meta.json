@@ -1,0 +1,23 @@
+{
+ "title": "오늘의 CS/개발 이슈 (2026.12.29) - Claude Desktop 기기 검사 코드 제거, 26·153·136이라는 세 숫자",
+ "tags": [
+  "ClaudeDesktop",
+  "기기검사",
+  "텔레메트리",
+  "개인정보",
+  "리버스엔지니어링",
+  "WebAssembly",
+  "클라이언트보안",
+  "부정사용방지",
+  "개발이슈",
+  "Anthropic"
+ ],
+ "category": "- 개발 이슈",
+ "slug": "claude-desktop-device-check",
+ "n": 0,
+ "files": [
+  "0.png"
+ ],
+ "src_no": {},
+ "scripts": 0
+}
