@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-29 · [분산 시스템이란? 서버를 여러 대로 나누는 이유 | 분산 시스템 해부하기 1편](2026/12/2026-12-29-why-distributed-systems.md) · [티스토리](https://dongseodong.tistory.com/182)
 - 2026-12-28 · [[CS 심화 B01] 컴퓨터가 만드는 무작위 숫자는 정말 무작위일까?](2026/12/2026-12-28-cs-advanced-b01-randomness.md) · [티스토리](https://dongseodong.tistory.com/179)
 - 2026-12-28 · [[쿠버네티스 뚜껑 열기 02] 가상머신이 있는데 왜 Docker가 등장했을까?](2026/12/2026-12-28-k8s-inside-02-vm-container.md) · [티스토리](https://dongseodong.tistory.com/180)
 - 2026-12-27 · [[쿠버네티스 뚜껑 열기 01] 서버 한 대에 프로그램 여러 개를 실행하면 안 될까?](2026/12/2026-12-27-k8s-inside-01-one-server.md) · [티스토리](https://dongseodong.tistory.com/174)

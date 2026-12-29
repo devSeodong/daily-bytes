@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-120-7C5CFF) ![days](https://img.shields.io/badge/days-34-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--28-F59E0B)
+![posts](https://img.shields.io/badge/posts-121-7C5CFF) ![days](https://img.shields.io/badge/days-35-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--29-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -20,9 +20,13 @@
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 15 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 22 |
 | 🏭 [산업별 IT 해부하기](./industry-it) | 비정기 | 금융·커머스 같은 산업마다 시스템을 어떻게 다르게 짓는지 | 1 |
-| 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 20 |
+| 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 21 |
 
 ## 🗓️ 최근 7일
+
+### 2026-12-29
+
+- 💻 **Computer Science** · [분산 시스템이란? 서버를 여러 대로 나누는 이유 | 분산 시스템 해부하기 1편](cs/2026/12/2026-12-29-why-distributed-systems.md) · [티스토리](https://dongseodong.tistory.com/182)
 
 ### 2026-12-28
 
@@ -62,15 +66,9 @@
 - 📈 **AI 트렌드** · [증명 가능한 언어 Rattle과 특정 회사를 제외한 라이선스](ai-trend/2026/12/2026-12-23-github-ai-trends-rattle-dependent-types-mitnc-license-december-2026.md) · [티스토리](https://dongseodong.tistory.com/163)
 - 💻 **Computer Science** · [카프카(Kafka)란? RabbitMQ·Redis와 직접 비교 | 분산 시스템 해부하기 0편](cs/2026/12/2026-12-23-kafka-message-flow.md) · [티스토리](https://dongseodong.tistory.com/162)
 
-### 2026-12-22
-
-- 🛠️ **개발 이슈** · [Node.js 26 JSON.parse 크리티컬 취약점과 버추얼박스 유지보수 공백](dev-issue/2026/12/2026-12-22-nodejs-26-json-parse-critical-cve-2026-143945-virtualbox-maintenance.md) · [티스토리](https://dongseodong.tistory.com/161)
-- 🔬 **AI 심화** · [정확도 90%인데 쓸모없는 모델이 있습니다](ai-deep/2026/12/2026-12-22-ai-model-metrics.md) · [티스토리](https://dongseodong.tistory.com/158)
-- 🌱 **AI 입문** · [AI는 이제 질문을 기다리지 않는다 (Dots, Skydive, Duet, Muse 등 7종 비교)](ai-intro/2026/12/2026-12-22-agent-inside-01-proactive-agents.md) · [티스토리](https://dongseodong.tistory.com/159)
-- 🌱 **AI 입문** · [말만 하던 AI는 어떻게 행동하게 됐을까?](ai-intro/2026/12/2026-12-22-llm-inside-08-tool-use-mcp.md) · [티스토리](https://dongseodong.tistory.com/160)
-
 ## 🗄️ 지난 글
 
+- **2026-12-22** · [🛠️ Node.js 26 JSON.parse 크리티컬 취약점과 버추얼박스 유지보수 공백](dev-issue/2026/12/2026-12-22-nodejs-26-json-parse-critical-cve-2026-143945-virtualbox-maintenance.md) · [🔬 정확도 90%인데 쓸모없는 모델이 있습니다](ai-deep/2026/12/2026-12-22-ai-model-metrics.md) · [🌱 AI는 이제 질문을 기다리지 않는다 (Dots, Skydive, Duet, Muse 등 7종 비교)](ai-intro/2026/12/2026-12-22-agent-inside-01-proactive-agents.md) · [🌱 말만 하던 AI는 어떻게 행동하게 됐을까?](ai-intro/2026/12/2026-12-22-llm-inside-08-tool-use-mcp.md)
 - **2026-12-21** · [🤖 AI로 AI를 만드는 일에 경계선이 그어졌습니다](ai-issue/2026/12/2026-12-21-anthropic-pretraining-research-block-openai-eim1-goal-drift.md) · [🧪 1편 기획: 오탈자 검사기 하나에서 문서 AI 플랫폼으로 (FastAPI, Next.js)](ai-usage/2026/12/2026-12-21-ax-docs-01-plan.md) · [🧪 2편 설계: 문서를 File, Version, Section, Chunk로 나눈 이유 (PostgreSQL, pgvector)](ai-usage/2026/12/2026-12-21-ax-docs-02-design.md) · [🧪 3편 개발: 승인한 교정만 원본에 반영하기 (python-docx, PyMuPDF)](ai-usage/2026/12/2026-12-21-ax-docs-03-apply.md) · [🧪 4편 개발: 한국어 임베딩 모델을 로컬에서 돌리고 고르기 (sentence-transformers, pgvector)](ai-usage/2026/12/2026-12-21-ax-docs-04-embedding.md)
 - **2026-12-20** · [🌱 AI에게 책 한 권을 읽히면 새로운 지식을 얻을까?](ai-intro/2026/12/2026-12-20-llm-inside-07-rag-embedding.md) · [🌱 AI는 어떻게 사진과 단어가 같은 의미라는 것을 알까?](ai-intro/2026/12/2026-12-20-vision-inside-04-clip.md)
 - **2026-12-19** · [📈 데스크톱 에이전트가 권한 경계를 README 맨 앞에 쓰기 시작했습니다](ai-trend/2026/12/2026-12-19-github-ai-trends-agent-permission-boundaries-december-2026.md)
