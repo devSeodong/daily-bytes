@@ -1,0 +1,194 @@
+<p>IMGMARK0</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">x = 3 + 5</code>를 실행하고 나면 x에는 8이 남습니다. 그런데 8만 보고 원래 계산이 3 + 5였는지 2 + 6이었는지 알 수 있을까요? 알 수 없습니다. 반면 "부호 바꾸기"는 다릅니다. 결과가 −8이면 원래 값은 반드시 8입니다. 어떤 계산은 결과에서 과거를 되찾을 수 있고, 어떤 계산은 되찾을 수 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><a href="https://dongseodong.tistory.com/135" style="color: #2357d9;">정규 01편</a>에서 AND, OR, NOT 같은 게이트를 조합해 계산을 만들었습니다. 그때는 "결과만 맞으면 된다"고 생각했는데, 이 번외편에서는 반대로 결과에서 입력을 되찾을 수 있는지를 물어봅니다. 이 질문을 따라가다 보면 뜻밖에도 <b>정보를 지우면 왜 열이 날까</b>는 물리 법칙과, 양자 컴퓨터의 게이트가 왜 지금과 다르게 생겼는지까지 이어집니다.</p>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">CS 뚜껑 열기 · 01 전기에서 계산으로</p>
+<div style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #e3e6eb;"><span style="width: 64px; flex: none; font-weight: bold; color: #2357d9; font-size: 14px;">01</span><span style="width: 52px; flex: none; font-size: 13px; color: #5b6474;">정규편</span><span style="color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/135" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">전기는 어떻게 계산을 할 수 있게 되었을까?</a></span></div>
+<div style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #e3e6eb;"><span style="width: 64px; flex: none; font-weight: bold; color: #2357d9; font-size: 14px;">01-1</span><span style="width: 52px; flex: none; font-size: 13px; color: #5b6474;">번외편</span><span style="color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/136" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">컴퓨터는 왜 하필 0과 1을 사용할까?</a></span></div>
+<div style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #e3e6eb;"><span style="width: 64px; flex: none; font-weight: bold; color: #2357d9; font-size: 14px;">01-2</span><span style="width: 52px; flex: none; font-size: 13px; color: #5b6474;">번외편</span><span style="color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/137" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">숫자를 모르는 기계는 어떻게 덧셈을 할까?</a></span></div>
+<div style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #e3e6eb;"><span style="width: 64px; flex: none; font-weight: bold; color: #2357d9; font-size: 14px;">01-3</span><span style="width: 52px; flex: none; font-size: 13px; color: #5b6474;">번외편</span><span style="color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/138" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">NAND 게이트 하나로 컴퓨터를 만들 수 있을까?</a></span></div>
+<div style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #e3e6eb;"><span style="width: 64px; flex: none; font-weight: bold; color: #2357d9; font-size: 14px;">01-4</span><span style="width: 52px; flex: none; font-size: 13px; color: #5b6474;">번외편</span><span style="color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/139" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">전기 회로는 어떻게 과거를 기억할까?</a></span></div>
+<div style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #e3e6eb; background: #f4f7ff;"><span style="width: 64px; flex: none; font-weight: bold; color: #2357d9; font-size: 14px;">01-5</span><span style="width: 52px; flex: none; font-size: 13px; color: #5b6474;">번외편</span><span style="color: #1b1f27; line-height: 1.6;"><b>계산 결과로부터 과거를 복원할 수 있을까?</b><span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #ffffff; background: #2357d9; border-radius: 999px; padding: 0 8px; vertical-align: middle;">지금 읽는 글</span></span></div>
+<div style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #e3e6eb;"><span style="width: 64px; flex: none; font-weight: bold; color: #2357d9; font-size: 14px;">01-6</span><span style="width: 52px; flex: none; font-size: 13px; color: #5b6474;">번외편</span><span style="color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/140" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">컴퓨터는 어떻게 내부의 시간을 만들어 낼까?</a></span></div>
+<div style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #e3e6eb;"><span style="width: 64px; flex: none; font-weight: bold; color: #2357d9; font-size: 14px;">01-7</span><span style="width: 52px; flex: none; font-size: 13px; color: #5b6474;">번외편</span><span style="color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/141" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">전기로 전기를 제어하는 방법</a></span></div>
+<div style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #e3e6eb;"><span style="width: 64px; flex: none; font-weight: bold; color: #2357d9; font-size: 14px;">01-8</span><span style="width: 52px; flex: none; font-size: 13px; color: #5b6474;">번외편</span><span style="color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/142" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">CPU는 왜 뜨거워질까?</a></span></div>
+<div style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #e3e6eb;"><span style="width: 64px; flex: none; font-weight: bold; color: #2357d9; font-size: 14px;">01-9</span><span style="width: 52px; flex: none; font-size: 13px; color: #5b6474;">번외편</span><span style="color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/143" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">CPU는 어떻게 반복문을 실행할까?</a></span></div>
+</div>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span>출력만 보고 입력을 정확히 되찾을 수 있는 연산을 <b>가역 연산</b>이라고 합니다. NOT은 가역이고, AND는 출력 0을 만드는 입력이 세 가지라 가역이 아닙니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span>되돌릴 수 없는 연산은 그만큼 <b>정보를 지웁니다</b>. 1961년 란다우어는 정보 1비트를 지울 때 최소 kT ln 2(상온에서 약 2.87 × 10<sup>−21</sup>J)의 열이 나야 한다는 것을 보였고, 2012년 실험으로 확인되었습니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span><b>토폴리 게이트</b>와 <b>프레드킨 게이트</b>는 입력 셋, 출력 셋으로 정보를 버리지 않으면서 AND와 NOT을 만들 수 있어, 이것만으로 모든 계산이 가능합니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">4</span>가역 게이트는 쓸모없는 중간 비트를 남기지만, <b>계산 → 결과 복사 → 거꾸로 실행</b>하면 지우지 않고 치울 수 있습니다(베넷, 1973).</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">5</span>양자 컴퓨터의 게이트는 물리 법칙상 <b>반드시 가역</b>이어야 합니다. 그래서 양자 회로는 AND 대신 토폴리 게이트를 씁니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 결과만 보고 입력을 알 수 있을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 정보를 지우면 왜 열이 날까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 버리지 않고 계산하는 게이트</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 남는 쓰레기는 어떻게 할까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 양자 게이트는 왜 모두 되돌릴 수 있을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. 가설과 질문 정리</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>결과만 보고 입력을 알 수 있을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 연산마다 다릅니다. 서로 다른 입력이 같은 출력을 내는 연산은 출력만으로 입력을 되찾을 수 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">먼저 정규 01편에서 만든 게이트들로 하나씩 확인해 보았습니다. 기준은 간단합니다. 출력을 보고 입력이 <b>하나로</b> 정해지면 되돌릴 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">NOT은 0을 넣으면 1, 1을 넣으면 0이 나옵니다. 출력이 1이면 입력은 0, 출력이 0이면 입력은 1. 완벽하게 되돌릴 수 있습니다. 이렇게 출력에서 입력을 정확히 되찾을 수 있는 연산을 <b>가역(reversible) 연산</b>이라고 부릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">AND는 다릅니다. 출력이 1이면 입력은 11 하나뿐이지만, 출력이 0이면 입력이 00인지 01인지 10인지 알 수 없습니다. 입력은 2비트(네 가지)인데 출력은 1비트(두 가지)이니, 애초에 정보가 줄어들 수밖에 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">여기서 처음 세운 가설이 나왔습니다.</p>
+<div style="border: 2px solid #1b1f27; border-radius: 4px; padding: 16px 20px; margin: 24px 0; box-shadow: 4px 4px 0 #e8890c; background: #ffffff;">
+<p style="margin: 0 0 6px; font-size: 13px; letter-spacing: 1px; font-weight: bold; color: #c26a00;">처음 세운 가설</p>
+<p style="margin: 0; color: #1b1f27; line-height: 1.8; font-size: 16px;">AND가 되돌릴 수 없는 건 입력 2개, 출력 1개라서 칸 수가 줄었기 때문이니, 입력과 출력의 개수만 맞추면 어떤 연산이든 되돌릴 수 있을 것이라고 생각했습니다.</p>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">절반만 맞았습니다. 칸 수가 줄면 반드시 정보가 사라지는 것은 맞습니다. 네 가지 입력을 두 가지 출력에 담으면 어딘가는 반드시 겹치기 때문입니다. 하지만 칸 수가 같다고 해서 되돌릴 수 있는 것은 아닙니다. 예를 들어 입력 (a, b)를 받아 (a AND b, a AND b)를 내는 게이트는 출력도 2비트지만, 00, 01, 10이 모두 00이 되어 여전히 되돌릴 수 없습니다. 칸 수를 맞추는 것은 필요조건일 뿐이고, 진짜 조건은 <b>서로 다른 입력이 반드시 서로 다른 출력을 내야 한다</b>는 것입니다. 수학 용어로는 입력과 출력이 일대일 대응(전단사)이어야 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아래 상자에서 게이트를 바꿔 가며 출력을 눌러 보면, 어떤 게이트에서 과거가 하나로 정해지고 어떤 게이트에서 흐려지는지 직접 확인할 수 있습니다. 목록에 있는 CNOT, 토폴리, 프레드킨은 3장에서 다룹니다.</p>
+<div id="sd-revgate" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe; color: #1b1f27;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #2357d9; font-weight: bold;">직접 해 보기 · 과거 추리 게임</div>
+<div style="margin: 0 0 12px; font-size: 17px; font-weight: bold; color: #1b1f27;">게이트를 고르고 출력 하나를 누르면, 그 출력을 만들 수 있었던 입력을 모두 찾아 줍니다.</div>
+<div class="sd-static" style="font-size: 15px; line-height: 1.75; color: #1b1f27;">AND의 출력 0을 누르면 00, 01, 10 세 입력이 후보로 남아 과거를 하나로 정할 수 없습니다. NOT, CNOT, 토폴리, 프레드킨은 어떤 출력을 눌러도 후보가 정확히 하나라서 과거를 복원할 수 있습니다. 이 상자는 브라우저에서 직접 눌러 보는 도구입니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-revgate');if(!box)return;box.querySelector('.sd-static').style.display='none';
+function el(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e;}
+function btn(t,f,main){var e=el('button','padding:8px 13px;border:2px solid #1b1f27;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;box-shadow:2px 2px 0 #1b1f27;font-family:inherit;margin:0 6px 6px 0;background:'+(main?'#2357d9':'#fff')+';color:'+(main?'#fff':'#1b1f27'),t);e.type='button';e.onclick=f;return e;}
+var MONO='font-family:ui-monospace,Menlo,Consolas,monospace;';
+function bits(n,w){var s=n.toString(2);while(s.length<w)s='0'+s;return s;}
+var G={'NOT':{w:1,f:function(x){return x^1;},ow:1},'AND':{w:2,f:function(x){return (x>>1)&x&1;},ow:1},'OR':{w:2,f:function(x){return ((x>>1)|x)&1;},ow:1},'XOR':{w:2,f:function(x){return ((x>>1)^x)&1;},ow:1},
+'CNOT (a, a⊕b)':{w:2,f:function(x){var a=x>>1,b=x&1;return (a<<1)|(a^b);},ow:2},'토폴리':{w:3,f:function(x){var a=x>>2&1,b=x>>1&1,c=x&1;return (a<<2)|(b<<1)|(c^(a&b));},ow:3},'프레드킨':{w:3,f:function(x){var c=x>>2&1,a=x>>1&1,b=x&1;return c?((1<<2)|(b<<1)|a):x;},ow:3}};
+var cur='AND',pick=null;var bar=el('div');Object.keys(G).forEach(function(k){var b=btn(k,function(){cur=k;pick=null;draw();});b.dataset.k=k;bar.appendChild(b);});box.appendChild(bar);
+var wrap=el('div','display:flex;gap:18px;flex-wrap:wrap;margin-top:6px');box.appendChild(wrap);var msg=el('div','margin-top:10px;font-size:15px;line-height:1.7;font-weight:bold');box.appendChild(msg);
+function draw(){Array.prototype.forEach.call(bar.children,function(b){var on=b.dataset.k==cur;b.style.background=on?'#2357d9':'#fff';b.style.color=on?'#fff':'#1b1f27';});
+var g=G[cur],n=1<<g.w;wrap.innerHTML='';var L=el('div');L.appendChild(el('div','font-size:12px;color:#5b6474;font-weight:bold;margin-bottom:4px','입력 (과거)'));
+var outs={};for(var x=0;x<n;x++){var y=g.f(x);(outs[y]=outs[y]||[]).push(x);}
+for(var x=0;x<n;x++){var hit=pick!=null&&g.f(x)==pick;L.appendChild(el('div','padding:6px 12px;margin:0 0 4px;border-radius:8px;border:2px solid '+(hit?'#e8890c':'#d5dae1')+';background:'+(hit?'#fff4e5':'#fff')+';font-size:16px;font-weight:800;'+MONO,bits(x,g.w)+'  →  '+bits(g.f(x),g.ow)));}
+var R=el('div');R.appendChild(el('div','font-size:12px;color:#5b6474;font-weight:bold;margin-bottom:4px','출력을 눌러 과거 찾기'));
+Object.keys(outs).map(Number).sort(function(a,b){return a-b;}).forEach(function(y){var b=el('button','display:block;width:110px;padding:6px 12px;margin:0 0 4px;border-radius:8px;cursor:pointer;border:2px solid #2357d9;font-size:16px;font-weight:800;'+MONO+'background:'+(pick===y?'#2357d9':'#eef3ff')+';color:'+(pick===y?'#fff':'#2357d9'),bits(y,g.ow));b.type='button';b.onclick=function(){pick=y;draw();};R.appendChild(b);});
+wrap.appendChild(L);wrap.appendChild(R);
+var rev=Object.keys(outs).length==n;if(pick==null){msg.style.color='#1b1f27';msg.textContent=cur+': 서로 다른 출력 '+Object.keys(outs).length+'가지 / 입력 '+n+'가지 → '+(rev?'되돌릴 수 있는 게이트입니다.':'출력이 입력보다 적어 정보가 사라집니다.');}
+else{var c=outs[pick];msg.style.color=c.length==1?'#1e9e5a':'#be185d';msg.textContent='출력 '+bits(pick,g.ow)+'을 만든 과거 후보: '+c.map(function(x){return bits(x,g.w);}).join(', ')+(c.length==1?' → 과거를 정확히 복원했습니다.':' → '+c.length+'개 중 무엇이었는지 알 수 없습니다. 이만큼의 정보가 지워졌습니다.');}}
+draw();})();</script>
+
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>정보를 지우면 왜 열이 날까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 정보를 지우는 것은 물리적인 상태의 가짓수를 줄이는 일이고, 열역학 법칙 때문에 그만큼의 열을 주변에 버려야 합니다. 1비트당 최소 kT ln 2입니다.</p>
+<div style="border: 2px dashed #9db4f0; border-radius: 14px; padding: 16px 20px; margin: 24px 0; background: #f7f9ff;">
+<p style="margin: 0 0 6px; font-size: 13px; font-weight: bold; color: #2357d9;">읽기 전에 잠깐, 같이 추측해 보기</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">컴퓨터가 뜨거워지는 이유는 <a href="https://dongseodong.tistory.com/142" style="color: #2357d9;">01-8 CPU는 왜 뜨거워질까?</a>에서 전하를 채우고 비울 때 전류가 저항을 지나가기 때문이라고 봤습니다. 그렇다면 저항이 0인 꿈의 부품으로 회로를 만들면, 계산은 열을 전혀 내지 않을 수 있을까요?</p>
+</div>
+<div style="border: 2px solid #1b1f27; border-radius: 4px; padding: 16px 20px; margin: 24px 0; box-shadow: 4px 4px 0 #e8890c; background: #ffffff;">
+<p style="margin: 0 0 6px; font-size: 13px; letter-spacing: 1px; font-weight: bold; color: #c26a00;">두 번째로 세운 가설</p>
+<p style="margin: 0; color: #1b1f27; line-height: 1.8; font-size: 16px;">열은 전기가 저항을 지날 때 생기는 것이니, 부품만 완벽하다면 계산 자체에는 에너지가 전혀 들지 않을 것이라고 생각했습니다.</p>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">1961년 IBM의 물리학자 롤프 란다우어는 이 가설에 조건을 붙였습니다. 되돌릴 수 있는 계산이라면 그럴 수 있지만, <b>정보를 지우는 계산</b>은 아무리 부품이 완벽해도 최소한의 열을 내야 한다는 것입니다. 이것을 <b>란다우어 원리(Landauer's principle)</b>라고 부릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">왜 그런지 그림으로 따라가 보겠습니다. 1비트 메모리를 두 개의 우물 중 하나에 들어 있는 구슬이라고 생각해 봅니다. 왼쪽이면 0, 오른쪽이면 1입니다. 이 비트를 "지운다"는 것은 원래 값이 무엇이었든 무조건 0(왼쪽)으로 만드는 일입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK2</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">지우기 전에는 가능한 상태가 둘이었는데 지운 뒤에는 하나입니다. 물리학에서 가능한 상태의 가짓수는 <b>엔트로피</b>라는 양으로 셉니다. 그런데 열역학 제2법칙은 닫힌 계 전체의 엔트로피가 줄어드는 것을 허락하지 않습니다. 메모리 안의 엔트로피가 줄었다면, 그만큼은 주변(공기, 기판)의 엔트로피를 늘려서 갚아야 하고, 그 방법이 바로 열을 내보내는 것입니다. 란다우어가 계산한 최소 열은 다음과 같습니다.</p>
+<div style="background: #fdf2f8; border: 1px solid #f9c6e0; border-radius: 14px; padding: 18px 22px; margin: 22px 0; text-align: center;"><p style="margin: 0 0 6px; font-size: 13px; color: #9d174d; font-weight: bold;">란다우어 한계 (1비트를 지울 때 내야 하는 최소 열)</p><p style="margin: 0; font-size: 21px; color: #1b1f27; font-family: 'Times New Roman', serif; line-height: 1.6;">E = k<sub>B</sub> T ln 2</p></div>
+<p style="margin: 0 0 16px; line-height: 1.85;">k<sub>B</sub>는 볼츠만 상수(1.380649 × 10<sup>−23</sup> J/K), T는 절대온도입니다. 직접 계산해 보았습니다.</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ rev.py 실행 결과 · 란다우어 한계</p>
+<pre id="code_1798535673202" class="plaintext" data-ke-language="plaintext" data-ke-type="codeblock"><code>T=300K  kT ln2 = 2.871e-21 J
+T=4K  kT ln2 = 3.828e-23 J
+1초에 10^18비트 지우면(300K) 최소 전력 W: 0.002870978885078724</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">상온(300K, 약 27℃)에서 1비트를 지울 때 최소 2.87 × 10<sup>−21</sup>J입니다. 상상하기 어려울 만큼 작은 값이라, 1초에 10<sup>18</sup>비트(100경 비트)를 지워도 최소 전력은 약 3밀리와트입니다. 지금의 칩이 실제로 쓰는 에너지는 이 한계보다 훨씬 크고, 발열의 대부분은 01-8에서 본 충전·방전과 누설 전류에서 나옵니다. 그러니 당장 컴퓨터가 뜨거운 이유가 란다우어 한계는 아닙니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래도 이 원리가 중요한 이유는, <b>정보가 물리적인 것</b>임을 처음으로 정량적으로 보여 주었기 때문입니다. 정보는 추상적인 개념 같지만, 지우는 순간 세상에 열이라는 흔적을 남깁니다. 그리고 이 이론은 2012년 프랑스와 독일 공동 연구진의 실험으로 확인되었습니다. 레이저로 만든 두 우물 사이에 마이크로미터 크기의 작은 구슬을 넣고 1비트를 지우는 과정을 반복하며 열을 쟀더니, 천천히 지울수록 열이 kT ln 2에 다가갔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 번째 가설은 절반만 맞았습니다. 되돌릴 수 있는 계산은 원리적으로 열 없이 할 수 있습니다. 하지만 AND처럼 정보를 지우는 계산에는 부품이 아무리 완벽해도 피할 수 없는 최소 비용이 있습니다.</p>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>버리지 않고 계산하는 게이트</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 입력 셋, 출력 셋짜리 토폴리 게이트와 프레드킨 게이트는 정보를 하나도 버리지 않으면서 AND와 NOT을 만들 수 있습니다. 그래서 이것만으로 모든 계산이 가능합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그렇다면 처음부터 정보를 버리지 않는 게이트로만 계산하면 어떨까요? 문제는 AND, OR처럼 정보를 버리는 게이트 없이 계산이 되느냐입니다. <a href="https://dongseodong.tistory.com/138" style="color: #2357d9;">01-3 NAND 게이트 하나로 컴퓨터를 만들 수 있을까?</a>에서 NAND 하나로 모든 계산을 만들 수 있다는 것을 봤는데, NAND는 정보를 버리는 게이트입니다.</p>
+<div style="border: 2px solid #1b1f27; border-radius: 4px; padding: 16px 20px; margin: 24px 0; box-shadow: 4px 4px 0 #e8890c; background: #ffffff;">
+<p style="margin: 0 0 6px; font-size: 13px; letter-spacing: 1px; font-weight: bold; color: #c26a00;">세 번째로 세운 가설</p>
+<p style="margin: 0; color: #1b1f27; line-height: 1.8; font-size: 16px;">모든 계산을 만들려면 AND나 NAND처럼 입력을 하나로 합치는 게이트가 반드시 필요할 테니, 가역 게이트만으로는 할 수 없는 계산이 있을 것이라고 생각했습니다.</p>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">틀렸습니다. 요령은 입력을 버리지 않고 <b>출력에 그대로 들고 가는 것</b>입니다. 가장 간단한 예가 CNOT(제어 NOT)입니다. 입력 (a, b)를 받아 (a, a XOR b)를 냅니다. XOR만 내면 정보가 사라지지만, a를 함께 내보내면 출력에서 a를 알고, a와 a XOR b에서 b도 계산할 수 있습니다. 위 상자에서 CNOT을 골라 보면 출력 네 가지가 모두 다릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">한 단계 더 나아간 것이 1980년 토마소 토폴리가 제안한 <b>토폴리 게이트</b>입니다. 입력 a, b, c를 받아 a와 b는 그대로 내보내고, a와 b가 <b>둘 다 1일 때만</b> c를 뒤집습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK3</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ rev.py 실행 결과 · 가역 게이트 확인</p>
+<pre id="code_1798535673203" class="plaintext" data-ke-language="plaintext" data-ke-type="codeblock"><code>AND 출력별 입력 수: {0: 3, 1: 1}
+XOR 출력별 입력 수: {0: 2, 1: 2}
+Toffoli 출력 종류 8 / 8, 두 번 적용하면 원래대로: True
+Fredkin 출력 종류 8 / 8, 두 번 적용하면 원래대로: True
+Toffoli c=0 → 세 번째 출력 = AND: [0, 0, 0, 1]
+Toffoli a=b=1 → NOT: [1, 0]
+Fredkin 1의 개수 보존: True</code></pre>
+<p style="margin: 0 0 16px; line-height: 1.85;">실행 결과의 다섯째, 여섯째 줄이 핵심입니다. c에 0을 넣으면 세 번째 출력은 0 XOR (a AND b) = a AND b가 됩니다. a와 b를 1로 고정하면 세 번째 출력은 NOT c입니다. AND와 NOT을 만들 수 있으면 NAND를 만들 수 있고, NAND로 모든 계산을 만들 수 있다는 것은 01-3에서 확인했습니다. 결국 <b>토폴리 게이트 하나로 모든 계산</b>을 할 수 있으면서 정보는 하나도 버리지 않습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">프레드킨 게이트(에드워드 프레드킨과 토폴리가 1982년 "보존 논리" 논문에서 다룬 게이트)는 또 다른 매력이 있습니다. 첫 비트가 1이면 나머지 두 비트를 맞바꾸고, 0이면 그대로 둡니다. 비트를 만들거나 없애지 않고 자리만 바꾸니 <b>1의 개수가 항상 보존</b>됩니다. 그래서 1을 당구공으로, 게이트를 공끼리의 충돌로 생각하는 "당구공 컴퓨터"라는 사고 실험이 나왔습니다. 마찰 없는 당구대 위에서 공이 부딪히고 튕기는 것만으로 계산을 할 수 있다는 아이디어입니다.</p>
+
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>남는 쓰레기는 어떻게 할까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 가역 게이트는 쓸모없는 중간 비트를 남기는데, 결과만 복사해 두고 계산을 거꾸로 실행하면 지우지 않고 깨끗한 0으로 되돌릴 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">토폴리 게이트로 AND를 만들면 결과 말고도 a와 b가 출력에 그대로 남습니다. 계산이 길어지면 이런 "들고 다니는 비트"가 계속 쌓입니다. 이것을 보통 쓰레기 비트(garbage bit)라고 부릅니다. 쓰레기를 지우면 다시 란다우어 비용을 내야 하니, 가역 계산의 의미가 사라집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">1973년 IBM의 찰스 베넷은 멋진 해결책을 보였습니다. 계산이 모두 가역이라면, 거꾸로 실행할 수도 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">① 가역 게이트로 계산해 결과와 쓰레기를 얻습니다. ② 결과를 빈칸에 복사합니다. 빈칸이 0이면 CNOT으로 (결과, 0) → (결과, 결과)가 되니 복사도 가역입니다. ③ ①의 계산을 거꾸로 실행합니다. 가역 게이트는 거꾸로 돌리면 원래 입력으로 돌아가니, 쓰레기 비트는 처음의 0으로 되감기고 입력도 원래대로 돌아옵니다. 남는 것은 입력, 결과의 복사본, 깨끗한 0뿐입니다. 아무것도 지우지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">대가는 시간과 공간입니다. 같은 계산을 두 번(한 번은 앞으로, 한 번은 뒤로) 해야 하고, 중간 쓰레기를 잠시 담아 둘 칸이 필요합니다. 그래서 가역 컴퓨팅은 지금 우리가 쓰는 CPU를 대체하지는 못했고, 에너지 한계를 넘어서려는 연구 분야로 이어지고 있습니다.</p>
+
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>양자 게이트는 왜 모두 되돌릴 수 있을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 양자 상태의 시간 변화는 물리 법칙상 정보를 잃지 않는 변환(유니터리 변환)이어야 해서, 양자 게이트는 모두 가역입니다. 그래서 양자 회로에는 AND가 없고 토폴리 게이트가 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">가역 게이트 이야기가 다시 주목받게 된 것은 양자 컴퓨터 때문입니다. 큐비트는 0과 1이 겹친 상태를 가질 수 있는데(<a href="https://dongseodong.tistory.com/93" style="color: #2357d9;">양자 컴퓨터 입문편</a>도 함께 읽어 보시면 좋습니다), 양자역학에서 닫힌 계의 상태 변화는 항상 <b>유니터리(unitary) 변환</b>이어야 합니다. 유니터리 변환은 상태를 회전시키는 것과 비슷해서 길이(확률의 합)를 보존하고, 언제나 거꾸로 돌릴 수 있습니다. 그러니 양자 게이트는 예외 없이 가역입니다.</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">고전 게이트</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">되돌릴 수 있나</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">양자 회로에서는</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">NOT</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">예</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">X 게이트 (그대로 사용)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">XOR</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">아니요</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">CNOT (입력 하나를 함께 내보냄)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">AND</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">아니요</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">토폴리(CCNOT) 게이트, 결과를 0인 보조 큐비트에 기록</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">복사 (팬아웃)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">고전에서는 자유</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">임의의 양자 상태는 복사 불가 (복제 불가 정리)</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글에서 따라온 길이 그대로 양자 컴퓨터의 설계 규칙이 되는 셈입니다. 고전 컴퓨터에서는 "편하지만 열을 내는" AND를 마음껏 쓰고, 가역 게이트는 에너지 한계를 연구하는 사람들의 관심사였습니다. 양자 컴퓨터에서는 선택의 여지가 없어서, 모든 계산을 토폴리와 CNOT 같은 가역 게이트로 짜야 합니다. 베넷의 "계산하고 복사하고 되돌리기"도 양자 알고리즘에서 보조 큐비트를 정리하는 기본 기법(언컴퓨테이션, uncomputation)으로 쓰입니다.</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">양자 컴퓨터에도 되돌릴 수 없는 순간이 있습니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">측정입니다. 큐비트를 측정하면 겹쳐 있던 상태가 0이나 1 하나로 정해지고, 원래의 겹침 상태로는 돌아갈 수 없습니다. 양자 컴퓨터는 계산 중에는 정보를 하나도 버리지 않다가, 마지막에 측정할 때 한 번에 정보를 잃는 구조입니다.</p>
+</div>
+
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>가설과 질문 정리</h2>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">처음 세운 가설</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">확인한 결과</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">입력과 출력 개수만 맞추면 되돌릴 수 있음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">절반만 맞음. 개수가 줄면 반드시 정보가 사라지지만, 같아도 서로 다른 입력이 서로 다른 출력을 내야(일대일 대응) 가역</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">부품이 완벽하면 계산에는 에너지가 전혀 들지 않음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">절반만 맞음. 가역 계산은 원리상 가능하지만, 정보를 지우는 계산은 1비트당 최소 kT ln 2의 열(란다우어 원리, 2012년 실험 확인)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모든 계산에는 AND·NAND처럼 정보를 버리는 게이트가 필요함</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">틀림. 토폴리 게이트만으로 AND와 NOT을 만들 수 있어 모든 계산이 가능</td></tr>
+</table>
+</div>
+<p style="margin: 0 0 16px; line-height: 1.85;">공부하면서 새로 생긴 질문도 남깁니다. 란다우어 원리는 "지울 때" 열이 난다고 했습니다. 그렇다면 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">x = x + 1</code>은 결과에서 1을 빼면 이전 값을 되찾을 수 있으니 가역이지만, <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">x = 0</code>처럼 새 값을 덮어쓰는 대입은 이전 값을 지우는 일입니다. 우리가 매일 쓰는 평범한 대입문이 물리적으로는 정보 삭제였다는 점이 새롭게 보였고, 컴파일러나 프로그래밍 언어 수준에서 이 차이를 의식하는 연구(가역 프로그래밍 언어)도 있다고 해서 언젠가 더 찾아보고 싶어졌습니다.</p>
+
+<h2 id="faq" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 가역 연산이란 무엇인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">출력만 보고 입력을 정확히 되찾을 수 있는 연산입니다. NOT은 가역이지만, AND는 출력 0을 만드는 입력이 세 가지라서 가역이 아닙니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 란다우어 원리란 무엇인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">정보 1비트를 지울 때 주변으로 최소 k<sub>B</sub>T ln 2만큼의 열이 나가야 한다는 원리입니다. 상온에서 약 2.87 × 10<sup>−21</sup>J이고, 2012년 실험으로 확인되었습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 토폴리 게이트는 왜 중요한가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">정보를 버리지 않는 가역 게이트이면서 AND와 NOT을 만들 수 있어, 이것만으로 모든 계산을 할 수 있습니다. 양자 회로에서도 AND 대신 쓰입니다.</p>
+
+<p style="margin: 8px 0 0;">
+<a href="https://www.physics.rutgers.edu/grad/677/Physics_677_2023_files/Berut_Lutz_Nature2012.pdf" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Bérut 외 · Experimental verification of Landauer's principle (Nature, 2012) ↗</a>
+<a href="https://en.wikipedia.org/wiki/Landauer%27s_principle" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Wikipedia · Landauer's principle ↗</a>
+<a href="https://en.wikipedia.org/wiki/Toffoli_gate" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Wikipedia · Toffoli gate ↗</a>
+<a href="https://en.wikipedia.org/wiki/Fredkin_gate" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Wikipedia · Fredkin gate ↗</a>
+<a href="https://en.wikipedia.org/wiki/Reversible_computing" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Wikipedia · Reversible computing (Bennett 1973) ↗</a>
+</p>
