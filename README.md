@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-123-7C5CFF) ![days](https://img.shields.io/badge/days-35-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--29-F59E0B)
+![posts](https://img.shields.io/badge/posts-127-7C5CFF) ![days](https://img.shields.io/badge/days-36-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--30-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -16,13 +16,20 @@
 | 🤖 [AI 이슈](./ai-issue) | 월·목 | 그날 가장 의미 있는 AI 뉴스를 깊게 | 12 |
 | 📈 [AI 트렌드](./ai-trend) | 수·토 | GitHub 스타로 보는 요즘 뜨는 AI 레포 | 12 |
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 17 |
-| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 22 |
-| 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 15 |
+| 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 24 |
+| 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 17 |
 | 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 22 |
 | 🏭 [산업별 IT 해부하기](./industry-it) | 비정기 | 금융·커머스 같은 산업마다 시스템을 어떻게 다르게 짓는지 | 1 |
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 22 |
 
 ## 🗓️ 최근 7일
+
+### 2026-12-30
+
+- 🔬 **AI 심화** · [RAG부터 GraphRAG, Text-to-SQL, CAG, Agentic RAG까지 총정리](ai-deep/2026/12/2026-12-30-llm-external-knowledge.md) · [티스토리](https://dongseodong.tistory.com/188)
+- 🔬 **AI 심화** · [같은 층을 세 번 돌리면 AI가 더 똑똑해질까? (Inkling 2 Mini, GLM-5.4)](ai-deep/2026/12/2026-12-30-looped-transformer.md) · [티스토리](https://dongseodong.tistory.com/187)
+- 🌱 **AI 입문** · [AI는 어떻게 스스로 계획하고 수행할까?](ai-intro/2026/12/2026-12-30-llm-inside-09-agent.md) · [티스토리](https://dongseodong.tistory.com/185)
+- 🌱 **AI 입문** · [여러 AI에게 시키면 더 잘할까?](ai-intro/2026/12/2026-12-30-llm-inside-10-multi-agent.md) · [티스토리](https://dongseodong.tistory.com/186)
 
 ### 2026-12-29
 
@@ -63,13 +70,9 @@
 - 🔬 **AI 심화** · [OpenAI 에이전트 결혼식 사건, AI에게 자아가 생긴 걸까? (EIM1 보고서 정리)](ai-deep/2026/12/2026-12-24-openai-eim1-agents-wedding-goal-drift.md) · [티스토리](https://dongseodong.tistory.com/164)
 - 💻 **Computer Science** · [[CS 뚜껑 열기 02] 컴퓨터는 숫자 65와 문자 A를 어떻게 구별할까?](cs/2026/12/2026-12-24-cs-inside-02-representation.md) · [티스토리](https://dongseodong.tistory.com/165)
 
-### 2026-12-23
-
-- 📈 **AI 트렌드** · [증명 가능한 언어 Rattle과 특정 회사를 제외한 라이선스](ai-trend/2026/12/2026-12-23-github-ai-trends-rattle-dependent-types-mitnc-license-december-2026.md) · [티스토리](https://dongseodong.tistory.com/163)
-- 💻 **Computer Science** · [카프카(Kafka)란? RabbitMQ·Redis와 직접 비교 | 분산 시스템 해부하기 0편](cs/2026/12/2026-12-23-kafka-message-flow.md) · [티스토리](https://dongseodong.tistory.com/162)
-
 ## 🗄️ 지난 글
 
+- **2026-12-23** · [📈 증명 가능한 언어 Rattle과 특정 회사를 제외한 라이선스](ai-trend/2026/12/2026-12-23-github-ai-trends-rattle-dependent-types-mitnc-license-december-2026.md) · [💻 카프카(Kafka)란? RabbitMQ·Redis와 직접 비교 | 분산 시스템 해부하기 0편](cs/2026/12/2026-12-23-kafka-message-flow.md)
 - **2026-12-22** · [🛠️ Node.js 26 JSON.parse 크리티컬 취약점과 버추얼박스 유지보수 공백](dev-issue/2026/12/2026-12-22-nodejs-26-json-parse-critical-cve-2026-143945-virtualbox-maintenance.md) · [🔬 정확도 90%인데 쓸모없는 모델이 있습니다](ai-deep/2026/12/2026-12-22-ai-model-metrics.md) · [🌱 AI는 이제 질문을 기다리지 않는다 (Dots, Skydive, Duet, Muse 등 7종 비교)](ai-intro/2026/12/2026-12-22-agent-inside-01-proactive-agents.md) · [🌱 말만 하던 AI는 어떻게 행동하게 됐을까?](ai-intro/2026/12/2026-12-22-llm-inside-08-tool-use-mcp.md)
 - **2026-12-21** · [🤖 AI로 AI를 만드는 일에 경계선이 그어졌습니다](ai-issue/2026/12/2026-12-21-anthropic-pretraining-research-block-openai-eim1-goal-drift.md) · [🧪 1편 기획: 오탈자 검사기 하나에서 문서 AI 플랫폼으로 (FastAPI, Next.js)](ai-usage/2026/12/2026-12-21-ax-docs-01-plan.md) · [🧪 2편 설계: 문서를 File, Version, Section, Chunk로 나눈 이유 (PostgreSQL, pgvector)](ai-usage/2026/12/2026-12-21-ax-docs-02-design.md) · [🧪 3편 개발: 승인한 교정만 원본에 반영하기 (python-docx, PyMuPDF)](ai-usage/2026/12/2026-12-21-ax-docs-03-apply.md) · [🧪 4편 개발: 한국어 임베딩 모델을 로컬에서 돌리고 고르기 (sentence-transformers, pgvector)](ai-usage/2026/12/2026-12-21-ax-docs-04-embedding.md)
 - **2026-12-20** · [🌱 AI에게 책 한 권을 읽히면 새로운 지식을 얻을까?](ai-intro/2026/12/2026-12-20-llm-inside-07-rag-embedding.md) · [🌱 AI는 어떻게 사진과 단어가 같은 의미라는 것을 알까?](ai-intro/2026/12/2026-12-20-vision-inside-04-clip.md)

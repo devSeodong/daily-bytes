@@ -7,6 +7,8 @@
 
 ## 2026-12
 
+- 2026-12-30 · [AI는 어떻게 스스로 계획하고 수행할까?](2026/12/2026-12-30-llm-inside-09-agent.md) · [티스토리](https://dongseodong.tistory.com/185)
+- 2026-12-30 · [여러 AI에게 시키면 더 잘할까?](2026/12/2026-12-30-llm-inside-10-multi-agent.md) · [티스토리](https://dongseodong.tistory.com/186)
 - 2026-12-27 · [AI는 그림을 그리기 위해 먼저 그림을 망가뜨린다](2026/12/2026-12-27-generative-inside-01-diffusion.md) · [티스토리](https://dongseodong.tistory.com/175)
 - 2026-12-22 · [AI는 이제 질문을 기다리지 않는다 (Dots, Skydive, Duet, Muse 등 7종 비교)](2026/12/2026-12-22-agent-inside-01-proactive-agents.md) · [티스토리](https://dongseodong.tistory.com/159)
 - 2026-12-22 · [말만 하던 AI는 어떻게 행동하게 됐을까?](2026/12/2026-12-22-llm-inside-08-tool-use-mcp.md) · [티스토리](https://dongseodong.tistory.com/160)

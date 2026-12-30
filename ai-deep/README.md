@@ -7,6 +7,8 @@
 
 ## 2026-12
 
+- 2026-12-30 · [RAG부터 GraphRAG, Text-to-SQL, CAG, Agentic RAG까지 총정리](2026/12/2026-12-30-llm-external-knowledge.md) · [티스토리](https://dongseodong.tistory.com/188)
+- 2026-12-30 · [같은 층을 세 번 돌리면 AI가 더 똑똑해질까? (Inkling 2 Mini, GLM-5.4)](2026/12/2026-12-30-looped-transformer.md) · [티스토리](https://dongseodong.tistory.com/187)
 - 2026-12-28 · [같은 LLM인데 PDF 읽는 방식을 바꿨더니 정확도가 달라졌다](2026/12/2026-12-28-ai-lab-02-pdf-benchmark.md) · [티스토리](https://dongseodong.tistory.com/181)
 - 2026-12-28 · [광고가 없어도 샀을 사람 찾기](2026/12/2026-12-28-does-ai-predict-or-create-desire.md) · [티스토리](https://dongseodong.tistory.com/177)
 - 2026-12-27 · [AI의 성격도 숫자 하나로 바꿀 수 있을까?](2026/12/2026-12-27-activation-steering.md) · [티스토리](https://dongseodong.tistory.com/173)
