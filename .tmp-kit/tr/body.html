@@ -1,0 +1,265 @@
+<p>IMGMARK0</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이번 주 깃허브에서 눈에 띈 저장소 세 개는 주제가 묘하게 겹칩니다. 안드로이드 앱을 컴퓨터에서, 윈도우 프로그램을 휴대폰에서, 하모니OS 앱을 안드로이드 폰에서 돌리는 프로젝트인데, 셋 다 "가상머신을 쓰지 않는다"를 앞세웁니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">지난 트렌드 글(<a href="https://dongseodong.tistory.com/171" style="color: #2357d9;">2026.12.26</a>)에서는 에이전트가 쓰는 도구를 직접 다시 만드는 저장소들을 봤습니다. 이번에는 대상이 도구가 아니라 <b>커널</b>입니다. 셋 모두 운영체제 커널이 하던 일을 평범한 프로세스 안에서 대신 처리합니다. 숫자와 한계는 모두 각 저장소의 README와 깃허브 API 기준으로 적었습니다(2026년 12월 30일 확인).</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+  <p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+  <p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span><b>Tinydroid</b>(⭐2,983)는 안드로이드 11 앱을 에뮬레이터 없이 실행합니다. README 기준 같은 앱이 안드로이드 스튜디오 에뮬레이터에서 2,962MB, Tinydroid에서 6MB를 씁니다.</p>
+  <p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span><b>PocketNT</b>(⭐2,827)는 사용자 영역에서 동작하는 NT 커널입니다. 안드로이드 폰에 윈도우 11을 내려받아 ARM64 프로그램을 그대로 실행하고, x64·x86은 마이크로소프트의 변환기 Prism으로 돌립니다.</p>
+  <p style="margin: 0; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span><b>Droidmony</b>(⭐2,113)는 하모니OS 7을 안드로이드 폰에서 앱 하나로 실행합니다. 루팅도 가상머신도 쓰지 않고, 그래픽은 Mesa의 Turnip·PanVK 드라이버로 폰의 GPU를 씁니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+  <p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+  <p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. Tinydroid - 안드로이드 앱을 폰 없이</a></p>
+  <p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. PocketNT - 폰 위의 윈도우 프로그램</a></p>
+  <p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. Droidmony - 안드로이드 위의 하모니OS</a></p>
+  <p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 세 저장소가 공유하는 구조</a></p>
+  <p style="margin: 0;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 라이선스와 보안에서 갈리는 지점</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">01</span>Tinydroid - 안드로이드 앱을 폰 없이</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, Tinydroid는 안드로이드를 부팅하지 않고 앱만 실행하는 호환성 레이어입니다. README는 스스로를 에뮬레이터가 아니라 "안드로이드 앱을 위한 Wine"이라고 설명합니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">2026년 12월 28일에 만들어진 저장소로, 12월 30일 기준 별 2,983개, 포크 346개입니다. 언어는 C이고 윈도우(64비트, 1803 이상), 리눅스(x86-64), 그리고 웹어셈블리로 브라우저에서도 돌아갑니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">README가 내세우는 비교는 같은 앱(F-Droid의 Markor)을 같은 안드로이드 11에서 열었을 때의 수치입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 34%;">항목</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">안드로이드 스튜디오 에뮬레이터</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">Tinydroid</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">메모리</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">2,962MB</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">6MB</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">디스크</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">3.2GB</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">120MB</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">가상화</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">빠르게 쓰려면 필요</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">필요 없음</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">6MB는 앱이 가만히 있을 때의 값입니다. README는 오픈소스 앱 84개를 실제로 쓰면서 측정한 평균은 25MB라고 따로 밝혀 두었습니다. 작동 범위도 숫자로 공개돼 있습니다. F-Droid 앱 368개를 시험해 169개가 제 역할을 했고, 179개는 실행은 되지만 계정이나 서버, 다른 기기를 요구했으며, 20개는 동작하지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+  <p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">💡 왜 중요할까</p>
+  <p style="margin: 0; color: #3b3220;">에뮬레이터는 커널과 수백 개의 프로세스를 포함한 "휴대폰 한 대"를 통째로 돌립니다. Tinydroid는 그중 앱이 실제로 보는 부분만 남깁니다. AOSP 11의 프레임워크를 하나의 프로세스 안에서 돌리고, ARM64 라이브러리는 실행 중에 x86-64로 번역하며, 게스트 커널이 없기 때문에 시스템 호출은 Tinydroid가 직접 답합니다. 메모리 차이는 여기에서 나옵니다.</p>
+</div>
+
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 리눅스에서 실행하고 adb로 붙이기</p>
+<pre id="code_1798620000001" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code># 릴리스의 tar.xz를 푼 뒤
+./tinydroid --serve 8080 --net
+# 브라우저에서 http://localhost:8080
+
+# 개발용으로 adb를 붙일 때는 --adb 옵션으로 시작
+adb connect localhost:5555
+adb install app-debug.apk
+adb logcat</code></pre>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">안드로이드 스튜디오, 그래들, 플러터, 리액트 네이티브가 일반 기기처럼 인식하고, <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">logcat</code>, <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">am instrument</code>, <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">run-as</code>, 포트 포워딩이 동작합니다. 디버거(JDWP)는 아직 없다고 적혀 있습니다. 카메라, 블루투스, 구글 플레이, 32비트 라이브러리는 지원 목록에 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">특이한 점은 <b>제약을 코드에 박아 두었다는 설명</b>입니다. README는 봇 운영이나 대량 계정 생성에 쓰이지 않도록 한 컴퓨터에 하나만 뜨고, 가상머신이나 도커 컨테이너 안에서는 아예 시작하지 않으며, 설정으로 바꿀 수 없다고 적습니다. 또 하루에 한 번 실행 통계를 보내며, 홈 화면에서 이를 알리고 끌 수 있다고 안내합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 8px 0 0;"><a href="https://github.com/zhinea/tinydroid" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; text-decoration: none;">출처 · zhinea/tinydroid README ↗</a></p>
+
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">02</span>PocketNT - 폰 위의 윈도우 프로그램</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, PocketNT는 "사용자 영역 NT 커널"입니다. 윈도우 프로그램과 마이크로소프트의 DLL을 평범한 안드로이드 프로세스에 올리고, 그 프로그램이 부르는 시스템 호출에 직접 답합니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">2026년 12월 26일에 만들어졌고 12월 30일 기준 별 2,827개, 포크 182개, 언어는 C++입니다. ARM64 프로그램은 폰의 CPU에서 그대로 돌고, 인텔·AMD용 x64와 32비트 x86 프로그램은 윈도우 11 ARM 버전에 들어 있는 변환기 <b>Prism</b>을 PocketNT가 실행해서 돌립니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px;">
+  <div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">STEP 1</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27;">arm64 폰(안드로이드 10 이상)에 APK를 설치합니다. 루팅도 PC도 필요 없습니다</p></div>
+  <div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">STEP 2</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27;">언어를 고르고 마이크로소프트 약관에 동의합니다</p></div>
+  <div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">STEP 3</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27;">앱이 마이크로소프트 서버에서 윈도우 6.4GB를 내려받아 설치합니다</p></div>
+  <div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">STEP 4</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27;">프로그램이 안드로이드 창으로 열립니다. 저장 공간 약 14GB와 윈도우 11 라이선스가 필요합니다</p></div>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">README의 표에 적힌 동작 범위는 꽤 넓습니다. 엣지, 파이어폭스, VS Code, 리브레오피스, VLC, 7-Zip, Git, Node.js, 파이썬이 ARM64로 돌고, Prism을 거쳐 Audacity, 옵시디언, qBittorrent, RetroArch 같은 x64 프로그램도 목록에 있습니다. .NET 10과 .NET Framework 4.8, 파워셸 5·7, 일렉트론, WebView2가 동작하고, Direct3D 11은 벌칸을 통해 폰의 GPU로 처리합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+  <p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">📌 알아둘 점</p>
+  <p style="margin: 0; color: #1b2a4a;">README는 시험 환경이 <b>픽셀 10 프로 한 대</b>이고 다른 기기가 없어 제보가 가장 도움이 된다고 밝혀 두었습니다. 스토어 앱(윈도우 11의 시작 메뉴, 작업 표시줄, 설정이 여기에 해당합니다), 인쇄, AAC 사운드, 윈도우 방화벽과 작업 스케줄러는 아직 지원하지 않습니다.</p>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">보안에 대해서는 README가 직접 선을 긋습니다. 프로그램은 자신을 띄운 안드로이드 앱의 권한만 가지며, PocketNT 안에서는 윈도우의 파일 권한, 제한 토큰, 앱 컨테이너 같은 경계를 <b>유지는 하지만 검사하지는 않는다</b>고 적혀 있습니다. 브라우저의 샌드박스도 윈도우에서만큼 보호하지 못하므로 믿을 수 없는 파일을 열지 말라고 명시합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 8px 0 0;"><a href="https://github.com/everettjf/PocketNT" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; text-decoration: none;">출처 · everettjf/PocketNT README ↗</a></p>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">03</span>Droidmony - 안드로이드 위의 하모니OS</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, Droidmony는 화웨이의 하모니OS 7을 안드로이드 폰에서 앱 하나로 띄웁니다. 하모니OS의 각 프로세스는 그 앱 안의 평범한 리눅스 프로세스이고, 안드로이드 커널에 없는 기능은 Droidmony의 런타임이 대신 처리합니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">2026년 12월 28일에 만들어졌고 12월 30일 기준 별 2,113개, 포크 196개, 언어는 코틀린입니다. 폰용 하모니OS(Pura 70 Pro+)와 데스크톱용(MateBook Pro)을 컨테이너로 나란히 둘 수 있고, 한 번에 하나만 실행됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">그래픽은 폰의 GPU로 처리합니다. 스냅드래곤(Adreno)은 Mesa의 Turnip 드라이버, Mali는 PanVK를 쓰고 그 위에 하모니OS용 레이어를 얹는 구조입니다. 네트워크, SIM 상태, 배터리, 화면 밝기, 시계와 시간대는 안드로이드를 따라갑니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 32%;">항목</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">README 기준</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">필요 환경</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">안드로이드 12 이상, 리눅스 커널 4.19 이상</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">저장 공간</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">컨테이너 하나에 13GB, 데스크톱판은 22GB</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">펌웨어</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">화웨이 서버에서 7GB, 데스크톱판은 12GB를 내려받음</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">GPU</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">Adreno 지원, Mali·Immortalis는 시험 중, Xclipse·PowerVR은 미지원</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">앱 설치</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">.hap 파일 설치 가능(서명 없는 것은 폰에서 서명), AppGallery 내려받기는 불가</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">안 되는 것</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">통화·문자, 블루투스, NFC, 위치, 지문, USB 장치</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">AppGallery에서 앱을 받지 못하는 이유도 적혀 있습니다. 화웨이 기기에만 들어 있는 인증서를 요구하기 때문입니다. 화웨이 계정 로그인은 되고, .hap 파일은 Droidmony에서 설치할 수 있습니다. 또 하모니OS가 100개가 넘는 프로세스를 띄우기 때문에 설치 과정에서 배터리와 프로세스 제한을 풀어 줘야 한다고 안내합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 8px 0 0;"><a href="https://github.com/NarYuki/Droidmony" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; text-decoration: none;">출처 · NarYuki/Droidmony README ↗</a></p>
+
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">04</span>세 저장소가 공유하는 구조</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, 셋 다 "게스트 커널을 없애고 그 자리를 사용자 영역 프로그램이 대신한다"는 같은 설계를 씁니다. 그래서 가상화 기능도, 부팅 과정도 필요하지 않습니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 24%;">저장소</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">무엇을 어디서</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 32%;">커널 자리를 대신하는 방법</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">Tinydroid</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">안드로이드 앱 → 윈도우·리눅스·브라우저</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">AOSP 프레임워크를 한 프로세스에서 실행하고 시스템 호출에 직접 응답</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">PocketNT</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">윈도우 프로그램 → 안드로이드 폰</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">사용자 영역 NT 커널이 윈도우 DLL을 안드로이드 프로세스에 올리고 응답</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">Droidmony</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">하모니OS 앱 → 안드로이드 폰</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">하모니OS 프로세스를 리눅스 프로세스로 돌리고 부족한 호출을 런타임이 처리</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">가상머신과 컨테이너가 어떻게 다른지는 <a href="https://dongseodong.tistory.com/180" style="color: #2357d9;">가상머신이 있는데 왜 Docker가 등장했을까?</a>에서 다룬 적이 있습니다. 컨테이너가 <b>호스트 커널을 함께 쓰는 방식</b>이라면, 이 세 저장소는 한 걸음 더 나아가 <b>다른 OS의 커널 인터페이스를 사용자 영역에서 흉내 내는 방식</b>입니다. 그래서 커널 버전이나 드라이버에 민감하고, 동작하는 앱 목록이 README에 길게 붙습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">공통점이 하나 더 있습니다. 세 저장소 모두 <b>안 되는 것의 목록을 README 앞쪽에 둡니다.</b> Tinydroid는 368개 중 20개가 실패했다고 숫자로 적고, PocketNT는 시험 기기가 한 대뿐이라고 밝히며, Droidmony는 지원하지 않는 GPU 모델을 나열합니다. 12월 19일 트렌드 글에서 본 "권한 경계를 README 맨 앞에 쓰는" 흐름과 비슷하게, 한계를 먼저 적는 방식이 이어집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">시스템 호출을 대신 받는다는 말</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">세 README에 공통으로 나오는 표현이 "시스템 호출에 직접 답한다"입니다. 앱은 파일을 열거나 메모리를 더 받으려 할 때 커널에 요청을 보냅니다. 보통은 그 요청을 리눅스나 윈도우 커널이 받습니다. 이 세 프로젝트는 그 요청을 가로채서 자기 코드로 처리합니다. 그래서 게스트 커널을 부팅할 필요가 없고, 가상화 확장 기능(인텔 VT-x, ARM의 EL2 같은 것)도 필요 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">대신 비용이 생깁니다. 커널이 제공하던 기능을 하나씩 다시 구현해야 하므로, 구현하지 않은 기능을 쓰는 앱은 그 자리에서 멈춥니다. Tinydroid의 "368개 중 20개 실패", PocketNT의 "스토어 앱 미지원", Droidmony의 "통화·블루투스·NFC 미지원"은 모두 같은 이유에서 나오는 목록입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 리눅스에서 어떤 시스템 호출이 오가는지 직접 보기 (일반 프로그램 기준)</p>
+<pre id="code_1798620000002" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code># 프로그램 하나가 커널에 보내는 요청을 종류별로 세어 봅니다
+strace -c -f ls /tmp
+
+# 파일 관련 호출만 따로 보기
+strace -e trace=openat,read,close ls /tmp</code></pre>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">위 명령으로 보이는 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">openat</code>, <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">mmap</code> 같은 줄이 바로 커널이 받아 주던 요청입니다. 세 저장소는 이 줄들을 자기 프로그램이 받습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">05</span>라이선스와 보안에서 갈리는 지점</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, 기술 구조는 비슷하지만 라이선스는 셋이 모두 다릅니다. 회사에서 쓰려면 이 차이를 먼저 확인해야 합니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 24%;">저장소</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 26%;">라이선스</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">회사에서 쓸 때</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">Tinydroid</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">PolyForm Noncommercial 1.0.0 + 추가 허용</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">개인·비영리는 무료, 1인 개발자는 유료 앱 개발에도 무료. 회사는 유료 라이선스가 필요하다고 명시</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">PocketNT</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">GPL-3.0 + 이름·아이콘 추가 조항</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">배포물은 같은 라이선스와 소스 공개가 필요. 포크는 다른 이름을 써야 함</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">Droidmony</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">AGPL-3.0</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">네트워크로 제공하는 경우에도 소스 공개 의무가 발생</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">지난 12월 23일 글에서 특정 회사를 제외하는 라이선스를 다뤘는데, 이번에도 비슷하게 <b>용도별로 조건을 나누는 라이선스</b>가 등장합니다. Tinydroid는 "1인 개발자는 유료 앱을 만들어도 무료"라는 예외를 라이선스 본문이 아니라 README와 NOTICE에 추가로 적어 두었다고 밝히고 있어, 회사에서 도입한다면 문의가 필요합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">실행 대상이 되는 OS 자체의 조건도 따로 있습니다. PocketNT는 윈도우 11 라이선스가 필요하다고 적었고, 앱 자체에는 윈도우 파일이 들어 있지 않으며 마이크로소프트 서버에서 내려받는 구조라고 설명합니다. Droidmony도 펌웨어를 화웨이 서버에서 내려받습니다. Tinydroid는 안드로이드의 시스템 파일과 일부 라이브러리가 각자의 라이선스를 따른다고 NOTICE에 정리해 두었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+  <p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">📌 알아둘 점</p>
+  <p style="margin: 0; color: #1b2a4a;">세 저장소 모두 만들어진 지 일주일이 되지 않았고, 열려 있는 이슈가 각각 69개, 173개, 97개입니다(12월 30일 기준). 업무용 기기나 중요한 자료가 있는 환경에서 바로 쓰기에는 이른 단계로 보입니다. PocketNT는 README에서 믿을 수 없는 파일을 열지 말라고 직접 적어 두었습니다.</p>
+</div>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">안드로이드 앱을 만든다면 Tinydroid를 CI에 붙여 볼 수 있습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">Tinydroid는 adb로 붙기 때문에, 평소 쓰던 그래들 명령을 그대로 쓸 수 있습니다. 다만 README는 도커 컨테이너나 가상머신 안에서는 시작하지 않는다고 적어 두었으므로, 컨테이너 기반 CI에서는 동작하지 않습니다. 물리 머신에서 돌리는 러너라면 아래처럼 붙일 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 계측 테스트를 Tinydroid 기기에서 돌려 보기</p>
+<pre id="code_1798620000003" class="bash" data-ke-language="bash" data-ke-type="codeblock"><code># 1) Tinydroid를 adb와 함께 띄웁니다
+./tinydroid --adb &amp;
+
+# 2) 기기로 인식되는지 확인합니다
+adb connect localhost:5555
+adb devices
+
+# 3) 평소 쓰던 명령을 그대로 씁니다
+./gradlew connectedDebugAndroidTest</code></pre>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">앱 안에서 컴퓨터로 접속할 때의 주소는 공식 에뮬레이터와 같은 <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">10.0.2.2</code>입니다. 다만 README 기준으로 카메라, 블루투스, 구글 플레이 서비스, 32비트 라이브러리는 지원하지 않으므로, 이 기능을 쓰는 테스트는 기존 에뮬레이터나 실제 기기가 필요합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h2 id="s-sum" style="margin: 48px 0 18px; font-size: 24px; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">정리</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">1. 이번 주 상위권에 오른 Tinydroid, PocketNT, Droidmony는 모두 가상머신 없이 다른 OS의 앱을 실행합니다. 게스트 커널을 없애고 그 역할을 사용자 영역 프로그램이 대신하는 구조입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">2. 숫자로 드러나는 차이는 큽니다. Tinydroid README 기준 같은 앱이 에뮬레이터에서 2,962MB, Tinydroid에서 6MB(실사용 평균 25MB)를 씁니다. 대신 동작하지 않는 앱 목록과 미지원 기능이 함께 공개됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">3. 라이선스는 셋이 모두 다릅니다. PolyForm 비상업용, GPL-3.0, AGPL-3.0 순이고, 실행 대상 OS(윈도우 11, 하모니OS 펌웨어)의 조건도 따로 확인해야 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="border: 2px solid #1b1f27; padding: 18px 22px; margin: 0 0 24px; box-shadow: 4px 4px 0 #1b1f27;">
+  <p style="margin: 0 0 8px; font-weight: bold; color: #e8890c;">✦ 지금 해볼 것</p>
+  <p style="margin: 0 0 4px;">☐ 안드로이드 앱을 만든다면 Tinydroid를 테스트 기기로 붙여 보고, <code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">adb connect localhost:5555</code> 로 CI에서 쓸 수 있는지 확인하기</p>
+  <p style="margin: 0 0 4px;">☐ 도입을 검토한다면 라이선스부터 확인하기(회사 사용은 Tinydroid 유료, PocketNT·Droidmony는 소스 공개 의무)</p>
+  <p style="margin: 0 0 4px;">☐ 각 README의 "지원하지 않는 것" 목록을 먼저 읽고, 내가 쓰려는 기능이 거기에 있는지 보기</p>
+  <p style="margin: 0;">☐ 가상머신과 컨테이너의 차이가 헷갈린다면 <a href="https://dongseodong.tistory.com/180" style="color: #2357d9;">이 글</a>부터 읽어 보기</p>
+</div>
+
+<h2 id="s-faq" style="margin: 48px 0 18px; font-size: 24px; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 에뮬레이터와 호환성 레이어는 무엇이 다른가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">에뮬레이터는 커널과 드라이버를 포함한 기기 한 대를 통째로 흉내 냅니다. 호환성 레이어는 기기를 만들지 않고 앱이 부르는 시스템 호출에만 답합니다. Tinydroid README는 자신을 Wine과 같은 호환성 레이어라고 설명하며, 같은 앱 기준 메모리 2,962MB 대 6MB, 디스크 3.2GB 대 120MB라는 비교를 제시합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 폰에서 윈도우를 돌리려면 무엇이 필요한가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">PocketNT README 기준으로 ARM64 폰 또는 태블릿(안드로이드 10 이상), 약 14GB의 여유 공간, 윈도우 11 라이선스가 필요합니다. 루팅이나 PC는 필요하지 않습니다. 앱에는 윈도우 파일이 들어 있지 않고, 설치 과정에서 마이크로소프트 서버에서 6.4GB를 내려받습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 업무에 바로 써도 되나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">세 저장소 모두 2026년 12월 26일에서 28일 사이에 만들어졌고, 12월 30일 기준 열린 이슈가 각각 69개, 173개, 97개입니다. PocketNT는 윈도우의 권한 경계를 검사하지 않는다는 점과 믿을 수 없는 파일을 열지 말라는 점을 README에 적어 두었습니다. 회사에서 쓸 경우 Tinydroid는 유료 라이선스가, PocketNT와 Droidmony는 소스 공개 의무가 따릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h2 id="s-ref" style="margin: 48px 0 18px; font-size: 24px; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 링크</h2>
+<div style="margin: 8px 0 0;">
+<a href="https://github.com/zhinea/tinydroid" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">zhinea/tinydroid ↗</a>
+<a href="https://github.com/everettjf/PocketNT" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">everettjf/PocketNT ↗</a>
+<a href="https://github.com/NarYuki/Droidmony" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">NarYuki/Droidmony ↗</a>
+<a href="https://dongseodong.tistory.com/180" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">가상머신이 있는데 왜 Docker가 등장했을까? ↗</a>
+<a href="https://dongseodong.tistory.com/171" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">지난 AI 트렌드 (2026.12.26) ↗</a>
+</div>
