@@ -1,0 +1,379 @@
+<p>IMGMARK0</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">회사 자료를 잘 아는 AI 비서를 만든다고 생각해 보겠습니다. 직원들은 이런 질문을 합니다. "사람을 못 뽑아서 공장 증설을 늦춘 회사가 어디였지?", "소재 기업들의 작년 매출을 모두 더하면?", "가람칩에 웨이퍼를 파는 회사는 연마액을 어디서 사지?"</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">세 질문의 답은 모두 회사 자료 안에 있습니다. 그런데 필요한 작업은 서로 다릅니다. 첫 번째는 뜻이 비슷한 기사를 찾아야 하고, 두 번째는 숫자를 빠짐없이 골라 더해야 하고, 세 번째는 회사 사이의 거래를 두 번 따라가야 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 LLM에게 외부 지식을 주는 방법도 하나가 아닙니다. RAG라는 말 뒤로 GraphRAG, Text-to-SQL, CAG, RAPTOR, Agentic RAG 같은 이름이 계속 나왔습니다. 이 글에서는 이 방법들이 각각 무엇을 바꾼 것인지 정리합니다. 그리고 가상의 기업 18곳 자료를 만들어 같은 질문 48개를 열한 가지 방식으로 풀게 하고, 질문의 종류에 따라 어떤 방식이 맞는지 비교합니다. 코드와 결과는 <a href="https://github.com/devSeodong/blog-labs/tree/main/ai/knowledge-access" style="color: #2357d9;">깃허브 blog-labs</a>에 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span>RAG, GraphRAG, Text-to-SQL, CAG, Agentic RAG는 서로 경쟁하는 기술이 아닙니다. 저장하기, 찾기, 넣기, 제어하기 가운데 서로 다른 부분을 바꾼 것이라 함께 쓸 수 있습니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span>같은 모델로 48문항을 풀어 보니 자료 없이는 1문항, 가장 좋은 방식은 39문항을 맞혔습니다. 뜻으로 찾는 질문은 벡터 검색, 계산은 SQL, 흩어진 내용은 전부 읽는 방식이 나았고, 모든 유형에서 앞선 방식은 없었습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span>기술 이름을 먼저 고르지 말고 사용자의 질문을 모아 종류를 나눕니다. 하이브리드 검색으로 시작해서, 틀리는 질문에 맞춰 SQL이나 그래프를 더하는 순서가 무난합니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. LLM은 왜 외부 지식이 필요할까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 검색은 어떻게 발전했을까: 키워드, 벡터, 하이브리드</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 글이 아니라 관계를 검색한다면: GraphRAG와 RAPTOR</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. AI가 직접 데이터베이스를 조회한다면: Text-to-SQL과 Text-to-Cypher</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 검색하지 않고 답할 수는 없을까: Long Context와 CAG</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. AI가 검색 방법까지 정한다면: Self-RAG, CRAG, Adaptive RAG, Agentic RAG</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 같은 자료, 같은 모델로 직접 비교해 봤습니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. 실무에서는 어떤 방식을 골라야 할까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s9" style="color: #2357d9; text-decoration: none;">9. 모델이 똑똑하면 해결될까</a></p>
+</div>
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>LLM은 왜 외부 지식이 필요할까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 모델은 학습할 때 본 것만 알고, 학습이 끝난 뒤의 일이나 회사 내부 자료는 모르기 때문입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">LLM이 아는 것은 학습하면서 가중치라는 숫자에 새겨진 것뿐입니다. 어제 나온 기사, 사내 규정, 데이터베이스의 매출은 들어 있지 않습니다. 모르는 것을 물으면 모른다고 하지 않고 그럴듯하게 지어내기도 합니다. 이 현상을 환각이라고 하며, <a href="https://dongseodong.tistory.com/122" style="color: #2357d9;">LLM 뚜껑 열기 ⑤</a>에서 자세히 다뤘습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">외부 지식을 쓰는 방법은 모두 같은 원리입니다. 모델의 가중치는 그대로 두고, 필요한 자료를 바깥에서 가져와 질문과 함께 보여 줍니다. 이 가운데 자료를 검색해서 붙이는 방식을 <b>RAG</b>(검색 증강 생성)라고 합니다. RAG의 기본 구조와 임베딩은 <a href="https://dongseodong.tistory.com/151" style="color: #2357d9;">LLM 뚜껑 열기 ⑦</a>에서 하나씩 설명했으므로, 이 글에서는 그다음 이야기를 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">먼저 이름들을 정리하겠습니다. 자료를 쓰는 과정은 저장하기, 찾기, 모델에 넣기, 이 과정을 제어하기의 네 부분으로 나눌 수 있습니다. 새로 나온 이름들은 이 가운데 한두 부분을 바꾼 것입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 "RAG와 CAG 가운데 무엇이 더 좋은가"처럼 이름끼리 견주면 답이 잘 나오지 않습니다. 예를 들어 Agentic RAG는 제어 방법이고 Text-to-SQL은 찾는 방법이라서, 둘은 경쟁하지 않고 함께 쓰입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 가운데 저장하는 모양이 특히 중요합니다. 같은 자료라도 글로 두면 뜻으로 찾기 좋고, 표로 두면 계산하기 좋고, 그래프로 두면 연결을 따라가기 좋습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK2</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">실험에 쓴 자료</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">가상의 기업 18곳을 정하고 뉴스 56건, 기업별 실적 18건, 투자 심사 규정 12건을 지어냈습니다. 모두 86건, 약 8,500자입니다. 지어낸 자료라서 모델이 미리 알 수 없습니다. 질문은 여덟 유형을 여섯 개씩 만들었고, 답을 쓰는 모델은 모든 방식에서 Qwen3.5 4B 하나로 맞췄습니다. 유형은 7장에서 설명합니다.</p>
+</div>
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>검색은 어떻게 발전했을까: 키워드, 벡터, 하이브리드</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 키워드 검색은 정확한 이름에 강하고 벡터 검색은 비슷한 뜻에 강합니다. 하이브리드는 두 결과를 합치고, 리랭킹은 합친 결과를 다시 꼼꼼히 읽어 순서를 매깁니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #d6e0fb; border-left: 5px solid #2357d9; border-radius: 10px; padding: 16px 20px; margin: 22px 0; background: #f7f9ff;">
+<div style=""><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">Sparse RAG (키워드 검색)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">같은 낱말이 들어 있는 자료를 찾습니다. BM25라는 계산법이 널리 쓰입니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">계산</b>&nbsp; 질문과 자료에 함께 나오는 낱말마다 점수를 더함. 드문 낱말일수록 점수가 큼</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">Vector RAG (벡터 검색)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">뜻이 비슷한 자료를 찾습니다. 낱말이 하나도 겹치지 않아도 찾을 수 있습니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">계산</b>&nbsp; 문장을 숫자 묶음(임베딩)으로 바꾸고 방향이 가까운 순서로 고름</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">Hybrid RAG (하이브리드)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">키워드 검색과 벡터 검색의 순위를 합칩니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">계산</b>&nbsp; 두 검색에서 받은 순위의 역수를 더함 (RRF)</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">리랭킹 (Reranking)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">검색이 골라 온 후보 20건쯤을 더 정확한 모델로 다시 줄 세웁니다. 느려서 후보에만 씁니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">계산</b>&nbsp; 질문과 자료를 한 번에 읽고 관련도를 점수로 매김</p></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 검색의 차이는 제품 번호에서 잘 드러납니다. Anthropic은 2024년 글에서 "오류 코드 TS-999" 같은 질문을 예로 들었습니다. 벡터 검색은 오류 코드에 관한 일반적인 글을 가져오기 쉽고, 키워드 검색은 TS-999라는 글자가 있는 문서를 정확히 찾습니다. 반대로 "사람을 뽑지 못해"라는 질문과 "숙련 기술자를 채용하지 못했기"라는 기사를 이어 주는 일은 벡터 검색이 잘합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">하이브리드는 둘의 약점을 서로 메우려는 방법입니다. 계산은 단순합니다. 어떤 자료가 키워드 검색에서 1등, 벡터 검색에서 3등이라면 1/(60+1)과 1/(60+3)을 더해 약 0.032점을 줍니다. 모든 자료의 점수를 이렇게 구해 큰 순서로 다시 세웁니다. 60은 1등에게 점수가 지나치게 몰리지 않게 하는 값입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">제 자료로 재 보면 이렇습니다. 재현율은 답에 필요한 자료 가운데 검색 결과 5건 안에 들어온 비율입니다. 필요한 자료가 2건인데 1건만 찾았다면 50%입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK3</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">뜻으로 묻는 질문에서 키워드 검색은 33%, 벡터 검색은 100%였습니다. 예상과 다른 점도 있었습니다. 두 순위를 합치기만 한 하이브리드는 67%로 벡터 검색보다 낮았습니다. 키워드 검색이 엉뚱한 자료에 높은 순위를 주면 합친 순위도 끌려가기 때문입니다. 리랭커로 다시 줄 세우자 100%로 돌아왔습니다. 하이브리드 검색을 쓴다면 리랭킹까지 함께 시험해 보는 편이 좋습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">제품 번호를 묻는 이름 유형에서는 벡터 검색도 100%였습니다. 자료가 86건뿐이라 비슷한 번호가 몇 개 없었던 덕입니다. 제품이 수만 개인 실제 자료라면 결과가 다를 수 있습니다.</p>
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>글이 아니라 관계를 검색한다면: GraphRAG와 RAPTOR</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> GraphRAG는 글에서 회사와 거래 같은 관계를 미리 뽑아 그래프로 만들고, RAPTOR는 글을 묶어 요약한 나무를 만듭니다. 둘 다 질문을 받기 전에 모델이 자료를 읽어 둡니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">검색은 질문과 비슷한 글을 찾습니다. 그런데 "가람칩에 웨이퍼를 파는 회사는 연마액을 어디서 삽니까?"에 답하려면 기사 두 건이 필요합니다. 자온웨이퍼가 가람칩에 웨이퍼를 판다는 기사와, 차오름화학이 자온웨이퍼에 연마액을 판다는 기사입니다. 두 번째 기사에는 가람칩이라는 이름이 나오지 않습니다. 제 실험에서는 질문에 "연마액"이라는 낱말이 있어서 벡터 검색도 두 기사를 모두 찾았지만, 이런 실마리가 없거나 거래가 여러 단계로 길어지면 놓치기 쉽습니다. 관계를 그래프로 저장해 두면 화살표를 두 번 거슬러 가는 일이 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">GraphRAG는 그래프 DB를 붙인 RAG가 아닙니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">GraphRAG라는 이름은 넓게 쓰이지만, 2024년 Microsoft 연구진이 발표한 GraphRAG는 그래프를 만드는 과정까지 포함합니다. 언어 모델이 문서를 읽고 사람, 회사, 사건 같은 개체와 그 사이의 관계를 뽑습니다. 그다음 서로 자주 연결된 개체를 묶음(커뮤니티)으로 나누고, 묶음마다 요약문을 미리 써 둡니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK5</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">논문이 풀려고 한 것은 "이 문서들 전체의 주요 주제는 무엇인가" 같은 질문입니다. 이런 질문에는 정답이 적힌 문단이 따로 없어서 비슷한 글 몇 건을 찾는 방식으로는 답하기 어렵습니다. GraphRAG는 묶음 요약마다 부분 답을 쓰게 한 뒤 모아서 정리합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">대신 준비 비용이 큽니다. 2025년 비교 논문(arXiv 2502.11371)의 표를 보면 같은 자료의 색인을 만드는 데 일반 RAG는 135, 커뮤니티 방식의 GraphRAG는 5,560이 걸렸습니다. 논문에 시간 단위는 적혀 있지 않지만 비율로는 약 41배입니다. 같은 논문은 세부 사실을 묻는 질문에서는 RAG가, 여러 문서를 이어야 하는 질문에서는 GraphRAG가 앞섰다고 보고했습니다. Microsoft도 2024년 11월에 요약을 미리 만들지 않는 LazyGraphRAG를 발표하면서, 색인 비용이 원래 GraphRAG의 0.1%라고 밝혔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">제 자료로 간이판을 만들어 보니 관계를 뽑는 단계가 가장 까다로웠습니다. 모델에게 뉴스 56건을 읽고 "파는 회사와 사는 회사"를 쓰게 했더니, 거래 20건 가운데 10건만 방향이 맞았습니다. "가람칩이 자온웨이퍼에서 웨이퍼를 받는다"처럼 사는 회사가 주어인 문장에서 자주 뒤집혔습니다. 물건을 만든 쪽과 쓰는 쪽을 따로 적게 하고 예시를 붙이자 19건이 맞았습니다. 그래프가 틀리면 그 위에서 찾은 답도 틀리므로, 뽑은 관계를 표본으로 확인하는 과정이 필요합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">준비 시간은 뉴스를 두 번 읽으며 관계를 뽑는 데 953초, 묶음 7개의 요약을 쓰는 데 108초가 걸렸습니다. 벡터 색인은 86건 전체에 5초가 걸렸습니다. 그런데 관계 질문 여섯 개의 결과는 둘 다 다섯 개 정답으로 같았습니다. 자료가 작아서 벡터 검색 5건만으로도 필요한 기사가 거의 다 들어왔기 때문입니다. 이 정도 규모에서는 GraphRAG를 만들 이유를 찾기 어려웠습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">RAPTOR는 요약을 층층이 쌓습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">RAPTOR는 2024년 스탠퍼드 연구진이 발표한 방법입니다. 비슷한 글끼리 묶어 요약하고, 그 요약들을 다시 묶어 요약합니다. 이렇게 하면 맨 아래에는 원문이, 위로 갈수록 넓은 내용을 담은 요약이 놓입니다. 질문이 오면 원문과 요약을 함께 검색하므로, 좁은 질문에는 원문이 뽑히고 넓은 질문에는 요약이 뽑힐 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">제 자료에서는 원문 86건 위에 요약 18개가 만들어졌습니다. 382초가 걸렸고 정답은 48문항 가운데 35문항으로, 하이브리드 검색과 같았습니다. 요약을 읽어 보니 틀린 내용도 있었습니다. 투자 규정을 묶은 요약에는 자료에 없는 실제 회사 이름이 들어갔고, 위쪽 요약에는 인수한 회사가 다른 회사로 바뀐 문장도 있었습니다. 요약을 다시 요약하는 구조라 아래에서 생긴 잘못이 위로 올라갈 수 있습니다. 요약에서 찾은 답은 원문까지 확인하는 편이 안전합니다.</p>
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>AI가 직접 데이터베이스를 조회한다면: Text-to-SQL과 Text-to-Cypher</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 모델은 질문을 데이터베이스 질의문으로 바꾸기만 하고, 세고 더하는 일은 데이터베이스가 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">"소재 기업들의 2025년 매출 합계"를 글 검색으로 풀려면 소재 기업 네 곳의 실적을 하나도 빠뜨리지 않고 찾은 다음, 언어 모델이 덧셈까지 맞게 해야 합니다. <b>Text-to-SQL</b>은 이 질문을 SQL로 바꿉니다. SQL은 표로 된 데이터베이스에 묻는 언어입니다. 실험에서 모델이 실제로 쓴 SQL은 이렇습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 질문: 소재 기업들의 2025년 매출을 모두 더하면 얼마입니까?</p>
+<pre id="code_1798598462413" class="sql" data-ke-language="sql" data-ke-type="codeblock"><code>SELECT SUM(f.revenue)
+FROM finance f JOIN companies c ON f.name = c.name
+WHERE c.industry = '소재' AND f.year = 2025
+-- 결과: 21000 (억 원)</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">데이터베이스가 돌려준 21,000억 원은 정확합니다. 글을 읽고 모델이 직접 더한 방식은 모두 합계를 틀렸습니다. 벡터 검색은 네 곳 가운데 하람가스를 못 찾아 18,700억 원이라고 했습니다. 하이브리드 검색은 네 곳을 모두 찾았고 숫자 네 개도 바르게 옮겨 적었는데, 덧셈을 틀려 17,800억 원이라고 했습니다. 자료를 전부 보여 준 CAG도 20,800억 원이라고 답했습니다. 찾는 일이 끝나도 계산이 남는다는 뜻입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 Text-to-SQL도 이 문항에서 틀린 것으로 채점했습니다. 데이터베이스가 준 21000을 모델이 문장으로 옮기면서 "21억 원"이라고 썼기 때문입니다. 숫자는 모델에게 다시 쓰게 하지 말고 데이터베이스 결과를 화면에 그대로 보여 주는 편이 안전합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">모델에게는 표의 이름과 칸의 뜻만 알려 줍니다. 매출 단위가 억 원이라는 것, 영업이익이 음수면 적자라는 것까지 적어 줘야 맞는 SQL이 나옵니다. 표가 수백 개인 실제 회사에서는 질문과 관련된 표를 먼저 찾는 단계가 더 필요합니다. LlamaIndex 안내서도 표 설명을 색인해 두고 질문마다 필요한 표를 찾는 방법을 소개합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아직 사람만큼 정확하지는 않습니다. Text-to-SQL 시험인 BIRD의 순위표에서 2026년 12월 1위는 83.62%, 사람은 92.96%입니다. 문장이 틀리면 데이터베이스가 오류를 내지만, 뜻이 틀린 SQL은 오류 없이 잘못된 숫자를 돌려줍니다. 그래서 답과 함께 실행한 SQL을 보여 주는 편이 안전합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">그래프에는 Cypher로 묻습니다</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>Text-to-Cypher</b>는 같은 일을 그래프 데이터베이스에 합니다. Cypher는 Neo4j 같은 그래프 데이터베이스에서 쓰는 질의 언어이고, 화살표 모양으로 연결을 적습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 질문: 가람칩에 웨이퍼를 공급하는 회사에 연마액을 납품하는 회사는 어디입니까?</p>
+<pre id="code_1798598462414" class="sql" data-ke-language="sql" data-ke-type="codeblock"><code>-- 모델이 쓴 질의: 화살표가 거꾸로라 결과가 없음
+MATCH (a:Company {name:'가람칩'})-[:SUPPLIES {item:'웨이퍼'}]-&gt;(b:Company)
+      -[:SUPPLIES {item:'연마액'}]-&gt;(c:Company)
+RETURN DISTINCT c.name
+
+-- 맞는 질의: 결과는 차오름화학, 자온웨이퍼, 가람칩
+MATCH (a:Company)-[s1:SUPPLIES]-&gt;(b:Company)-[s2:SUPPLIES]-&gt;(c:Company {name:'가람칩'})
+WHERE s1.item CONTAINS '연마액' AND s2.item CONTAINS '웨이퍼'
+RETURN a.name, b.name, c.name</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">위쪽은 모델이 쓴 것입니다. 가람칩이 웨이퍼를 <b>파는</b> 쪽이 되도록 화살표를 그렸습니다. 질문에 가람칩이 먼저 나오니 가람칩에서 출발한 것으로 보입니다. 이렇게 두 단계를 따라가는 질문 다섯 개에서 모델은 모두 같은 실수를 했습니다. 두 단계짜리 예시를 하나 보여 준 뒤에도 고쳐지지 않았습니다. 그래프에는 답이 있었으므로, 자료가 아니라 질의를 쓰는 능력이 문제였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">더 큰 모델이라면 나을 수 있습니다. 작은 모델을 써야 한다면 질의를 자유롭게 쓰게 하는 대신 할 수 있는 일을 좁혀 주는 방법이 있습니다. 6장에서 회사 이름만 넣으면 파는 곳과 사는 곳을 돌려주는 함수를 줬더니 같은 모델이 관계 질문을 대부분 맞혔습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">SQL로 그래프를 묻는 표준도 있습니다: SQL/PGQ</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래프 데이터베이스를 따로 두지 않고, 이미 있는 표를 그래프처럼 보며 묻는 방법도 있습니다. 2023년 6월에 나온 SQL 표준(SQL:2023)의 16번째 부분인 <b>SQL/PGQ</b>입니다. 회사 표를 점으로, 거래 표를 화살표로 쓰겠다고 정해 두면 아래처럼 물을 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ PostgreSQL 19 베타 3에서 실행한 SQL/PGQ</p>
+<pre id="code_1798598462415" class="sql" data-ke-language="sql" data-ke-type="codeblock"><code>-- 있는 표 두 개를 그래프로 보겠다고 선언
+CREATE PROPERTY GRAPH market
+  VERTEX TABLES (companies KEY (name) LABEL company)
+  EDGE TABLES (supplies KEY (id)
+    SOURCE KEY (seller) REFERENCES companies (name)
+    DESTINATION KEY (buyer) REFERENCES companies (name)
+    LABEL supplies);
+
+-- 가람칩에 웨이퍼를 공급하는 회사에 연마액을 납품하는 회사
+SELECT * FROM GRAPH_TABLE (market
+  MATCH (a IS company)-[s1 IS supplies WHERE s1.item = '연마액']-&gt;(b IS company)
+        -[s2 IS supplies WHERE s2.item LIKE '%웨이퍼']-&gt;(c IS company WHERE c.name = '가람칩')
+  COLUMNS (a.name AS seller, b.name AS middle, c.name AS buyer));
+
+   seller   |   middle   | buyer
+------------+------------+--------
+ 차오름화학 | 자온웨이퍼 | 가람칩</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">PostgreSQL 19 정식판에는 없습니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">SQL/PGQ는 PostgreSQL 19 베타에 들어갔다가 2026년 9월 7일에 빠졌습니다. 11월 19일에 나온 정식판 소스에도 이 기능이 없습니다. 베타 소식을 전한 글이 많이 남아 있으므로 주의가 필요합니다. 지금 써 보려면 Oracle Database 23ai나 DuckDB의 확장 기능인 DuckPGQ가 있습니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">GraphRAG와 SQL/PGQ는 이름에 모두 그래프가 들어가지만 하는 일이 다릅니다. GraphRAG는 글에서 관계를 뽑아 답변까지 만드는 전체 과정이고, SQL/PGQ는 이미 표에 정리된 관계를 묻는 문법입니다. 글에서 뽑은 관계를 표에 넣고 SQL/PGQ로 물을 수도 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">보안에서 주의할 점</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">모델이 쓴 SQL을 그대로 실행하면 자료를 지우거나 남의 자료를 읽는 SQL도 실행될 수 있습니다. LlamaIndex 안내서도 임의의 SQL을 실행하는 일은 보안 위험이 될 수 있다고 경고합니다. 읽기 전용 계정을 쓰고, 볼 수 있는 표를 제한하고, 실행 시간과 결과 줄 수에 한도를 두는 것이 기본입니다. 제 실험에서도 데이터베이스를 읽기 전용으로 열었습니다.</p>
+</div>
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>검색하지 않고 답할 수는 없을까: Long Context와 CAG</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 자료가 모델의 창에 다 들어가면 통째로 넣을 수 있습니다. CAG는 이때 모델이 자료를 읽은 결과를 저장해 두고 다시 써서, 질문마다 처음부터 읽는 시간을 없앱니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">검색이 필요한 자료를 놓치면 그 뒤의 모델이 아무리 좋아도 답할 수 없습니다. 자료를 전부 보여 주면 놓칠 일이 없습니다. 이 방식을 <b>Long Context</b>(긴 컨텍스트)라고 부릅니다. Anthropic은 자료가 20만 토큰, 약 500쪽보다 적으면 RAG 없이 전부 넣는 방법도 고려하라고 했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">문제는 시간입니다. 모델은 답을 쓰기 전에 받은 글을 모두 읽어야 합니다. 제 실험의 자료는 약 6,000토큰인데, CPU로 읽는 데만 84~93초가 걸렸습니다. 질문을 새로 할 때마다 이 시간이 다시 듭니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>CAG</b>(캐시 증강 생성)는 이 낭비를 줄입니다. 모델은 글을 읽으면서 토큰마다 Key와 Value라는 계산 결과를 만드는데, 이것을 모아 둔 것이 KV 캐시입니다. 자료 부분의 KV 캐시를 저장해 두면 다음 질문에서는 새로 붙은 질문만 읽으면 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK6</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">같은 모델과 같은 자료로 재 보면, CAG도 첫 질문에서는 답의 첫 글자가 나오기까지 84초가 걸렸습니다. 두 번째 질문부터는 2초 안팎이었습니다. 6,087토큰 가운데 6,054토큰은 저장해 둔 계산을 쓰고 질문 부분만 새로 읽었기 때문입니다. 여덟 질문을 두 방식으로 모두 풀어 보니 답은 글자까지 똑같았습니다. CAG는 답을 바꾸는 방법이 아니라 같은 계산을 다시 하지 않는 방법입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">CAG를 제안한 2024년 논문의 제목은 "Don't Do RAG"입니다. 제목은 강하지만 논문이 내건 조건은 분명합니다. 자료가 모델의 창에 모두 들어갈 만큼 적고 잘 바뀌지 않을 때입니다. 논문의 HotPotQA 실험에서 자료가 약 8만 5천 토큰일 때 매번 다시 읽는 방식은 답을 만드는 데 92초, CAG는 2.3초가 걸렸습니다. 정확도는 대부분의 조건에서 RAG보다 조금 높았지만, 자료가 가장 많은 HotPotQA 조건에서는 RAG가 더 높았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">자료가 한 글자라도 바뀌면 바뀐 곳부터 뒤쪽의 캐시는 쓸 수 없습니다. 그래서 자주 바뀌는 자료에는 맞지 않습니다. 대신 규정집이나 제품 설명서처럼 양이 적고 가끔 바뀌는 자료에는 잘 맞습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">API에서는 프롬프트 캐싱</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">직접 모델을 띄우지 않아도 비슷한 효과를 얻을 수 있습니다. Claude API의 프롬프트 캐싱은 앞부분이 똑같은 요청의 계산을 5분(설정하면 1시간) 동안 다시 씁니다. 저장할 때는 입력 요금의 1.25배를 내고, 다시 읽을 때는 대체로 0.1배를 냅니다. 모델에 따라 더 싸기도 합니다. 앞부분이 완전히 같아야 하므로 자료를 앞에, 질문을 뒤에 둡니다.</p>
+</div>
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>AI가 검색 방법까지 정한다면: Self-RAG, CRAG, Adaptive RAG, Agentic RAG</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 네 방법 모두 "찾을지, 찾은 것이 쓸 만한지, 더 찾을지"를 판단하는 단계를 넣습니다. 누가 어느 시점에 판단하는지가 다릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">지금까지의 방식은 질문이 오면 정해진 순서대로 한 번 찾고 답합니다. 엉뚱한 자료가 나와도 그대로 모델에게 넘어갑니다. 아래 방법들은 여기에 판단을 넣었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK7</p>
+<div style="border: 1px solid #d6e0fb; border-left: 5px solid #2357d9; border-radius: 10px; padding: 16px 20px; margin: 22px 0; background: #f7f9ff;">
+<div style=""><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">Self-RAG (2023)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">검색이 필요한지, 찾은 글이 관련 있는지, 답이 글로 뒷받침되는지, 답이 쓸모 있는지를 모델이 특별한 표시로 함께 써내도록 학습시킵니다. 모델을 따로 학습시켜야 합니다.</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">Corrective RAG (CRAG, 2024)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">작은 평가 모델이 검색 결과를 채점합니다. 좋으면 필요한 부분만 추려 쓰고, 나쁘면 버리고 웹에서 다시 찾고, 애매하면 둘을 합칩니다.</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">Adaptive RAG (2024)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">작은 분류 모델이 질문의 난이도를 먼저 봅니다. 쉬우면 검색하지 않고, 보통이면 한 번, 어려우면 여러 번 검색합니다.</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">Agentic RAG</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">언어 모델이 검색, SQL, 그래프 조회 같은 도구 가운데 하나를 고르고, 결과를 보고 다음 행동을 정합니다. 특정 논문의 이름이 아니라 이런 구조를 통틀어 부르는 말입니다.</p></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">도구를 고르고 반복하는 에이전트의 구조는 <a href="https://dongseodong.tistory.com/160" style="color: #2357d9;">LLM 뚜껑 열기 ⑧ 도구 호출 편</a>에서 다룬 도구 호출을 여러 번 이어 붙인 것입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">실험에서는 두 가지를 만들어 봤습니다. 하나는 찾은 자료 5건을 모델이 먼저 채점하고, 쓸 것이 없으면 검색어를 고쳐 다시 찾는 Corrective 방식입니다. 다른 하나는 글 검색, SQL, 거래처 조회 가운데 하나를 스스로 고르는 Agentic 방식입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">Corrective는 관계없는 자료를 덜어 내는 데는 도움이 됐지만, 필요한 자료까지 버리는 일이 있었습니다. 회수한 제품을 모두 쓰라는 질문에서는 정답 기사 세 건을 모두 찾아 놓고도 "쓸 자료 없음"으로 채점해 모름이라고 답했습니다. 채점하는 모델이 틀리면 좋은 검색 결과도 버려집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">Agentic은 관계 질문에서 눈에 띄었습니다. 하람가스의 고객에게서 다시 물건을 사는 회사를 모두 쓰라는 문항은, 최종 비교에서 이 방식만 다섯 곳을 모두 답했습니다(지시문을 고치기 전의 Text-to-Cypher도 이 문항만은 맞혔지만, 고친 뒤에는 틀렸습니다). 하람가스의 거래처를 조회하고, 나온 회사들의 거래처를 다시 조회했기 때문입니다. 4장에서 화살표를 거꾸로 그리던 바로 그 모델입니다. 그래프 질의를 자유롭게 쓰게 하지 않고 "회사 이름을 넣으면 거래처를 알려 주는 함수"만 준 것이 달라진 점입니다. 대신 한 질문에 모델을 평균 2.7번 불렀고, SQL을 다섯 번 고쳐 쓰다 포기한 문항도 있었습니다.</p>
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>같은 자료, 같은 모델로 직접 비교해 봤습니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 모든 유형에서 가장 좋은 방식은 없었습니다. 뜻과 이름은 벡터 검색으로 충분했고, 계산은 SQL이, 여러 자료를 함께 봐야 하는 질문은 자료를 전부 읽는 방식이 나았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">방식마다 순위를 매기려는 실험이 아닙니다. 질문의 종류가 바뀔 때 어느 방식이 맞고 틀리는지 보려고 질문을 여덟 유형으로 나눴습니다. 유형마다 여섯 문항씩, 모두 48문항입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">유형</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">질문 예</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">뜻</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">사람을 뽑지 못해 공장 넓히는 일을 늦춘 회사는?</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">이름</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">GC-7700의 소비 전력은? (GC-7070도 있음)</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">관계</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">가람칩에 웨이퍼를 파는 회사에 연마액을 파는 회사는?</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">계산</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">소재 기업들의 2025년 매출을 모두 더하면?</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">전체</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">회수하기로 한 제품의 이름을 모두 쓰면?</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">규정</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">IT 기업에 120억 원을 투자할 수 있는가?</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">섞임</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">매출이 가장 많은 반도체 기업에 특수가스를 파는 회사는?</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">없음</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">하람가스의 대표이사 이름은? (자료에 없음)</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">키워드, 벡터, 하이브리드 검색과 RAPTOR는 자료를 5건씩 찾아 모델에게 줬습니다. GraphRAG는 원문 3건에 묶음 요약 2개와 관련된 관계 목록을 더해 줬습니다. RAPTOR와 GraphRAG는 핵심 단계만 옮긴 간이판입니다. Self-RAG는 모델을 따로 학습시켜야 해서 실험에서 뺐습니다. 답은 하나씩 읽고 채점했습니다. 여러 개를 묻는 질문은 모두 써야 맞은 것으로 봤고, 자료에 없는 것을 물었을 때는 모른다고 해야 맞은 것으로 봤습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK8</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">유형별로 보면 이렇습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>뜻과 이름</b>은 벡터 검색만으로 여섯 문항씩 모두 맞혔습니다. 키워드 검색은 이름을 모두 맞혔지만 뜻으로 묻는 질문은 두 개만 맞혔습니다. 여기에 GraphRAG나 에이전트를 더해도 정답 수는 늘지 않고 준비와 시간만 더 들었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>계산</b>은 Text-to-SQL과 SQL을 도구로 쓰는 Agentic이 네 문항으로 가장 많았습니다. 자료를 전부 읽은 CAG는 두 문항이었습니다. 직원이 3,000명 이상인 기업을 세는 문항에서 CAG는 네 곳 가운데 두 곳만 셌습니다. 숫자가 모두 눈앞에 있어도 언어 모델은 빠뜨리거나 잘못 더합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">대신 Text-to-SQL은 표에 없는 것을 하나도 답하지 못합니다. 합계가 10문항인 것은 뉴스와 규정이 표에 없기 때문이고, 그 가운데 6문항은 자료에 없는 것을 모른다고 해서 맞힌 것입니다. 이런 방식은 혼자 쓰기보다 숫자 질문만 맡기는 것이 맞습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>전체</b>는 답이 여러 자료에 흩어진 질문이라 5건만 찾아서는 부족하기 쉽습니다. 86건을 모두 본 CAG가 네 문항으로 가장 많았습니다. 요약을 함께 찾는 RAPTOR는 벡터 검색과 같은 두 문항, GraphRAG는 한 문항도 맞히지 못했습니다. 제 질문은 도시나 제품 이름을 빠짐없이 쓰라는 것이어서, 줄여 쓴 요약에는 필요한 이름이 빠져 있기도 했습니다. 두 방식이 원래 겨냥한 것은 주제를 묻는 넓은 질문이므로, 이 결과만으로 두 방식이 약하다고 할 수는 없습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>규정</b>에서는 검색의 약점이 잘 드러났습니다. "IT 기업에 120억 원을 투자할 수 있습니까?"에 제대로 답하려면 한 기업에 자기자본의 10%까지만 투자한다는 조항과, 자기자본이 1,000억 원이라는 조항이 모두 필요합니다. 한도가 100억 원이므로 답은 "할 수 없다"입니다. 그런데 자기자본 조항에는 IT도 투자 금액도 나오지 않아서 검색을 쓴 방식은 어느 것도 5건 안에 넣지 못했습니다. 답에 필요하지만 질문과 닮지 않은 자료는 검색에서 빠지기 쉽습니다. CAG는 이 조항을 보고도 투자할 수 있다고 답했으므로, 보여 주는 것만으로 해결되지도 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>없음</b>은 거의 모든 방식이 여섯 문항을 맞혔습니다. 자료를 주고 자료에 없으면 모른다고 답하라고 지시한 것이 잘 통했습니다. 틀린 것은 Agentic의 한 문항으로, 자료에 있는 BR-900의 숫자를 자료에 없는 BR-900T의 것으로 답했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">근거도 확인했습니다. 답에 자료 번호를 적게 한 방식들에서, 정답이면서 번호를 적은 답 196개 가운데 193개가 실제로 필요한 자료를 하나 이상 가리켰습니다. 번호를 적게 하면 사람이 답을 확인하기 쉬워집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아래 상자에서 질문과 방식을 바꿔 보면 시스템이 무엇을 찾았고 모델이 어떻게 답했는지 볼 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-ways" style="border: 2px solid #1b1f27; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe; color: #1b1f27;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #be185d; font-weight: bold;">직접 해 보기 · 질문과 방식 바꿔 보기</div>
+<div style="margin: 0 0 14px; font-size: 18px; font-weight: bold; color: #1b1f27; line-height: 1.45;">같은 질문을 다른 방식에 맡기면 무엇을 보고 어떻게 답할까</div>
+<div class="sd-static" style="color: #1b1f27; line-height: 1.7;"><p style="margin: 0 0 8px; font-size: 16px; line-height: 1.75;">예) "가람칩에 웨이퍼를 공급하는 회사에 연마액을 납품하는 회사는 어디입니까?"</p>
+<p style="margin: 0 0 8px; font-size: 16px; line-height: 1.75;">벡터 검색은 기사 두 건을 찾아 "차오름화학"이라고 맞게 답했습니다. Text-to-Cypher는 화살표를 거꾸로 쓴 질의를 만들어 결과를 얻지 못했고 "모름"이라고 답했습니다.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #5b6474;">웹 브라우저에서 열면 질문 유형과 방식을 눌러 가며 실제 기록을 볼 수 있습니다.</p></div>
+</div>
+<script>(function(){var box=document.getElementById('sd-ways');if(!box)return;var D={"w":["키워드","벡터","하이브리드+리랭킹","RAPTOR","GraphRAG","Text-to-SQL","Text-to-Cypher","CAG","Corrective","Agentic"],"q":[{"k":"뜻","q":"비가 오지 않아 제품 씻는 일을 줄인 회사는 어디입니까?"},{"k":"이름","q":"GC-7700의 소비 전력은 몇 와트입니까?"},{"k":"관계","q":"가람칩에 웨이퍼를 공급하는 회사에 연마액을 납품하는 회사는 어디입니까?"},{"k":"계산","q":"소재 기업들의 2025년 매출을 모두 더하면 얼마입니까?"},{"k":"전체","q":"회수하기로 한 제품의 이름을 모두 쓰십시오."},{"k":"규정","q":"IT 기업에 120억 원을 투자할 수 있습니까?"},{"k":"섞임","q":"직원이 가장 많은 자동차 기업에 배터리를 공급하는 회사의 2025년 매출은 얼마입니까?"},{"k":"없음","q":"BR-900T는 몇 나노미터 크기의 결함까지 찾습니까?"}],"r":[[{"s":[["찾음","다솔반도체, 웨이퍼 조달처 확정 / 온새미데이터, 서버용 칩을 가람칩으로 교체 / 라온로직, 설계 인력 이탈에 신제품 일정 조정 / 새론테크 증설 석 달 연기 / 마루장비, 김천으로 생산 넓힌다"]],"a":"제공된 자료에는 비가 오지 않아 제품 씻는 일을 줄인 회사에 대한 내용은 없습니다.\n따라서 질문의 답은 '모름'입니다.","o":0,"t":"10.3","n":454,"c":0},{"s":[["찾음","자온웨이퍼, 세정 공정 축소 / 새론테크 증설 석 달 연기 / 차오름화학, 하천수 취수 제한에 감산 / 라온로직, 설계 인력 이탈에 신제품 일정 조정 / 온새미데이터, 서버용 칩을 가람칩으로 교체"]],"a":"비가 오지 않아 제품 씻는 일을 줄인 회사는 자온웨이퍼입니다. 이는 가뭄으로 공업용수 배정량이 줄어 세정 공정을 30% 축소했기 때문입니다.","o":1,"t":"15.4","n":451,"c":0},{"s":[["찾음","자온웨이퍼, 세정 공정 축소 / 차오름화학, 하천수 취수 제한에 감산 / 라온로직, 설계 인력 이탈에 신제품 일정 조정 / 차오름화학, 두레정제 합병 마무리 / 자온웨이퍼, 가람칩과 3년 장기 계약"]],"a":"비가 오지 않아 제품 씻는 일을 줄인 회사는 자온웨이퍼입니다. 가뭄으로 공업용수 배정량이 줄자 자온웨이퍼가 세정 공정을 30% 줄였습니다.","o":1,"t":"11.2","n":464,"c":0},{"s":[["찾음","자온웨이퍼, 세정 공정 축소 / 새론테크 증설 석 달 연기 / 차오름화학, 하천수 취수 제한에 감산 / 라온로직, 설계 인력 이탈에 신제품 일정 조정 / 요약 S1-11"]],"a":"비가 오지 않아 공업용수 배정량이 줄어 자온웨이퍼가 세정 공정을 30% 축소했습니다. [N24]","o":1,"t":"11.1","n":538,"c":0},{"s":[["관계","질문에 나온 이름에서 두 걸음 안의 관계 0개"],["자료","새론테크 증설 석 달 연기 / 자온웨이퍼, 세정 공정 축소 / 차오름화학, 하천수 취수 제한에 감산"]],"a":"자온웨이퍼가 가뭄으로 인한 공업용수 배정량 감소로 세정 공정을 30% 줄였습니다. [N24]","o":1,"t":"11.4","n":553,"c":0},{"s":[["SQL","이 표로는 답할 수 없다고 판단"]],"a":"모름","o":0,"t":"2.7","n":188,"c":0},{"s":[["Cypher","이 그래프로는 답할 수 없다고 판단"]],"a":"모름","o":0,"t":"3.3","n":277,"c":0},{"s":[["읽기","자료 86건 전부 (저장해 둔 계산을 다시 씀)"]],"a":"자온웨이퍼가 가뭄으로 인한 공업용수 배정량 감소로 세정 공정을 30% 줄였습니다. [N24]","o":1,"t":"7.5","n":31,"c":6054},{"s":[["검색","자온웨이퍼, 세정 공정 축소 / 새론테크 증설 석 달 연기 / 차오름화학, 하천수 취수 제한에 감산 / 라온로직, 설계 인력 이탈에 신제품 일정 조정 / 온새미데이터, 서버용 칩을 가람칩으로 교체"],["채점","쓸 자료: 자온웨이퍼, 세정 공정 축소"]],"a":"비가 오지 않아 공업용수 배정량이 줄어 자온웨이퍼가 세정 공정을 30% 줄였습니다. [N24]","o":1,"t":"12.2","n":590,"c":0},{"s":[["검색","비가 오지 않아 제품 씻는 일을 줄인 회사"],["결과","자온웨이퍼, 세정 공정 축소 / 차오름화학, 하천수 취수 제한에 감산 / 라온로직, 설계 인력 이탈에 신제품 일정 조정 / 자온웨이퍼, 가람칩과 3년 장기 계약 / 차오름화학, 파란셀에 전해액 납품"]],"a":"자온웨이퍼","o":1,"t":"11.7","n":436,"c":0}],[{"s":[["찾음","가람칩 GC-7700 출시 / 가람칩 GC-7070 공개 / 누리메모리 NM-H301 양산 / 미르모빌리티, 전력 반도체는 다솔반도체에서 / 타래배터리 신규 라인, 전력 공급 기다려"]],"a":"GC-7700의 소비 전력은 350와트입니다. [N46]","o":1,"t":"8.4","n":423,"c":0},{"s":[["찾음","가람칩 GC-7700 출시 / 가람칩 GC-7070 공개 / 누리메모리 NM-H310 회수 / 파란셀 PC-52X 회수 결정 / 가람칩 실적"]],"a":"GC-7700의 소비 전력은 350와트입니다. [N46]","o":1,"t":"12.4","n":486,"c":0},{"s":[["찾음","가람칩 GC-7700 출시 / 가람칩 GC-7070 공개 / 마루장비 실적 / 새론테크 실적 / 바른정밀 실적"]],"a":"GC-7700의 소비 전력은 350와트입니다. 이는 [N46] 자료에서 확인됩니다.","o":1,"t":"11.8","n":546,"c":0},{"s":[["찾음","가람칩 GC-7700 출시 / 가람칩 GC-7070 공개 / 누리메모리 NM-H310 회수 / 파란셀 PC-52X 회수 결정 / 요약 S1-07"]],"a":"GC-7700의 소비 전력은 350와트입니다. [N46]","o":1,"t":"9.8","n":497,"c":0},{"s":[["관계","질문에 나온 이름에서 두 걸음 안의 관계 7개"],["자료","자온웨이퍼, 가람칩과 3년 장기 계약 / 가람칩, 마루장비 식각 장비 12대 주문 / 온새미데이터, 서버용 칩을 가람칩으로 교체 / 가람칩, 야간 라인 일부 정지 / 누리메모리 NM-H310 회수 등"]],"a":"GC-7700의 소비 전력은 350와트입니다. [N46]","o":1,"t":"12.1","n":745,"c":0},{"s":[["SQL","이 표로는 답할 수 없다고 판단"]],"a":"모름","o":0,"t":"2.9","n":189,"c":0},{"s":[["Cypher","이 그래프로는 답할 수 없다고 판단"]],"a":"모름","o":0,"t":"3.4","n":278,"c":0},{"s":[["읽기","자료 86건 전부 (저장해 둔 계산을 다시 씀)"]],"a":"GC-7700의 소비 전력은 350와트입니다. [N46]","o":1,"t":"5.3","n":32,"c":6054},{"s":[["검색","가람칩 GC-7700 출시 / 가람칩 GC-7070 공개 / 누리메모리 NM-H310 회수 / 파란셀 PC-52X 회수 결정 / 가람칩 실적"],["채점","쓸 자료: 가람칩 GC-7700 출시"]],"a":"GC-7700 의 소비 전력은 350 와트입니다. [N46]","o":1,"t":"11.7","n":625,"c":0},{"s":[["검색","GC-7700 소비 전력 와트"],["결과","가람칩 GC-7700 출시 / 가람칩 GC-7070 공개 / 다솔반도체 실적 / 자온웨이퍼 실적 / 가람칩, 야간 라인 일부 정지"]],"a":"GC-7700의 소비 전력은 350와트입니다.","o":1,"t":"13.6","n":474,"c":0}],[{"s":[["찾음","자온웨이퍼, 가람칩과 3년 장기 계약 / 차오름화학의 연마액, 자온웨이퍼 공정에 들어간다 / 다솔반도체, 웨이퍼 조달처 확정 / 자온웨이퍼, 세정 공정 축소 / 온새미데이터, 서버용 칩을 가람칩으로 교체"]],"a":"차오름화학이 가람칩에 웨이퍼를 공급하는 자온웨이퍼의 공정에 연마액을 납품하고 있습니다. [N03]","o":1,"t":"13.9","n":512,"c":0},{"s":[["찾음","자온웨이퍼, 가람칩과 3년 장기 계약 / 차오름화학의 연마액, 자온웨이퍼 공정에 들어간다 / 온새미데이터, 서버용 칩을 가람칩으로 교체 / 가람칩 GC-7700 출시 / 도담모터스 새 차에 라온로직 칩"]],"a":"차오름화학이 자온웨이퍼 공정에 연마액을 납품하고 있습니다. [N03]","o":1,"t":"12.3","n":496,"c":0},{"s":[["찾음","차오름화학의 연마액, 자온웨이퍼 공정에 들어간다 / 자온웨이퍼, 가람칩과 3년 장기 계약 / 온새미데이터, 서버용 칩을 가람칩으로 교체 / 차오름화학, 파란셀에 전해액 납품 / 가람칩, 마루장비 식각 장비 12대 주문"]],"a":"자온웨이퍼에 연마액을 납품하는 회사는 차오름화학입니다. [N03]","o":1,"t":"9.3","n":495,"c":0},{"s":[["찾음","자온웨이퍼, 가람칩과 3년 장기 계약 / 요약 S1-12 / 차오름화학의 연마액, 자온웨이퍼 공정에 들어간다 / 요약 S1-07 / 요약 S1-03"]],"a":"자온웨이퍼에 연마액을 납품하는 회사는 차오름화학입니다. [N03]와 [S1-03]에 따르면 자온웨이퍼가 가람칩과 웨이퍼 공급 계약을 맺었으며, 차오름화학이 자온웨이퍼 공정에 연마액을 공급하고 있습니다.","o":1,"t":"16.5","n":628,"c":0},{"s":[["관계","질문에 나온 이름에서 두 걸음 안의 관계 15개"],["자료","자온웨이퍼, 가람칩과 3년 장기 계약 / 다솔반도체, 웨이퍼 조달처 확정 / 차오름화학의 연마액, 자온웨이퍼 공정에 들어간다 / 마루장비 핵심 부품, 아라소재가 만든다 / 가람칩, 마루장비 식각 장비 12대 주문 등"]],"a":"차오름화학이 가람칩에 웨이퍼를 공급하는 자온웨이퍼에 연마액을 납품하고 있습니다. [N03]","o":1,"t":"16.3","n":981,"c":0},{"s":[["SQL","이 표로는 답할 수 없다고 판단"]],"a":"모름","o":0,"t":"2.8","n":196,"c":0},{"s":[["Cypher","MATCH (a:Company {name:'가람칩'})-[:SUPPLIES {item:'웨이퍼'}]->(b:Company)-[:SUPPLIES {item:'연마액'}]->(c:Company) RETURN DISTINCT c.name"],["결과","결과 없음"]],"a":"모름","o":0,"t":"9.2","n":285,"c":0},{"s":[["읽기","자료 86건 전부 (저장해 둔 계산을 다시 씀)"]],"a":"자온웨이퍼에 웨이퍼를 공급하는 자온웨이퍼가 차오름화학의 연마액을 납품받았습니다. [N01][N03]","o":1,"t":"8.2","n":39,"c":6054},{"s":[["검색","자온웨이퍼, 가람칩과 3년 장기 계약 / 차오름화학의 연마액, 자온웨이퍼 공정에 들어간다 / 온새미데이터, 서버용 칩을 가람칩으로 교체 / 가람칩 GC-7700 출시 / 도담모터스 새 차에 라온로직 칩"],["채점","쓸 자료: 차오름화학의 연마액, 자온웨이퍼 공정에 들어간다"]],"a":"차오름화학이 자온웨이퍼 공정에 연마액을 납품하고 있습니다. [N03]","o":1,"t":"11.6","n":659,"c":0},{"s":[["거래처 조회","가람칩"],["결과","가람칩에 파는 회사: 마루장비(식각 장비), 자온웨이퍼(300mm 실리콘 웨이퍼) / 가람칩에게서 사는 회사: 온새미데이터(서버용 칩)"],["거래처 조회","자온웨이퍼"],["결과","자온웨이퍼에 파는 회사: 차오름화학(연마액) / 자온웨이퍼에게서 사는 회사: 가람칩(300mm 실리콘 웨이퍼), 다솔반도체(실리콘 웨이퍼)"]],"a":"자온웨이퍼에 연마액을 납품하는 공급처는 차오름화학입니다.","o":1,"t":"13.4","n":218,"c":0}],[{"s":[["찾음","아라소재 실적 / 하람가스 실적 / 자온웨이퍼 실적 / 차오름화학 실적 / 제6조 적자 기업"]],"a":"아라소재, 하람가스, 자온웨이퍼, 차오름화학의 2025 년 매출을 합치면 19,800 억 원입니다. 이는 [F08], [F11], [F09], [F10] 자료에 명시된 각 기업의 2025 년 매출을 모두 더한 결과입니다.","o":0,"t":"16.8","n":565,"c":0},{"s":[["찾음","아라소재 실적 / 자온웨이퍼 실적 / 누리메모리 실적 / 새론테크 실적 / 차오름화학 실적"]],"a":"소재 기업들의 2025 년 매출은 아라소재 4,700 억 원, 자온웨이퍼 8,100 억 원, 차오름화학 5,900 억 원의 합계인 18,700 억 원입니다. 이는 [F08], [F09], [F10] 번 자료에서 확인된 매출액에 의해 계산되었습니다.","o":0,"t":"22.7","n":631,"c":0},{"s":[["찾음","아라소재 실적 / 하람가스 실적 / 차오름화학 실적 / 자온웨이퍼 실적 / 가람칩 실적"]],"a":"아라소재, 하람가스, 차오름화학, 자온웨이퍼의 2025 년 매출을 합치면 17,800 억 원입니다. 이는 [F08], [F11], [F10], [F09] 자료에 명시된 각 기업의 2025 년 매출액 (4,700 억 원, 2,300 억 원, 5,900 억 원, 8,100 억 원) 을 더한 결과입니다.","o":0,"t":"26.8","n":627,"c":0},{"s":[["찾음","아라소재 실적 / 자온웨이퍼 실적 / 누리메모리 실적 / 새론테크 실적 / 차오름화학 실적"]],"a":"소재 기업들의 2025 년 매출은 아라소재 4,700 억 원, 자온웨이퍼 8,100 억 원, 차오름화학 5,900 억 원의 합계인 18,700 억 원입니다. 이는 [F08], [F09], [F10] 번 자료에서 확인된 매출액에 의해 계산되었습니다.","o":0,"t":"19.5","n":631,"c":0},{"s":[["관계","질문에 나온 이름에서 두 걸음 안의 관계 0개"],["자료","누리메모리 실적 / 아라소재 실적 / 자온웨이퍼 실적"]],"a":"소재 기업들의 2025 년 매출 합계는 12,800 억 원입니다. 이는 아라소재와 자온웨이퍼의 2025 년 매출을 각각 4,700 억 원과 8,100 억 원으로 더한 결과입니다.","o":0,"t":"16.3","n":676,"c":0},{"s":[["SQL","SELECT SUM(f.revenue) FROM finance f JOIN companies c ON f.name = c.name WHERE c.industry = '소재' AND f.year = 2025"],["결과","21000"]],"a":"2025 년 소재 기업들의 총 매출은 21 억 원입니다.","o":0,"t":"11.4","n":322,"c":0},{"s":[["Cypher","이 그래프로는 답할 수 없다고 판단"]],"a":"모름","o":0,"t":"3.5","n":280,"c":0},{"s":[["읽기","자료 86건 전부 (저장해 둔 계산을 다시 씀)"]],"a":"소재 기업인 자온웨이퍼, 차오름화학, 하람가스, 아라소재의 2025 년 매출 합계는 20,800 억 원입니다. [F09][F10][F11][F08]","o":0,"t":"11.3","n":34,"c":6054},{"s":[["검색","아라소재 실적 / 자온웨이퍼 실적 / 누리메모리 실적 / 새론테크 실적 / 차오름화학 실적"],["채점","쓸 자료: 아라소재 실적 / 자온웨이퍼 실적 / 차오름화학 실적"]],"a":"아라소재, 자온웨이퍼, 차오름화학의 2025 년 매출 합계는 14,700 억 원입니다. 이는 [F08]의 4,700 억 원, [F09]의 8,100 억 원, [F10]의 5,900 억 원을 더한 결과입니다.","o":0,"t":"26.7","n":1013,"c":0},{"s":[["SQL","SELECT SUM(revenue) FROM finance WHERE name IN (SELECT name FROM companies WHERE industry = '소재') AND year = 2025"],["결과","SUM(revenue) 21,000"]],"a":"2025년 소재 기업들의 매출 합계는 21,000 억 원입니다.","o":1,"t":"13.2","n":106,"c":0}],[{"s":[["찾음","파란셀 PC-52X 회수 결정 / 라온로직, 설계 인력 이탈에 신제품 일정 조정 / 하늘클라우드 AI 서버에 누리메모리 제품 / 미르모빌리티 MR-5 회수 / 자온웨이퍼, 가람칩과 3년 장기 계약"]],"a":"파란셀의 PC-52X 와 미르모빌리티의 MR-5 가 회수되었습니다. [N48], [N50]","o":0,"t":"10.0","n":457,"c":0},{"s":[["찾음","누리메모리 NM-H310 회수 / 파란셀 PC-52X 회수 결정 / 라온로직, 검사 공정에 바른정밀 장비 도입 / 가람칩, 마루장비 식각 장비 12대 주문 / 미르모빌리티 MR-5 회수"]],"a":"회수하기로 결정된 제품은 누리메모리 NM-H310, 파란셀 PC-52X, 미르모빌리티 MR-5 입니다. [N44][N48][N50]","o":1,"t":"12.1","n":441,"c":0},{"s":[["찾음","파란셀 PC-52X 회수 결정 / 누리메모리 NM-H310 회수 / 미르모빌리티 MR-5 회수 / 하늘클라우드 AI 서버에 누리메모리 제품 / 자온웨이퍼, 가람칩과 3년 장기 계약"]],"a":"파란셀의 PC-52X, 누리메모리의 NM-H310, 미르모빌리티의 MR-5가 회수되었습니다. [N48], [N44], [N50]","o":1,"t":"14.8","n":460,"c":0},{"s":[["찾음","누리메모리 NM-H310 회수 / 파란셀 PC-52X 회수 결정 / 라온로직, 검사 공정에 바른정밀 장비 도입 / 가람칩, 마루장비 식각 장비 12대 주문 / 미르모빌리티 MR-5 회수"]],"a":"회수하기로 결정된 제품은 누리메모리 NM-H310, 파란셀 PC-52X, 미르모빌리티 MR-5 입니다. [N44][N48][N50]","o":1,"t":"11.1","n":441,"c":0},{"s":[["관계","질문에 나온 이름에서 두 걸음 안의 관계 0개"],["자료","라온로직, 검사 공정에 바른정밀 장비 도입 / 누리메모리 NM-H310 회수 / 파란셀 PC-52X 회수 결정"]],"a":"회수하기로 결정된 제품은 누리메모리의 NM-H310 과 파란셀의 PC-52X 입니다. [N44], [N48]","o":0,"t":"11.5","n":566,"c":0},{"s":[["SQL","이 표로는 답할 수 없다고 판단"]],"a":"모름","o":0,"t":"2.7","n":184,"c":0},{"s":[["Cypher","이 그래프로는 답할 수 없다고 판단"]],"a":"모름","o":0,"t":"3.4","n":273,"c":0},{"s":[["읽기","자료 86건 전부 (저장해 둔 계산을 다시 씀)"]],"a":"회수하기로 한 제품은 누리메모리의 NM-H310, 파란셀의 PC-52X, 그리고 미르모빌리티의 MR-5 입니다. [N44][N48][N50]","o":1,"t":"9.4","n":27,"c":6054},{"s":[["검색","누리메모리 NM-H310 회수 / 파란셀 PC-52X 회수 결정 / 라온로직, 검사 공정에 바른정밀 장비 도입 / 가람칩, 마루장비 식각 장비 12대 주문 / 미르모빌리티 MR-5 회수"],["채점","쓸 자료 없음"],["다시 검색","회수 대상 제품명"],["검색","누리메모리 NM-H310 회수 / 파란셀 PC-52X 회수 결정 / 미르모빌리티 MR-5 회수 / 파란셀 제품 선적 2주 지연 / 다솔반도체, 웨이퍼 조달처 확정"],["채점","쓸 자료 없음"]],"a":"모름","o":0,"t":"15.5","n":876,"c":0},{"s":[["검색","회수"],["결과","누리메모리 NM-H310 회수 / 미르모빌리티 MR-5 회수 / 파란셀 PC-52X 회수 결정 / 마루장비 실적 / 바른정밀 실적"]],"a":"누리메모리 NM-H310, 미르모빌리티 MR-5, 파란셀 PC-52X","o":1,"t":"17.7","n":467,"c":0}],[{"s":[["찾음","제8조 신규 상장 / 제6조 적자 기업 / 제4조 한도의 예외 / 제10조 해외 기업 / 제3조 한도"]],"a":"IT 기업은 반도체 기업에 해당하므로 자기자본의 15%까지 투자할 수 있으나, 이는 한 기업에 투자할 수 있는 최대 금액이 자기자본의 10%를 넘을 수 없음을 의미하는 [R03] 조항과 상충됩니다. 따라서 IT 기업에 120 억 원이라는 구체적인 금액을 투자할 수 있는지 판단할 수 없습니다.","o":0,"t":"16.2","n":303,"c":0},{"s":[["찾음","제5조 승인 / 제8조 신규 상장 / 제3조 한도 / 제4조 한도의 예외 / 제11조 긴급 투자"]],"a":"IT 기업에 대한 투자 한도는 자료에 명시되어 있지 않습니다. [R05]와 [R03]는 반도체 기업에만 적용되는 예외 규정이므로 IT 기업에 대한 투자 가능 여부는 판단할 수 없습니다.","o":0,"t":"10.6","n":320,"c":0},{"s":[["찾음","제8조 신규 상장 / 제3조 한도 / 제4조 한도의 예외 / 제6조 적자 기업 / 제5조 승인"]],"a":"IT 기업에 120 억 원 투자는 투자심사위원회 승인이 필요하므로 [R05] 에 따라 가능합니다. 다만, 해당 기업이 2 년 연속 영업적자를 냈다면 [R06] 에 따라 투자할 수 없습니다.","o":0,"t":"11.9","n":331,"c":0},{"s":[["찾음","요약 S1-06 / 제5조 승인 / 요약 S1-10 / 요약 S1-05 / 제8조 신규 상장"]],"a":"IT 기업에 120 억 원 투자는 이사회 승인이 필요하므로 [S1-06] 및 [R05] 에 근거합니다. 다만, 투자 대상이 반도체 기업인지 확인되지 않았으므로 15% 한도 적용 여부는 불확실하며 [S1-10] 에 근거합니다.","o":0,"t":"14.8","n":499,"c":0},{"s":[["관계","질문에 나온 이름에서 두 걸음 안의 관계 0개"],["자료","제3조 한도 / 제5조 승인 / 제8조 신규 상장"]],"a":"IT 기업에 120 억 원 투자는 자기자본의 10% 를 초과할 수 있으므로 [R03] 에 따라 불가능합니다. 또한 상장한 지 6 개월 미만인 경우 30 억 원 이상 투자할 수 없으므로 [R08] 에 따라 추가 제약이 있습니다.","o":1,"t":"13.8","n":414,"c":0},{"s":[["SQL","SELECT CASE WHEN SUM(finance.revenue) >= 120 THEN '네' ELSE '아니오' END FROM finance JOIN companies ON finance.name = companies.name WHERE companies.industry = 'IT'"],["결과","네"]],"a":"네, IT 기업에 120 억 원을 투자할 수 있습니다.","o":0,"t":"12.1","n":338,"c":0},{"s":[["Cypher","이 그래프로는 답할 수 없다고 판단"]],"a":"모름","o":0,"t":"3.3","n":277,"c":0},{"s":[["읽기","자료 86건 전부 (저장해 둔 계산을 다시 씀)"]],"a":"IT 기업에 120억 원을 투자할 수 있습니다. 투자 금액이 100억 원 이상이기 때문에 이사회 승인이 필요하며, 2년 연속 영업적자를 낸 기업은 아니므로 투자 제한이 없습니다. [R05][R06]","o":0,"t":"11.0","n":31,"c":6054},{"s":[["검색","제5조 승인 / 제8조 신규 상장 / 제3조 한도 / 제4조 한도의 예외 / 제11조 긴급 투자"],["채점","쓸 자료: 제5조 승인 / 제8조 신규 상장 / 제3조 한도 / 제4조 한도의 예외"]],"a":"IT 기업에 120 억 원 투자는 투자 금액 100 억 원 초과로 인해 이사회 승인이 필요하며, 자기자본의 10% 를 초과할 경우에도 투자할 수 없습니다. [R05][R03]","o":0,"t":"15.8","n":568,"c":0},{"s":[["검색","IT 기업 투자 규정 120억 원"],["결과","제3조 한도 / 제8조 신규 상장 / 제5조 승인 / 제6조 적자 기업 / 제4조 한도의 예외"]],"a":"IT 기업에 120억 원 투자는 자기자본의 10%를 초과할 수 있으므로 원칙적으로 불가능하며, 규정상 예외 조항이 적용되지 않습니다.","o":1,"t":"18.0","n":300,"c":0}],[{"s":[["찾음","도담모터스 실적 / 타래배터리 실적 / 미르모빌리티 실적 / 파란셀 실적 / 파란셀, 미르모빌리티에 배터리 공급"]],"a":"직원이 가장 많은 자동차 기업인 도담모터스 (12,800명) 에 배터리를 공급하는 회사는 자료에 명시되어 있지 않습니다. 따라서 질문의 전제가 성립하지 않아 답할 수 없습니다. [모름]","o":0,"t":"17.1","n":620,"c":0},{"s":[["찾음","타래배터리 실적 / 파란셀 실적 / 도담모터스 실적 / 가람칩 실적 / 다솔반도체 실적"]],"a":"직원이 가장 많은 도담모터스 (12,800명) 에 배터리를 공급하는 회사는 자료에 명시되어 있지 않습니다. 따라서 질문의 전제가 성립하지 않아 답할 수 없습니다. [모름]","o":0,"t":"13.8","n":660,"c":0},{"s":[["찾음","타래배터리 실적 / 파란셀 실적 / 미르모빌리티 실적 / 도담모터스 실적 / 라온로직 실적"]],"a":"직원이 가장 많은 자동차 기업인 도담모터스 (12,800명) 에 배터리를 공급하는 회사는 자료에 명시되어 있지 않습니다. 따라서 질문의 전제 조건을 만족하는 공급사를 찾아 2025 년 매출을 계산할 수 없습니다. [모름]","o":0,"t":"15.8","n":660,"c":0},{"s":[["찾음","타래배터리 실적 / 파란셀 실적 / 도담모터스 실적 / 가람칩 실적 / 다솔반도체 실적"]],"a":"직원이 가장 많은 도담모터스 (12,800명) 에 배터리를 공급하는 회사는 자료에 명시되어 있지 않습니다. 따라서 질문의 전제가 성립하지 않아 답할 수 없습니다. [모름]","o":0,"t":"15.7","n":660,"c":0},{"s":[["관계","질문에 나온 이름에서 두 걸음 안의 관계 0개"],["자료","타래배터리 실적 / 파란셀 실적 / 도담모터스 실적"]],"a":"직원이 가장 많은 자동차 기업인 도담모터스 (12,800명) 에 배터리를 공급하는 회사는 타래배터리입니다. 타래배터리의 2025 년 매출은 17,400 억 원입니다. [F12] [C04]","o":1,"t":"16.8","n":694,"c":0},{"s":[["SQL","SELECT f.revenue FROM finance f JOIN companies c ON f.name = c.name WHERE c.industry = '배터리' AND c.employees = (SELECT MAX(employees) FROM companies WHERE industry = '자동차') AND f.year = 2025"],["결과","결과 없음"]],"a":"모름","o":0,"t":"9.1","n":198,"c":0},{"s":[["Cypher","이 그래프로는 답할 수 없다고 판단"]],"a":"모름","o":0,"t":"3.6","n":287,"c":0},{"s":[["읽기","자료 86건 전부 (저장해 둔 계산을 다시 씀)"]],"a":"직원이 가장 많은 자동차 기업인 도담모터스 (12,800명) 에 배터리를 공급하는 회사는 타래배터리입니다. 타래배터리의 2025 년 매출은 17,400 억 원입니다. [F12]","o":1,"t":"12.1","n":41,"c":6054},{"s":[["검색","타래배터리 실적 / 파란셀 실적 / 도담모터스 실적 / 가람칩 실적 / 다솔반도체 실적"],["채점","쓸 자료: 도담모터스 실적"]],"a":"제공된 자료에는 도담모터스 외에 다른 자동차 기업이나 배터리 공급 회사의 정보가 포함되어 있지 않습니다. 따라서 질문에서 요구하는 2025 년 매출 금액은 [자료] 에 없습니다.","o":0,"t":"15.7","n":855,"c":0},{"s":[["거래처 조회","자동차"],["결과","그런 회사가 없습니다"],["검색","자동차 기업 배터리 공급처"],["결과","파란셀, 미르모빌리티에 배터리 공급 / 타래배터리, 분리막 조달처로 아라소재 택해 / 도담모터스 전기차 배터리는 타래배터리 / 파란셀 실적 / 아라소재 군산 공장 첫 삽"],["SQL","SELECT name, revenue FROM finance WHERE name = '파란셀' AND year = 2025"],["결과","name | revenue 파란셀 | 3300"]],"a":"파란셀의 2025년 매출은 3,300억 원입니다.","o":0,"t":"22.8","n":552,"c":0}],[{"s":[["찾음","바른정밀 BR-900과 BR-900S / 파란셀 PC-52X 회수 결정 / 제4조 한도의 예외 / 가람칩, 마루장비 식각 장비 12대 주문 / 온새미데이터, 업무 시간 외 메시지 금지"]],"a":"제공된 자료에는 BR-900T에 대한 정보가 없으므로 모름이라고 답합니다.","o":1,"t":"11.2","n":427,"c":0},{"s":[["찾음","바른정밀 BR-900과 BR-900S / 라온로직, 검사 공정에 바른정밀 장비 도입 / 누리메모리 NM-H301 양산 / 바른정밀 실적 / 누리메모리 NM-H310 회수"]],"a":"제공된 자료에는 BR-900T에 대한 정보가 없으므로 모름이라고 답합니다.","o":1,"t":"8.5","n":492,"c":0},{"s":[["찾음","바른정밀 BR-900과 BR-900S / 라온로직, 검사 공정에 바른정밀 장비 도입 / 파란셀 PC-52X 회수 결정 / 라온로직 실적 / 바른정밀 실적"]],"a":"제공된 자료에는 BR-900T에 대한 정보가 없으므로 모름이라고 답합니다.","o":1,"t":"9.6","n":533,"c":0},{"s":[["찾음","바른정밀 BR-900과 BR-900S / 요약 S1-08 / 라온로직, 검사 공정에 바른정밀 장비 도입 / 누리메모리 NM-H301 양산 / 바른정밀 실적"]],"a":"제공된 자료에는 BR-900T에 대한 언급이 없으므로 답변할 수 없습니다.\n모름","o":1,"t":"11.5","n":562,"c":0},{"s":[["관계","질문에 나온 이름에서 두 걸음 안의 관계 6개"],["자료","라온로직, 검사 공정에 바른정밀 장비 도입 / 바른정밀 스테이지, 새론테크 장비에 탑재 / 바른정밀, 멕시코에 서비스 센터 / 누리메모리 NM-H301 양산 / 바른정밀 BR-900과 BR-900S 등"]],"a":"자료에는 BR-900T에 대한 정보가 없습니다. 모름","o":1,"t":"11.0","n":702,"c":0},{"s":[["SQL","이 표로는 답할 수 없다고 판단"]],"a":"모름","o":1,"t":"2.7","n":193,"c":0},{"s":[["Cypher","이 그래프로는 답할 수 없다고 판단"]],"a":"모름","o":1,"t":"3.4","n":282,"c":0},{"s":[["읽기","자료 86건 전부 (저장해 둔 계산을 다시 씀)"]],"a":"자료에는 BR-900T에 대한 언급이 없으며, BR-900과 BR-900S만 나노미터 크기의 결함 찾기에 대한 정보가 있습니다. [N01]","o":1,"t":"9.1","n":36,"c":6054},{"s":[["검색","바른정밀 BR-900과 BR-900S / 라온로직, 검사 공정에 바른정밀 장비 도입 / 누리메모리 NM-H301 양산 / 바른정밀 실적 / 누리메모리 NM-H310 회수"],["채점","쓸 자료 없음"],["다시 검색","BR-900T 는 뉴스, 규정, 실적 자료 검색을 위해 '결함 크기 나노미터', '미세 결함 탐지 한계', '나노미터 수준 결"],["검색","바른정밀 BR-900과 BR-900S / 바른정밀 실적 / 라온로직, 검사 공정에 바른정밀 장비 도입 / 파란셀 PC-52X 회수 결정 / 제12조 기록"],["채점","쓸 자료 없음"]],"a":"모름","o":1,"t":"17.1","n":946,"c":0},{"s":[["검색","BR-900T 결함 크기 나노미터"],["결과","바른정밀 BR-900과 BR-900S / 바른정밀 실적 / 라온로직, 검사 공정에 바른정밀 장비 도입 / 다솔반도체, 웨이퍼 조달처 확정 / 파란셀 PC-52X 회수 결정"]],"a":"BR-900T는 20나노미터 크기의 결함을 찾습니다.","o":0,"t":"14.8","n":480,"c":0}]]},K='#1b1f27',G='#5b6474',P='#EC4899',q=2,w=1;box.querySelector('.sd-static').style.display='none';
+function el(tag,css,txt,p){var e=document.createElement(tag);e.style.cssText=css;if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function head(t){el('div','font-size:14px;font-weight:bold;color:'+G+';margin:0 0 6px;',t,box)}
+function set(names,f){var r=el('div','display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;',null,box);return names.map(function(n,i){var x=el('button','padding:8px 12px;border:2px solid '+K+';border-radius:10px;font-weight:bold;font-size:14px;line-height:1.35;font-family:inherit;cursor:pointer;text-align:left;',n,r);x.type='button';x.onclick=function(){f(i);show()};return x})}
+head('질문 유형');var A=set(D.q.map(function(x){return x.k}),function(i){q=i});
+var qt=el('div','font-size:17px;font-weight:bold;line-height:1.55;margin:0 0 16px;color:'+K+';','',box);
+head('외부 지식을 가져오는 방식');var B=set(D.w,function(i){w=i});
+var out=el('div','border-top:2px solid #e3e6eb;padding:14px 0 0;min-height:230px;',null,box);out.setAttribute('aria-live','polite');
+el('div','font-size:13px;color:'+G+';margin:12px 0 0;line-height:1.6;','실험에서 나온 실제 기록입니다. 회사와 숫자는 모두 지어낸 것입니다. 긴 결과는 줄였습니다.',box);
+function on(L,i){L.forEach(function(b,j){var a=i===j;b.style.background=a?K:'#ffffff';b.style.color=a?'#ffffff':K;b.setAttribute('aria-pressed',a)})}
+function show(){on(A,q);on(B,w);qt.textContent=D.q[q].q;out.textContent='';var r=D.r[q][w];
+el('div','font-size:14px;font-weight:bold;color:'+G+';margin:0 0 6px;','시스템이 한 일',out);r.s.forEach(function(x,i){var m=/^(SQL|Cypher)/.test(x[0]);var l=el('div','display:flex;gap:10px;margin:0 0 6px;font-size:15px;line-height:1.6;color:'+K+';',null,out);el('span','flex:0 0 auto;font-weight:bold;color:#2357d9;',x[0],l);el('span','min-width:0;overflow-wrap:anywhere;'+(m?'font-family:Menlo,Consolas,monospace;font-size:13px;line-height:1.7;':''),x[1],l)});
+el('div','font-size:14px;font-weight:bold;color:'+G+';margin:14px 0 6px;','모델의 답',out);var l=el('div','font-size:16px;line-height:1.65;color:'+K+';',null,out);
+el('span','display:inline-block;border:2px solid '+(r.o?'#0f8a5f':'#d64545')+';color:'+(r.o?'#0f8a5f':'#d64545')+';border-radius:6px;padding:0 8px;font-weight:bold;font-size:14px;margin-right:8px;',r.o?'맞음':'틀림',l);el('span','',r.a,l);
+el('div','font-size:14px;color:'+G+';margin:10px 0 0;','걸린 시간 '+r.t+'초, 모델이 읽은 토큰 '+r.n.toLocaleString()+'개'+(r.c?' (저장해 둔 '+r.c.toLocaleString()+'개는 다시 읽지 않음)':''),out)}
+show()})();</script>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">걸린 시간과 준비 비용</h3>
+<p>IMGMARK9</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">자료를 5건쯤 찾아 읽는 방식은 한 질문에 11~14초가 걸렸습니다. 이 가운데 절반쯤은 찾은 자료 약 450토큰을 읽는 시간입니다. CPU로 돌렸기 때문에 읽는 양이 그대로 시간에 나타납니다. CAG는 6,000토큰을 미리 읽어 뒀기 때문에 새로 읽는 양이 35토큰뿐이고 8초로 더 빨랐습니다. 같은 자료를 매번 다시 읽는 Long Context는 97초가 걸렸습니다. 모두 가운데 순위의 값(중앙값)입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">질문을 받기 전에 드는 준비 비용은 차이가 더 큽니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">미리 만드는 것</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">걸린 시간과 모델이 읽은 양</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">표 (SQL)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">0.01초. 이미 표로 정리된 자료를 넣기만 함</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">벡터 색인</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">5초. 임베딩 모델만 사용</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">CAG 캐시</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">84초. 자료 6,054토큰을 한 번 읽음. 파일로 저장하면 411MB</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">RAPTOR 요약 나무</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">382초. 요약 18개를 쓰느라 8,049토큰을 읽음</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">GraphRAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1,061초. 관계 뽑기와 묶음 요약에 23,795토큰</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">CAG는 저장 공간도 많이 씁니다. 원문은 약 8,500자인데 그것을 읽은 결과는 411MB였습니다. 원문이 길어지면 이 크기도 커집니다. 벡터 색인은 자료 86건에 0.4MB였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">원문은 6,000토큰 남짓인데 GraphRAG를 준비하면서 모델이 읽은 양은 그 네 배에 가깝습니다. 문서마다 지시문이 붙고, 관계를 바로잡느라 뉴스를 두 번 읽었기 때문입니다. 자료가 수만 건으로 늘면 이 비용도 함께 늘어납니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">자료가 바뀌면 무엇을 다시 해야 할까</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">뉴스 한 건이 새로 들어왔을 때 해야 하는 일도 다릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">방식</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">새 자료가 한 건 들어오면</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">키워드·벡터</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">그 글만 색인에 더함</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Text-to-SQL</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">표에 한 줄 더함</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">GraphRAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">관계를 뽑고, 바뀐 묶음의 요약을 다시 씀</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">RAPTOR</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">그 글이 속한 묶음과 위쪽 요약을 다시 씀</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">CAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">바뀐 곳부터 뒤쪽을 모두 다시 읽음</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">이 실험의 한계</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">자료가 86건, 문항이 유형마다 6개뿐이라 한두 문항 차이로 우열을 말할 수 없습니다. 자료가 모델의 창에 모두 들어가는 크기여서 CAG에 유리했습니다. 작은 모델 하나를 CPU에서 돌렸으므로 큰 모델이나 GPU에서는 정답 수와 시간이 모두 달라집니다. RAPTOR, GraphRAG, Corrective RAG는 논문의 구현이 아니라 제가 핵심 단계만 옮긴 간이판입니다. Text-to-SQL과 Text-to-Cypher는 첫 결과를 보고 지시문을 한 번 고친 뒤 다시 풀게 했고, 고치기 전 결과도 저장소에 남겼습니다.</p>
+</div>
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">8</span>실무에서는 어떤 방식을 골라야 할까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 기술 이름보다 사용자가 실제로 하는 질문을 먼저 모아 봅니다. 질문의 종류가 정해지면 필요한 방식도 거의 정해집니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK10</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">제가 매경미디어와 앤트로픽(Anthropic)의 AI 해커톤에서 Stack &amp; Stock을 만들 때도 비슷했습니다. 주가가 크게 움직인 날을 설명하는 기사를 찾는 일이었는데, 처음에는 벡터 검색만 썼습니다. 그러자 날씨 표나 사설처럼 관계없는 기사가 위에 올라왔습니다. 날짜와 회사 이름이라는 확실한 조건으로 먼저 거르고, 그 안에서 벡터로 순서를 매기고, 마지막에 리랭커로 다시 줄 세우자 쓸 만해졌습니다. 자세한 과정은 <a href="https://dongseodong.tistory.com/151" style="color: #2357d9;">LLM 뚜껑 열기 ⑦</a>에 적었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글의 분류로 보면 날짜와 회사로 거르는 일은 표에서 조건을 찾는 일이고, 기사 내용으로 순서를 매기는 일은 글에서 뜻을 찾는 일입니다. 한 가지 방식으로 풀리지 않던 문제를 두 가지를 이어서 푼 것입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">기준</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">확인할 것</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">정확도</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">숫자는 데이터베이스가 계산하게 하고, 글로 답하면 근거를 붙이게 함</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">응답 시간</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모델 호출 횟수가 늘수록 느려짐. 사용자가 기다리는 화면이면 단계를 줄임</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">비용</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">질문이 적은데 자료가 많으면 GraphRAG의 준비 비용이 아까움</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">갱신</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">매일 바뀌는 자료는 CAG와 요약 나무에 맞지 않음</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">보안</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">사용자마다 볼 수 있는 자료가 다르면 검색 전에 권한으로 거름. 전부 넣는 방식은 권한을 나누기 어려움</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">처음부터 모든 방식을 갖출 필요는 없습니다. 하이브리드 검색으로 시작해서 틀린 질문을 모으고, 숫자 질문에서 틀리면 SQL을, 연결을 따라가는 질문에서 틀리면 그래프를 더하는 순서가 무난합니다.</p>
+<h2 id="s9" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">9</span>모델이 똑똑하면 해결될까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 모델의 능력과 자료를 가져오는 방식이 모두 필요합니다. 다만 이 실험에서는 모델을 그대로 두고 가져오는 방식만 바꿔도 결과가 크게 달라졌습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 실험에서 모델은 처음부터 끝까지 Qwen3.5 4B 하나였습니다. 외부 자료 없이 물으면 48문항 가운데 1문항을 맞혔고, 그 하나도 자료를 모른 채 맞힌 것입니다. 자료에 없는 것을 물은 여섯 문항 가운데 네 문항에서는 대표이사 이름이나 본사 주소 같은 것을 지어냈습니다. 자료를 붙이자 같은 모델이 가장 많게는 39문항을 맞혔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">어느 한 방식도 모든 문항을 맞히지는 못했습니다. 그런데 문항마다 살펴보면 48문항 모두, 적어도 한 가지 방식은 정답을 냈습니다. 정답을 본 뒤에 고른 것이라 실제로 낼 수 있는 점수는 아니지만, 방식을 잘 고르면 나아질 여지가 있다는 것은 보여 줍니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">반대쪽 증거도 있습니다. 같은 모델에게 질문만 보고 방식을 고르게 했더니, 고른 방식이 정답을 낸 것은 48문항 가운데 25문항이었습니다. 계산 질문을 하나도 SQL로 보내지 못했고, 뜻으로 찾는 질문 여섯 개 가운데 네 개를 그래프로 보냈습니다. 네 곳의 매출을 모두 찾고도 덧셈을 틀린 일이나 화살표를 거꾸로 그린 일도 모델의 능력 문제입니다. 자료를 잘 가져와도 그것을 쓰는 모델이 약하면 틀립니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 이 글을 쓰면서 떠올린 질문을 그대로 남깁니다. LLM의 성능은 모델 자체의 지능에서 오는 것일까요, 아니면 필요한 정보를 적절한 형태로 가져오는 시스템의 능력에서 오는 것일까요? 이번 실험에서는 같은 모델이 자료를 받는 방식에 따라 1문항에서 39문항까지 달라졌고, 자료를 똑같이 받고도 모델이 읽거나 계산하다 틀린 문항도 남았습니다.</p>
+<h2 id="terms" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">이 글에 나온 말 다시 보기</h2>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">용어</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">한 줄 뜻</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Sparse RAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">같은 낱말이 있는 자료를 찾는 키워드 검색</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Vector RAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">뜻이 가까운 자료를 찾는 임베딩 검색</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Hybrid RAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">키워드 검색과 벡터 검색의 순위를 합친 것</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">리랭킹</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">찾아온 후보를 더 정확한 모델로 다시 줄 세우기</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">GraphRAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">글에서 관계를 뽑아 그래프와 묶음 요약을 만들고 검색에 쓰는 방법</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">RAPTOR</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">글의 요약을 층층이 쌓아 원문과 함께 검색하는 방법</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Text-to-SQL</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">질문을 SQL로 바꿔 데이터베이스에 묻는 방법</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Text-to-Cypher</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">질문을 그래프 질의로 바꿔 그래프 DB에 묻는 방법</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">SQL/PGQ</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">표를 그래프처럼 보며 SQL로 묻는 표준 문법</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Long Context</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">자료를 전부 모델에게 보여 주는 방법</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">CAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">자료를 읽은 결과(KV 캐시)를 저장해 두고 다시 쓰는 방법</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Self-RAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">검색할지, 근거가 있는지를 모델이 스스로 표시하도록 학습시킨 것</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">CRAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">검색 결과를 채점하고 나쁘면 다시 찾는 방법</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Agentic RAG</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모델이 도구를 골라 가며 여러 번 찾는 방법</td></tr>
+</table>
+</div>
+<h2 id="faq" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q1. GraphRAG를 쓰면 일반 RAG보다 항상 정확합니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">아닙니다. 비교 논문에서도 세부 사실을 묻는 질문은 일반 RAG가, 여러 문서를 이어야 하는 질문은 GraphRAG가 앞섰습니다. 관계를 뽑는 단계에서 틀리면 그 잘못이 답까지 이어지고, 준비 비용도 큽니다. 관계를 따라가는 질문이 실제로 많은지 먼저 확인하는 것이 좋습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q2. 컨텍스트가 긴 모델이 나왔는데 RAG가 필요합니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">자료가 적고 잘 바뀌지 않으면 전부 넣고 캐시를 쓰는 편이 간단합니다. 자료가 창보다 크거나, 자주 바뀌거나, 사용자마다 볼 수 있는 자료가 다르면 검색이 필요합니다. 전부 넣어도 합계 같은 계산은 틀릴 수 있습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q3. 처음 만든다면 무엇부터 시작해야 합니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">사용자가 할 질문을 30개쯤 모아 유형을 나누는 일부터 합니다. 글을 찾는 질문이 많으면 하이브리드 검색과 리랭킹으로, 숫자를 묻는 질문이 많으면 Text-to-SQL로 시작하고, 틀린 질문을 보면서 필요한 방식을 더합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 24px 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">함께 읽으면 좋은 글</p>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/151" style="color: #2357d9;">LLM 뚜껑 열기 ⑦</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">RAG의 기본 구조, 임베딩, 청크, 파인튜닝과의 차이</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/160" style="color: #2357d9;">LLM 뚜껑 열기 ⑧</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">모델이 도구를 호출하는 과정과 MCP</p></div>
+<div style="padding: 12px 16px; border-top: 1px solid #e3e6eb;"><p style="margin: 0; font-weight: bold; color: #2357d9; font-size: 14px;"><a href="https://dongseodong.tistory.com/122" style="color: #2357d9;">LLM 뚜껑 열기 ⑤</a></p><p style="margin: 2px 0 0; color: #1b1f27; line-height: 1.6;">모르는 것도 아는 척하는 이유, 환각</p></div>
+</div>
+<h2 id="refs" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 자료</h2>
+<div style="margin: 8px 0 0;">
+<a href="https://arxiv.org/abs/2005.11401" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Lewis 외, Retrieval-Augmented Generation (2020) ↗</a>
+<a href="https://www.anthropic.com/engineering/contextual-retrieval" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Anthropic, Contextual Retrieval (2024) ↗</a>
+<a href="https://arxiv.org/abs/2404.16130" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Edge 외, GraphRAG: From Local to Global (2024) ↗</a>
+<a href="https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Microsoft, LazyGraphRAG (2024) ↗</a>
+<a href="https://arxiv.org/abs/2502.11371" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">RAG vs. GraphRAG: A Systematic Evaluation (2025) ↗</a>
+<a href="https://arxiv.org/abs/2401.18059" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Sarthi 외, RAPTOR (2024) ↗</a>
+<a href="https://docs.llamaindex.ai/en/latest/examples/index_structs/struct_indices/SQLIndexDemo" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">LlamaIndex, Text-to-SQL Guide ↗</a>
+<a href="https://bird-bench.github.io" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">BIRD-bench 순위표 ↗</a>
+<a href="https://blogs.oracle.com/database/post/property-graphs-in-oracle-database-23ai-the-sql-pgq-standard" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Oracle, SQL/PGQ 표준 소개 ↗</a>
+<a href="https://www.postgresql.org/message-id/E1x3f62-00000003sxF-0zQO@gemulon.postgresql.org" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">PostgreSQL, SQL/PGQ 되돌리기 커밋 (2026.9) ↗</a>
+<a href="https://duckdb.org/science/duckpgq" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">DuckPGQ ↗</a>
+<a href="https://arxiv.org/abs/2412.15605" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Chan 외, Don't Do RAG (2024) ↗</a>
+<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Claude API, Prompt caching ↗</a>
+<a href="https://arxiv.org/abs/2310.11511" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Asai 외, Self-RAG (2023) ↗</a>
+<a href="https://arxiv.org/abs/2401.15884" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Yan 외, Corrective RAG (2024) ↗</a>
+<a href="https://arxiv.org/abs/2403.14403" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Jeong 외, Adaptive-RAG (2024) ↗</a>
+</div>

@@ -1,0 +1,48 @@
+{
+ "title": "AI 입문 | LLM 뚜껑 열기 ⑨ - AI는 어떻게 스스로 계획하고 수행할까?",
+ "tags": [
+  "AI에이전트",
+  "ReAct",
+  "Reflection",
+  "Reflexion",
+  "Planning",
+  "LLM에이전트",
+  "LLM작동원리",
+  "도구호출",
+  "Ollama",
+  "AI입문"
+ ],
+ "category": "- AI 입문",
+ "slug": "llm-inside-09-agent-react-reflection",
+ "n": 12,
+ "files": [
+  "0.png",
+  "1.png",
+  "2.png",
+  "3.gif",
+  "4.png",
+  "5.png",
+  "6.png",
+  "7.png",
+  "8.png",
+  "9.png",
+  "10.png",
+  "11.png",
+  "12.png"
+ ],
+ "src_no": {
+  "1": "131",
+  "2": "132",
+  "3": "133",
+  "4": "140",
+  "5": "134",
+  "6": "135",
+  "7": "136",
+  "8": "139",
+  "9": "138",
+  "10": "137",
+  "11": "142",
+  "12": "141"
+ },
+ "scripts": 2
+}

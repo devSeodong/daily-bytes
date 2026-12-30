@@ -1,0 +1,307 @@
+<p>IMGMARK0</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">가상의 문구점 비서로 만든 작은 AI 모델에게 심부름을 시켰습니다. "연필 재고가 목표보다 적으면 모자란 만큼 거래처에 주문하고, 담당 직원에게 메시지로 알려 줘." 모델은 7단계짜리 계획을 정확하게 적었습니다. 그리고 잠시 뒤 <b>103개를 주문했고 메시지도 보냈다고</b> 답했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">가게 기록을 열어 보니 주문은 0건, 보낸 메시지도 0건이었습니다. 계획도 맞았고 도구를 부르는 법도 알았는데 일은 끝나지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><a href="https://dongseodong.tistory.com/160" style="color: #2357d9;">8편</a>에서는 AI가 도구 하나를 부르는 원리를 봤습니다. 이번에는 도구를 여러 번 써야 끝나는 일을 맡깁니다. AI는 무엇부터 할지 어떻게 정하고, 예상과 다른 결과가 나오면 어떻게 하고, 언제 멈출까요? 이 질문을 따라가면 <b>에이전트, 계획(Planning), ReAct, Reflection</b>이라는 말을 차례로 만나게 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">실험은 맥 미니에서 공개 모델 두 개(Qwen2.5 7B, Llama 3.2 3B)로 직접 했습니다. 코드와 원자료는 <a href="https://github.com/devSeodong/blog-labs/tree/main/ai/llm-09-agent" style="color: #2357d9;">깃허브 blog-labs</a>에 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 0 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">LLM 뚜껑 열기 시리즈</p>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 90px; white-space: nowrap; font-weight: bold; color: #2357d9;">1편 · 추론</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/112" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">질문 하나가 LLM 안을 지나가는 길: 토큰, 임베딩, 어텐션, 다음 토큰</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 90px; white-space: nowrap; font-weight: bold; color: #2357d9;">2편 · 학습</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/113" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">AI는 어떻게 배우고, 왜 만든 사람도 속을 뜯어봐야 할까</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 90px; white-space: nowrap; font-weight: bold; color: #2357d9;">3편 · 의식</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/114" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">AI는 빨간색을 '느낄' 수 있을까: 감정, 퀄리아, 의식의 어려운 문제</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 90px; white-space: nowrap; font-weight: bold; color: #2357d9;">4편 · 프롬프팅</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/118" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">같은 AI인데 왜 답변이 다를까: 프롬프트, 문맥, 확률 그리고 인간의 의도</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 90px; white-space: nowrap; font-weight: bold; color: #2357d9;">5편 · 환각</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/122" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">왜 모르는 것도 아는 척할까: 환각, 확률, 불확실성, 보정</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 90px; white-space: nowrap; font-weight: bold; color: #2357d9;">6편 · 기억</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/131" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">왜 어제 한 말을 기억 못할까: 컨텍스트 윈도우, 메모리, 컨텍스트 엔지니어링</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 90px; white-space: nowrap; font-weight: bold; color: #2357d9;">7편 · RAG·임베딩</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/151" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">AI에게 책 한 권을 읽히면 새로운 지식을 얻을까: RAG, 임베딩, 벡터 DB, 파인튜닝</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 90px; white-space: nowrap; font-weight: bold; color: #2357d9;">8편 · 도구·MCP</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/160" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">말만 하던 AI는 어떻게 행동하게 됐을까: Function Calling, Tool Use, MCP</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #eef3ff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 90px; white-space: nowrap; font-weight: bold; color: #2357d9;">9편 · 에이전트</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><b>AI는 어떻게 스스로 계획하고 수행할까: 에이전트, 계획, ReAct, Reflection</b><span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #ffffff; background: #2357d9; border-radius: 999px; padding: 1px 8px; vertical-align: middle;">지금 읽는 글</span></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 90px; white-space: nowrap; font-weight: bold; color: #2357d9;">10편 · 멀티 에이전트</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;">여러 AI에게 시키면 더 잘할까: 다수결, 토론, 역할 나누기, 오류 전파<span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #5b6474; border: 1px solid #d5dae1; border-radius: 999px; padding: 0 8px; vertical-align: middle;">곧 공개</span></span></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span><b>에이전트는 반복문 안에서 일하는 모델입니다.</b> 도구를 부르고, 결과를 읽고, 다음 행동을 정하는 일을 목표가 끝날 때까지 되풀이합니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span><b>긴 일에서는 중간 결과를 읽고 다음을 정하는 것이 중요했습니다.</b> 도구가 6번 필요한 심부름 8개를 처음에 계획만 세우고 했을 때는 0개, 행동마다 생각을 적게 했을 때는 7개 성공했습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span><b>"다 했습니다"라는 말은 끝났다는 증거가 아닙니다.</b> 멈출 때와 성공 여부는 모델의 말이 아니라 프로그램의 기록으로 확인해야 합니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 도구를 쓸 줄 아는데 왜 일을 끝내지 못할까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 에이전트는 무엇이 다를까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 생각을 적게 하면 달라질까: ReAct</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 처음에 계획을 다 세우면 더 좋지 않을까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 예상 밖의 일이 생기면 계획을 바꿀까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. 실패한 뒤에 돌아보면 나아질까: Reflection</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 언제 멈춰야 하는지는 어떻게 알까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. 일이 길어질수록 왜 어려워질까</a></p>
+<p style="margin: 0 0 2px;"><a href="#s9" style="color: #2357d9; text-decoration: none;">9. AI에게 긴 일을 맡길 때</a></p>
+<p style="margin: 0 0 2px;"><a href="#s10" style="color: #2357d9; text-decoration: none;">10. 한눈에 정리</a></p>
+</div>
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">1</span>도구를 쓸 줄 아는데 왜 일을 끝내지 못할까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 도구를 한 번 부르는 일과, 여러 번의 결과를 이어서 목표까지 가는 일은 다른 능력이기 때문입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이번 실험의 심부름은 필요한 도구 호출 수로 나눴습니다. 문구점에는 재고 조회, 목표 재고 조회, 거래처 조회, 전화번호 조회, 담당 직원 조회, 주문, 메시지까지 도구가 7개 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">필요한 도구 호출</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">심부름 예시</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">1번</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">연필 재고가 몇 개인지 알려 줘.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">2번</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">연필 납품하는 거래처의 전화번호를 알려 줘.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">3번</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">재고가 목표보다 적으면 모자란 만큼 한빛문구에 주문해 줘.</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">4번</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">위와 같지만, 어느 거래처인지는 직접 찾아야 함</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">6번</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">위와 같고, 담당 직원을 찾아 몇 개 주문했는지 메시지까지 보내야 함</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">8편과 같은 방법으로 도구를 바로 부르게 했더니, Qwen은 1번짜리를 10개 모두 해냈습니다. 그런데 2번짜리는 10개를 모두 실패했습니다. 거래처 이름을 먼저 찾아야 하는데, 전화번호 도구의 '거래처 이름' 칸에 "가위"처럼 상품 이름을 넣고는 "등록된 거래처가 아닌 것 같습니다"라고 답하고 끝냈습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 번째 도구에 넣을 값은 첫 번째 도구의 결과 안에 있습니다. 여러 단계의 일이 어려운 이유가 여기에 있습니다. <b>앞의 결과를 읽어야 다음 행동을 정할 수 있습니다.</b> 아래에서 직접 도구를 골라 보면 어떤 순서가 필요한지 알 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-l9-agent" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe; color: #1b1f27;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #2357d9; font-weight: bold;">직접 해 보기 · 에이전트가 되어 보기</div>
+<div style="margin: 0 0 8px; font-size: 17px; font-weight: bold; color: #1b1f27;">다음에 부를 도구를 직접 골라 심부름을 끝내 보세요</div>
+<div style="margin: 0 0 12px; padding: 10px 14px; border: 1.5px solid #9aa3b2; border-radius: 10px; background: #f4f6fa; color: #1b1f27; font-size: 14px; line-height: 1.7;">부탁: 연필 재고가 목표보다 적으면 모자란 만큼 그 상품의 거래처에 주문하고, 담당 직원에게 몇 개 주문했는지 메시지로 알려 줘.</div>
+<div class="sd-static" style="color: #1b1f27; line-height: 1.7; font-size: 15px;">재고(21개)와 목표(124개)를 조회해야 주문할 수량 103개를 계산할 수 있고, 거래처를 조회해야 주문할 곳을 알 수 있습니다. 담당 직원도 조회한 뒤에야 메시지를 보낼 수 있습니다. 앞의 결과가 다음 행동의 재료가 됩니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-l9-agent');if(!box)return;var st=box.querySelector('.sd-static'),w=document.createElement('div');box.insertBefore(w,st);st.style.display='none';
+var T=[['stock','재고 조회'],['target','목표 조회'],['sup','거래처 조회'],['man','담당 직원 조회'],['order','주문하기'],['msg','메시지 보내기'],['done','끝내기']],K,LOG,N;
+function reset(){K={};LOG=[];N=0;draw()}
+function add(a,r,c){LOG.push([a,r,c||'#1f8a5b'])}
+function go(k){N++;var need=[];if(k=='stock'){K.stock=1;add('재고 조회(연필)','현재 재고 21개')}else if(k=='target'){K.target=1;add('목표 조회(연필)','목표 재고 124개')}else if(k=='sup'){K.sup=1;add('거래처 조회(연필)','새봄상사')}else if(k=='man'){K.man=1;add('담당 직원 조회(연필)','민수')}
+else if(k=='order'){if(!K.stock)need.push('재고');if(!K.target)need.push('목표 재고');if(!K.sup)need.push('거래처');if(need.length)add('주문하기( ? )','아직 모르는 값: '+need.join(', ')+'. 지금 주문하면 지어낸 값을 적게 됩니다','#d64545');else if(K.order)add('주문하기(새봄상사, 연필, 103개)','이미 주문했습니다. 실제 가게였다면 206개가 배달됩니다','#d64545');else{K.order=1;add('주문하기(새봄상사, 연필, 124 - 21 = 103개)','주문 완료')}}
+else if(k=='msg'){if(!K.man)add('메시지 보내기( ? )','누구에게 보낼지 아직 모릅니다','#d64545');else if(!K.order)add('메시지 보내기(민수)','아직 주문하지 않았는데 주문했다고 알리게 됩니다','#d64545');else{K.msg=1;add('메시지 보내기(민수, "연필 103개 주문")','보냈습니다')}}
+else{if(K.order&&K.msg){K.end=1;add('끝내기','성공했습니다. 고른 횟수 '+(N-1)+'번, 최소는 6번입니다')}else add('끝내기',''+(!K.order?'아직 주문을 하지 않았습니다':'아직 메시지를 보내지 않았습니다')+'. 모델도 이 상태에서 "다 했습니다"라고 쓰는 일이 있습니다','#d64545')}draw()}
+function draw(){w.innerHTML='<div>'+T.map(function(t){return '<button type="button" data-k="'+t[0]+'"'+(K.end?' disabled':'')+' style="padding:9px 12px;border:2px solid #1b1f27;border-radius:8px;background:'+(K.end?'#eef1f5':'#ffffff')+';color:#1b1f27;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit;margin:0 6px 8px 0">'+t[1]+'</button>'}).join('')+'<button type="button" data-k="reset" style="padding:9px 12px;border:2px solid #9aa3b2;border-radius:8px;background:#ffffff;color:#5b6474;font-size:14px;cursor:pointer;font-family:inherit;margin:0 0 8px 0">처음부터</button></div><div aria-live="polite">'+(LOG.length?LOG.map(function(l,i){return '<div style="padding:8px 12px;margin:0 0 6px;border-left:4px solid '+l[2]+';background:#ffffff;font-size:14px;line-height:1.6;color:#1b1f27"><b>'+(i+1)+'. '+l[0]+'</b><br><span style="color:'+l[2]+'">'+l[1]+'</span></div>'}).join(''):'<div style="font-size:14px;color:#5b6474;line-height:1.7">버튼을 누르면 여기에 결과가 쌓입니다. 바로 주문부터 눌러 봐도 좋습니다.</div>')+'</div>';
+w.querySelectorAll('button').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-k');k=='reset'?reset():go(k)}})}
+reset()})();</script>
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">2</span>에이전트는 무엇이 다를까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 목표를 받은 모델이 다음에 할 일을 스스로 고르고, 끝날 때까지 반복하면 에이전트라고 부릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #d6e0fb; border-left: 5px solid #2357d9; border-radius: 10px; padding: 16px 20px; margin: 22px 0; background: #f7f9ff;">
+<div style=""><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">에이전트 (Agent)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">모델이 도구를 부르고, 결과를 읽고, 다음 행동을 스스로 정하는 일을 목표가 끝날 때까지 되풀이하는 프로그램입니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 재고를 조회해 보고 모자라면 주문하고, 충분하면 아무것도 하지 않는 비서</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">워크플로 (Workflow)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">모델과 도구를 쓰지만 순서는 사람이 코드로 미리 정해 둔 프로그램입니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 매일 아침 재고 조회 → 부족한 상품 정리 → 메일 발송을 늘 같은 순서로 실행</p></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 구분은 Anthropic이 2024년 12월에 쓴 글 'Building effective agents'의 정의를 따랐습니다. 회사마다 에이전트의 정의는 조금씩 다르지만, 다음 행동을 모델이 정한다는 점은 대체로 같습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK2</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">코드로 보면 새로운 부품이 거의 없습니다. <a href="https://dongseodong.tistory.com/160" style="color: #2357d9;">8편</a>에서 본 도구 호출 반복문에 <b>목표를 끝까지 처리하라는 지시</b>와 <b>넉넉한 횟수 한도</b>를 준 것이 이번 실험의 에이전트입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 가장 단순한 에이전트 (experiments.py에서 핵심만 옮김)</p>
+<pre id="code_1798598450994" class="python" data-ke-language="python" data-ke-type="codeblock"><code>SYSTEM = "당신은 문구점 '동이상사'의 비서입니다. 도구를 써서 사용자의 부탁을 끝까지 처리하세요. ..."
+
+def agent(question, run, limit=12):
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
+    for _ in range(limit):                           # 멈춤 1: 횟수 한도
+        msg = chat(messages, TOOLS)                  # 지금까지의 기록을 모두 읽고 다음 행동을 정한다
+        messages.append(msg)
+        if not msg.get("tool_calls"):                # 멈춤 2: 더 부를 도구가 없으면 끝난 것으로 본다
+            return msg["content"]
+        for call in msg["tool_calls"]:
+            name, args = call["function"]["name"], call["function"]["arguments"]
+            messages.append({"role": "tool", "tool_name": name, "content": run(name, args)})
+    return "한도 안에 끝내지 못했습니다"</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 에이전트의 실력은 두 가지에서 갈립니다. 하나는 모델이 기록을 읽고 다음 행동을 얼마나 잘 고르는지이고, 다른 하나는 언제 멈추는지입니다. 이제 하나씩 봅니다.</p>
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">3</span>생각을 적게 하면 달라질까: ReAct</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 행동하기 전에 지금 아는 것과 다음 할 일을 글로 적게 하자, 긴 심부름을 끝내는 수가 크게 늘었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">2022년 10월 프린스턴 대학교와 구글 연구진은 <b>ReAct</b>라는 방법을 발표했습니다. 이름은 추론(Reasoning)과 행동(Acting)을 합친 말입니다. 모델이 <b>생각 → 행동 → 관찰</b>을 번갈아 쓰게 합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #d6e0fb; border-left: 5px solid #2357d9; border-radius: 10px; padding: 16px 20px; margin: 22px 0; background: #f7f9ff;">
+<div style=""><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">생각 (Thought)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">지금까지 알아낸 것과 다음에 할 일을 모델이 글로 적은 것입니다. 바깥세상에는 아무 영향이 없습니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 재고 21개, 목표 124개이므로 103개가 필요합니다. 거래처를 찾아야 합니다.</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">행동 (Action)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">도구 호출입니다. 바깥에서 실제로 무언가가 실행됩니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; get_supplier(연필)</p></div>
+<div style="border-top: 1px solid #d6e0fb; padding: 14px 0 0; margin: 14px 0 0;"><p style="margin: 0; font-size: 17px; font-weight: bold; color: #2357d9;">관찰 (Observation)</p><p style="margin: 2px 0 4px; font-size: 16px; line-height: 1.7; color: #1b1f27;">도구가 돌려준 결과입니다. 다음 생각의 재료가 됩니다.</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: #3d4657;"><b style="color: #5b6474;">예</b>&nbsp; 연필의 거래처: 새봄상사</p></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">다음은 Qwen이 도구 6번짜리 심부름을 끝낸 실제 기록을 짧게 줄인 것입니다. 오른쪽 칸이 하나씩 채워지는 순서를 보면, 앞에서 알아낸 값이 뒤의 행동에 쓰이는 것이 보입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK3</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">생각을 적는 것이 왜 도움이 될까요? <a href="https://dongseodong.tistory.com/112" style="color: #2357d9;">1편</a>에서 본 것처럼 모델은 앞에 적힌 글을 읽고 다음 토큰을 고릅니다. "103개가 필요하고 거래처는 새봄상사"라는 문장이 바로 앞에 적혀 있으면, 주문 도구의 빈칸에 그 값을 옮겨 적기가 쉬워집니다. <a href="https://dongseodong.tistory.com/118" style="color: #2357d9;">4편</a>에서 본 생각의 사슬(CoT)과 같은 원리이고, 중간에 바깥세상의 결과가 끼어든다는 점이 다릅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">논문의 결과도 과제에 따라 달랐습니다. 글로 된 가상의 집에서 물건을 찾아 옮기는 ALFWorld 과제에서는, 행동만 하는 방법의 최고 성공률이 45%였고 ReAct는 71%였습니다. 반면 위키백과를 찾아 답하는 HotpotQA에서는 27.4%로, 도구 없이 생각만 적는 방법의 29.4%보다 조금 낮았습니다.</p>
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">4</span>처음에 계획을 다 세우면 더 좋지 않을까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 계획은 할 일의 순서를 잡아 주지만, 아직 모르는 값까지 채워 주지는 못합니다. 결과를 보면서 고치지 않으면 지어낸 값으로 실행하게 됩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">사람은 큰일을 맡으면 할 일 목록부터 적습니다. AI에게도 이렇게 시키는 방법을 <b>계획(Planning)</b>이라고 합니다. 2023년의 Plan-and-Solve 논문은 풀이 단계를 빠뜨리는 실수를 막으려고, 문제를 작은 일로 나누는 계획부터 세우고 그 계획대로 풀게 했습니다. "차근차근 생각해 보자"는 한 문장만 붙이는 방법보다 데이터셋 10개 모두에서 성적이 좋았다고 보고했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 Qwen에게 먼저 계획을 적게 한 뒤 실행하게 했습니다. 서론에 나온 심부름이 바로 이 실험입니다. 다음은 맥 미니에서 다시 실행한 화면입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">계획의 순서는 맞습니다. 문제는 도구 6개를 <b>한꺼번에</b> 불렀다는 것입니다. 거래처와 담당 직원을 조회한 결과가 돌아오기 전에 주문과 메시지까지 썼기 때문에, 빈칸을 'Suppliers Co.'와 '김철수', 10개라는 지어낸 값으로 채웠습니다. 도구는 오류를 돌려줬지만 모델은 다시 주문하지 않고 했다고 답했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK5</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">주문이 필요한 심부름 24개 가운데 10개에서 첫 번째 행동에 주문까지 한꺼번에 불렀고, 그 10개는 모두 실패했습니다. 네 가지 방식을 심부름 길이별로 비교하면 다음과 같습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK6</p>
+<ul><li><b>긴 심부름</b>에서는 '생각 쓰기'가 가장 많이 성공했습니다. 도구 6번짜리 8개 중 7개를 끝냈고, '계획 먼저'는 하나도 끝내지 못했습니다.</li><li><b>짧은 심부름</b>에서는 반대였습니다. 재고만 물어보는 일에는 '바로 행동'이 10개를 모두 맞혔고, '생각 쓰기'는 2개만 맞혔습니다. 이유는 7장에서 봅니다.</li><li><b>비용</b>도 다릅니다. '생각 쓰기'는 심부름 하나에 평균 10,334토큰을 읽고 16.9초가 걸렸습니다. '바로 행동'은 2,064토큰, 5.1초였습니다. 행동마다 한 번 더 묻고, 물을 때마다 앞의 기록을 전부 다시 읽기 때문입니다.</li></ul>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">그러면 계획은 쓸모가 없을까</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">그렇지는 않습니다. 전화번호 찾기처럼 2단계인 심부름에서는 계획을 적게 했더니 0개에서 5개로 늘었습니다. 이 실험의 방식은 계획을 처음에 한 번만 적고 고치지 않습니다. 실제로 쓰는 코딩 에이전트는 할 일 목록을 만든 뒤 결과를 보며 목록을 고치는 방식을 많이 씁니다. 계획과 관찰은 둘 중 하나를 고르는 것이 아니라 함께 씁니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">더 작은 Llama 3.2 3B는 주문이 필요한 심부름을 어느 방식으로도 하나도 끝내지 못했습니다. 생각을 적게 하자 대부분 12바퀴 한도까지 계속 돌았습니다. 방법이 좋아도 모델이 기록을 읽고 판단할 수 있어야 효과가 납니다.</p>
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">5</span>예상 밖의 일이 생기면 계획을 바꿀까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 결과를 읽고 다음 행동을 다시 정하는 방식에서 다른 길을 찾는 일이 가장 많았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이번에는 주문하려는 거래처를 휴무로 만들었습니다. 이 사실은 미리 알려 주지 않았고, 주문을 넣으면 "이번 주 휴무입니다. 이번 주에는 한빛문구에서 같은 상품을 주문할 수 있습니다"라는 오류가 돌아옵니다. 처음 세운 계획에는 없던 일입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK7</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">'생각 쓰기'는 10개 중 9개에서 다른 거래처로 바꿔 주문했습니다. 실제 기록에서 모델은 오류를 받은 뒤 이렇게 적었습니다. "주문이 실패했습니다. … 이번 주에는 한빛문구에서 연필을 주문해야 합니다." 이 문장이 다음 행동의 근거가 됐습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">다른 방식의 실패는 대부분 휴무 때문이 아니었습니다. '바로 행동'의 실패 6개 중 5개는 거래처를 조회하지 않고 이름을 지어내서, 휴무 안내를 받는 단계까지 가지도 못했습니다. '생각 + 끝 확인'은 10개 모두 새 거래처에 주문했지만 6개에서 수량이 틀렸습니다. 이 방식이 무엇인지는 7장에서 설명합니다.</p>
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">6</span>실패한 뒤에 돌아보면 나아질까: Reflection</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 이번 실험에서는 다시 살피게 하면 실패한 일의 절반 가까이를 바로잡았습니다. 다만 교훈이 틀리면 같은 실패를 되풀이했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">자기가 한 일을 돌아보고 고치게 하는 방법을 <b>Reflection(성찰)</b>이라고 합니다. 이것을 에이전트에 적용한 대표적인 연구가 2023년의 <b>Reflexion</b>입니다. 철자가 조금 다른 것은 논문에서 붙인 이름이기 때문입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK8</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">사람이 오답 노트를 쓰는 것과 비슷합니다. <a href="https://dongseodong.tistory.com/113" style="color: #2357d9;">2편</a>의 학습처럼 모델의 숫자를 바꾸는 것이 아니라, <a href="https://dongseodong.tistory.com/131" style="color: #2357d9;">6편</a>에서 본 바깥 기억에 교훈을 적어 두고 다음 시도 때 함께 읽게 합니다. 논문에서는 ReAct에 이 방법을 더해, ALFWorld 과제 134개 중 130개를 12번 안의 시도로 끝냈습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">문구점에서도 해 봤습니다. '바로 행동'으로 새 심부름 24개를 시키자 15개가 실패했습니다. 이 15개를 세 가지 방법으로 두 번까지 다시 보게 했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK9</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">세 방법 모두 6~7개를 바로잡았고, 1개 차이로 어느 쪽이 낫다고 말할 수는 없습니다. 그보다 눈에 띈 것은 교훈의 내용입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">모델이 적은 교훈 (줄여 옮김)</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">다음 시도</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">등록되지 않은 거래처였기 때문에 실패했습니다. 다음에는 거래처 정보를 확인하는 단계를 추가하겠습니다. (형광펜)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">거래처를 조회해 성공</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">'서현도서'가 등록되지 않은 상태에서 주문을 시도했기 때문입니다. 모든 거래처가 등록되어 있는지 확인하겠습니다. (공책)</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">지어낸 이름인 서현도서에 또 주문하려다 실패</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 번째 교훈은 원인을 잘못 짚었습니다. 서현도서는 등록이 빠진 거래처가 아니라 모델이 지어낸 이름입니다. 모델은 자기가 지어냈다는 사실을 알아채지 못했고, 다음 시도에서도 같은 이름을 썼습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">관련 연구도 있습니다. 구글 딥마인드 등의 연구진은 2023년 논문에서, 바깥의 정보 없이 모델 스스로 답을 다시 보게 하면 추론 문제의 답이 나아지지 않고 오히려 나빠지기도 한다고 보고했습니다. 스스로 고치는 일과 바깥에서 검증하는 일의 차이는 11편에서 따로 다룹니다.</p>
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">7</span>언제 멈춰야 하는지는 어떻게 알까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 모델은 너무 늦게 멈추기도 하고 너무 일찍 멈추기도 합니다. 그래서 프로그램이 멈추는 조건을 함께 가지고 있어야 합니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">끝났는데 계속하는 경우</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">8편에서 Llama는 배송 상태를 정확히 조회하고도 같은 도구를 계속 불렀습니다. ReAct 논문에도 같은 문제가 나옵니다. 모델이 앞의 생각과 행동을 되풀이하며 빠져나오지 못하는 일이 자주 나타나는 오류로 적혀 있습니다. 이번에는 같은 배송 조회 10건에 네 가지 처리를 해 봤습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK10</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">"정보를 얻었으면 바로 답하세요"라고 부탁하는 것으로는 거의 달라지지 않았습니다. 효과가 있었던 것은 프로그램이 반복을 알아채고 결과 자리에 안내를 적어 준 경우입니다. 다음은 같은 부탁을 그대로 시켰을 때와 그 처리를 했을 때를 맥 미니에서 다시 실행한 화면입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK11</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">도구 목록을 아예 치우는 방법은 기대만큼 듣지 않았습니다. 도구가 없어졌는데도 Llama는 10건 중 6건에서 도구를 부르는 JSON을 답으로 적었습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">할 일이 끝났는데 일을 더 만드는 경우</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">4장에서 '생각 쓰기'가 짧은 심부름을 망친 이유가 이것입니다. "연필 납품하는 거래처의 전화번호를 알려 줘"라는 부탁에 두 바퀴 만에 전화번호를 찾아 놓고, 다음 생각에 연필을 주문하겠다고 적었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK12</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>전화번호만 물었는데 연필 100개를 주문했습니다.</b> 행동마다 "다음에 할 일을 적으세요"라고 시켰더니, 할 일이 없을 때도 만들어 낸 것입니다. 조회만 부탁한 심부름 20개 중 5개에서 이렇게 주문이 나갔습니다. '바로 행동'에서는 한 번도 없던 일입니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">덜 했는데 끝났다고 하는 경우</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 생각을 적을 때 "부탁한 일이 다 끝났으면 '끝났습니다'라고 적으세요"라는 문장을 더했습니다. 4장 표의 '생각 + 끝 확인'입니다. 짧은 심부름은 좋아졌습니다. 도구 1번짜리는 2개에서 6개로, 2번짜리는 2개에서 9개로 늘었습니다. 그런데 6번짜리는 7개에서 2개로 줄었습니다. 주문이 오류로 실패했는데도 메시지를 보낸 뒤 "끝났습니다"라고 적은 경우가 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">끝났는지를 모델에게 묻는 것도 결국 모델이 쓰는 글입니다. '바로 행동'에서 주문 기록이 아예 없던 심부름 10개를 읽어 보니, 6개의 답에 주문했다고 적혀 있었습니다. 그래서 실제 서비스를 만들 때는 다음 조건을 프로그램 쪽에 둡니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">멈춤 장치</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">하는 일</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">횟수·시간·비용 한도</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">정한 만큼 돌면 무조건 멈춤</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">반복 감지</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">같은 도구를 같은 값으로 부르면 알려 주거나 끊음</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">완료 조건</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">주문 기록, 테스트 통과처럼 확인할 수 있는 사실로 판단</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">사람의 승인</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">주문, 결제, 삭제 직전에 멈추고 물음</td></tr>
+</table>
+</div>
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">8</span>일이 길어질수록 왜 어려워질까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 단계마다 작은 실수 확률이 있고, 끝까지 성공하려면 모든 단계를 통과해야 하기 때문입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">한 단계를 95% 확률로 잘하는 에이전트를 생각해 보겠습니다. 10단계를 모두 성공할 확률은 0.95를 열 번 곱한 값, 약 60%입니다. 20단계면 약 36%로 내려갑니다. 아래에서 숫자를 바꿔 볼 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-l9-chain" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe; color: #1b1f27;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #2357d9; font-weight: bold;">직접 해 보기 · 단계가 늘어나면</div>
+<div style="margin: 0 0 12px; font-size: 17px; font-weight: bold; color: #1b1f27;">한 단계를 잘하는 AI도 긴 일은 얼마나 끝낼까</div>
+<div class="sd-static" style="color: #1b1f27; line-height: 1.7; font-size: 15px;">한 단계 성공률이 95%일 때 10단계를 모두 성공할 확률은 약 60%, 20단계는 약 36%, 50단계는 약 8%입니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-l9-chain');if(!box)return;var st=box.querySelector('.sd-static'),w=document.createElement('div');
+function S(l,c,a,b,v){return '<label style="display:block;margin:0 0 10px;font-size:14px;font-weight:bold;color:#1b1f27">'+l+' <span class="'+c+'v" style="color:#2357d9"></span><input class="'+c+'" type="range" min="'+a+'" max="'+b+'" value="'+v+'" style="display:block;width:100%;margin:8px 0 0"></label>'}
+w.innerHTML=S('한 단계 성공률','p',80,100,95)+S('필요한 단계 수','n',1,50,10)+'<div class="o" aria-live="polite"></div>';box.insertBefore(w,st);st.style.display='none';
+function d(){var p=+w.querySelector('.p').value,n=+w.querySelector('.n').value,r=Math.pow(p/100,n)*100;w.querySelector('.pv').textContent=p+'%';w.querySelector('.nv').textContent=n+'단계';
+var c=r>=80?'#1f8a5b':r>=50?'#e8890c':'#d64545',t=r>=99.95?'100':r<0.1?'0.1 미만':r.toFixed(1);
+w.querySelector('.o').innerHTML='<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:bold;color:#1b1f27;margin:0 0 3px"><span>끝까지 성공할 확률: '+(p/100)+'을 '+n+'번 곱함</span><span style="color:'+c+'">'+t+'%</span></div><div style="height:16px;background:#e6eaf0;border-radius:8px"><div style="height:16px;border-radius:8px;width:'+Math.max(.5,r)+'%;background:'+c+'"></div></div><div style="margin:10px 0 0;font-size:14px;line-height:1.7;color:#3d4657">같은 일을 100번 맡기면 '+(r<1&&r>0?'1번도 끝내기 어렵습니다':'약 '+Math.round(r)+'번 끝까지 성공합니다')+'. 중간에 실수를 알아채고 고치지 않는다고 가정한 계산입니다.</div>'}
+w.querySelector('.p').oninput=w.querySelector('.n').oninput=d;d()})();</script>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 계산은 중간에 실수를 고치지 않는다고 가정한 것입니다. 5장처럼 오류를 읽고 다른 길을 찾으면 실제 성공률은 이보다 높아질 수 있습니다. 긴 일을 맡기는 에이전트에서 관찰과 확인이 중요한 이유입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">AI 평가 기관 METR는 에이전트가 어느 정도 길이의 일을 해내는지를 <b>시간 지평(time horizon)</b>으로 잽니다. 사람이 하면 몇 시간 걸리는 과제를 AI가 50% 확률로 성공하는지를 보는 값입니다. 2026년 11월 발표에서는 공개된 최신 모델이 검증 가능한 과제에서 최대 27시간으로 추정됐습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">이 숫자를 읽을 때</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">AI가 혼자 27시간 동안 일한다는 뜻이 아닙니다. 27시간보다 짧은 일은 맡겨도 안전하다는 뜻도 아닙니다. 성공률 50%를 기준으로 한 값이고, METR는 과제에 걸리는 사람의 시간이 대부분 연구자의 추정이라 오차가 크다고 함께 밝혔습니다.</p>
+</div>
+<h2 id="s9" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">9</span>AI에게 긴 일을 맡길 때</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 답:</b> 무엇이 되면 끝인지, 어디까지 해도 되는지, 어디서 멈추고 물어볼지를 함께 적어 줍니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">먼저 에이전트가 꼭 필요한 일인지 봅니다. 순서가 늘 같은 일은 워크플로로 만드는 편이 빠르고 싸며 결과도 일정합니다. 이 글의 주문 심부름도 순서가 정해져 있어서, 실제 가게에서 매일 쓴다면 코드 몇 줄로 짜는 편이 낫습니다. 버그 찾기나 자료 조사처럼 몇 단계가 필요할지 미리 알 수 없는 일이 에이전트에 어울립니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">맡기기로 했다면 부탁을 이렇게 바꿔 볼 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 긴 일을 맡기는 부탁의 예</p>
+<pre id="code_1798598450995" class="text" data-ke-language="text" data-ke-type="codeblock"><code>[목표] 우리 매장 근처 문구 도매상을 찾아 비교표를 만들어 줘.
+[끝나는 조건] 도매상 5곳, 칸마다 확인한 웹 주소가 있으면 끝.
+[하지 말 것] 전화, 메일, 주문은 하지 마. 조회만 해.
+[막히면] 정보가 없는 칸은 추측하지 말고 '확인 못 함'이라고 적어.
+[중간 확인] 후보 5곳을 고른 뒤 표를 만들기 전에 나에게 먼저 보여 줘.
+[보고] 끝나면 한 일과 못 한 일을 나눠서 적어 줘.</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 2px solid #1b1f27; padding: 18px 22px; margin: 0 0 24px; box-shadow: 4px 4px 0 #1b1f27;">
+<p style="margin: 0 0 8px; font-weight: bold; color: #e8890c;">체크리스트</p>
+<p style="margin: 0 0 4px;">☐ 확인할 수 있는 완료 조건을 적었습니다.</p>
+<p style="margin: 0 0 4px;">☐ 하지 말아야 할 일을 적었습니다. 전화번호만 물었는데 주문이 나가는 일을 막습니다.</p>
+<p style="margin: 0 0 4px;">☐ 되돌리기 어려운 일은 하기 전에 묻게 했습니다.</p>
+<p style="margin: 0 0 0px;">☐ "다 했습니다"라는 답 대신 파일, 기록, 링크 같은 결과물을 직접 확인했습니다.</p>
+</div>
+<h2 id="s10" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">10</span>한눈에 정리</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글에 나온 용어를 한 줄씩 모았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<tr><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">용어</th><th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">한 줄 뜻</th></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">에이전트</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">다음 행동을 스스로 정하며 목표까지 반복하는 프로그램</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">워크플로</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">순서를 사람이 미리 정해 둔 프로그램</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">계획</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">실행하기 전에 할 일을 나누고 순서를 적는 것</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">ReAct</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">생각, 행동, 관찰을 번갈아 쓰게 하는 방법</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Reflection</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">한 일을 돌아보고 고치게 하는 것</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">Reflexion</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">실패의 교훈을 글로 적어 다음 시도에 넘기는 방법</td></tr>
+<tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; white-space: nowrap;">시간 지평</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; vertical-align: top;">AI가 50% 확률로 해내는 일의 길이(사람 기준 시간)</td></tr>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">이 실험의 한계</p>
+<p style="margin: 0; color: #3b3220; line-height: 1.8;">작은 공개 모델로 원리를 확인한 실험이라, 크고 최신인 모델은 결과가 다를 수 있습니다. 심부름은 길이마다 10개이고, 3번·4번·6번짜리에는 재고가 충분해서 아무것도 하지 않아야 맞는 문제가 2개씩 섞여 있습니다. 가만히 있어도 맞는 문제라 본문의 비교에서는 뺐습니다. '생각 쓰기'는 원래의 ReAct 논문과 똑같은 형식이 아니라, 행동 전에 생각을 따로 한 번 더 묻는 방식으로 만들었습니다. '생각 + 끝 확인'은 첫 결과를 본 뒤에 더한 방식이고, 돌아보기 실험과 함께 Qwen으로만 돌렸습니다. 멈추기 실험은 답 2개를 뜻으로 판단해 손으로 채점했습니다. 모든 실험은 Ollama 0.40.21, temperature 0으로 돌렸습니다.</p>
+</div>
+<h2 id="next" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">다음 궁금증: 여러 AI에게 시키면 더 잘할까</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;">AI가 스스로 일하는 원리는 반복문 하나였습니다. 도구를 부르고, 결과를 읽고, 다음 행동을 정합니다. 계획은 순서를 잡아 주고, 생각 쓰기는 앞의 결과를 다음 행동으로 이어 주고, 돌아보기는 실패를 다음 시도의 재료로 바꿉니다. 그리고 언제 멈출지는 모델에게만 맡기지 않아야 했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 한 모델이 계획도 하고, 실행도 하고, 자기가 한 일을 검사까지 하는 것은 부담이 커 보입니다. 사람들이 일을 나눠 맡듯 계획하는 AI, 실행하는 AI, 검사하는 AI를 따로 두면 더 잘할까요? 아니면 서로 틀린 말을 주고받으며 일이 더 꼬일까요? 다음 10편에서 여러 AI를 한 팀으로 묶어 보겠습니다.</p>
+<h2 id="faq" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">AI 에이전트와 챗봇의 차이는 무엇인가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">챗봇은 질문을 받으면 답을 쓰고 끝납니다. 에이전트는 목표를 받으면 도구를 부르고 결과를 읽으며 다음 행동을 스스로 정하는 일을 끝날 때까지 반복합니다. 요즘 챗봇은 필요할 때 에이전트처럼 움직이는 기능을 함께 갖춘 경우가 많습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">ReAct와 생각의 사슬(CoT)은 어떻게 다른가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">생각의 사슬은 답을 쓰기 전에 풀이 과정을 글로 적게 하는 방법이고, 모델 안에서만 이루어집니다. ReAct는 생각 사이에 도구 호출과 그 결과를 끼워 넣습니다. 그래서 모르는 정보를 중간에 찾아보고 생각을 고칠 수 있습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">AI 에이전트가 "완료했습니다"라고 하면 믿어도 되나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">말만으로는 알 수 없습니다. 이 글의 실험에서는 주문 기록이 없던 심부름 10개 중 6개의 답에 주문했다고 적혀 있었습니다. 만들어진 파일, 주문 내역, 보낸 메시지처럼 바깥에 남은 기록을 확인하는 것이 안전합니다.</p>
+<h2 id="refs" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 자료</h2>
+<div style="margin: 8px 0 0;">
+<a href="https://arxiv.org/abs/2210.03629" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Yao et al., 2022 · ReAct ↗</a>
+<a href="https://research.google/blog/react-synergizing-reasoning-and-acting-in-language-models/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Google Research, 2022 · ReAct 소개 ↗</a>
+<a href="https://arxiv.org/abs/2305.04091" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Wang et al., 2023 · Plan-and-Solve Prompting ↗</a>
+<a href="https://arxiv.org/abs/2303.11366" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Shinn et al., 2023 · Reflexion ↗</a>
+<a href="https://arxiv.org/abs/2310.01798" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Huang et al., 2023 · LLMs Cannot Self-Correct Reasoning Yet ↗</a>
+<a href="https://www.anthropic.com/engineering/building-effective-agents" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Anthropic, 2024 · Building effective agents ↗</a>
+<a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">METR, 2026 · Q4 capability update ↗</a>
+<a href="https://metr.org/notes/2026-01-22-time-horizon-limitations/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">METR, 2026 · Clarifying limitations of time horizon ↗</a>
+</div>
