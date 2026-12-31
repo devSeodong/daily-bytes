@@ -7,6 +7,7 @@
 
 ## 2026-12
 
+- 2026-12-31 · [코딩 에이전트는 \"모르는 것\"을 안다고 말합니다](2026/12/2026-12-31-coding-agent-interrupted-tool-calls-gemini-cryptanalysis-autop.md) · [티스토리](https://dongseodong.tistory.com/190)
 - 2026-12-24 · [미스트랄 Discovery와 \"학습에 쓰지 않는다\"는 문장의 범위](2026/12/2026-12-24-mistral-discovery-cloudflare-responsible-ai-wording-local-moe-inference.md) · [티스토리](https://dongseodong.tistory.com/166)
 - 2026-12-21 · [AI로 AI를 만드는 일에 경계선이 그어졌습니다](2026/12/2026-12-21-anthropic-pretraining-research-block-openai-eim1-goal-drift.md) · [티스토리](https://dongseodong.tistory.com/153)
 - 2026-12-17 · [G20 정상의 \"6개월 안\" 경고와 오픈소스의 AI 기여 금지](2026/12/2026-12-17-g20-ai-catastrophe-warning-open-source-ai-contribution-policy.md) · [티스토리](https://dongseodong.tistory.com/146)
