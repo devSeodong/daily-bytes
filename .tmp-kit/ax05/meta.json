@@ -1,0 +1,30 @@
+{
+ "title": "5편 개발: 근거를 보여 주는 RAG 챗봇 (pgvector, PostgreSQL FTS, RRF)",
+ "tags": [
+  "AXDocs",
+  "RAG",
+  "챗봇",
+  "하이브리드검색",
+  "RRF",
+  "pgvector",
+  "PostgreSQL",
+  "SSE",
+  "문서AI",
+  "AI활용"
+ ],
+ "category": "- AX Docs",
+ "slug": "ax-docs-05-rag",
+ "n": 3,
+ "files": [
+  "0.png",
+  "1.png",
+  "2.png",
+  "3.gif"
+ ],
+ "src_no": {
+  "1": "37",
+  "2": "38",
+  "3": "34"
+ },
+ "scripts": 1
+}

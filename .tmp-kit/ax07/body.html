@@ -1,0 +1,251 @@
+<p>IMGMARK0</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>운영 중인 기사 서비스의 맞춤법 검사 API를 두 달 동안 고치고, 그 결과를 AX Docs의 교정 기능에 다시 옮겨 온 기록입니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">이 글 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span><b>문제:</b> 같은 기사를 넣어도 결과가 매번 달랐고, 고칠 때마다 좋아졌는지 나빠졌는지 판단할 기준이 없었습니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span><b>해결:</b> 오류와 함정을 심은 가상 기사 15개로 평가 세트를 만들고, 반복 측정으로 프롬프트 규칙, 추가 호출, 추론 강도를 비교했습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span><b>핵심:</b> 가장 효과가 컸던 것은 규칙을 더하는 일이 아니라 추론 강도 하나를 올리는 일이었고, 측정 없이 내린 9월의 결론은 10월에 뒤집혔습니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 0 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">AX Docs 개발기 시리즈</p>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">1편 · 기획</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/154" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">오탈자 검사기 하나에서 문서 AI 플랫폼으로</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">2편 · 설계</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/155" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">문서를 File, Version, Section, Chunk로 나눈 이유</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">3편 · 개발</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/156" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">승인한 교정만 원본에 반영하기</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">4편 · 개발</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/157" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">한국어 임베딩 모델을 로컬에서 돌리고 고르기</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">5편 · 개발</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;">근거를 보여 주는 RAG 챗봇<span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #5b6474; border: 1px solid #d5dae1; border-radius: 999px; padding: 0 8px; vertical-align: middle;">예정</span></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">6편 · 개발</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;">문서를 고르게 덮는 AI 퀴즈 출제와 채점<span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #5b6474; border: 1px solid #d5dae1; border-radius: 999px; padding: 0 8px; vertical-align: middle;">예정</span></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #eef3ff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">7편 · 실전</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><b>맞춤법 검사 AI를 측정하며 고친 기록</b><span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #ffffff; background: #2357d9; border-radius: 999px; padding: 1px 8px; vertical-align: middle;">지금 읽는 글</span></span></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 같은 기능, 두 곳</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 결과가 매번 달랐던 이유</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 감으로 고친 일주일</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. 측정 도구부터 만들기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 규칙보다 추론 강도 하나</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. HTML 원문을 깨지 않고 고치기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. AX Docs로 옮겨 오기</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. 돌아보며: 시리즈를 마치며</a></p>
+</div>
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">01</span>같은 기능, 두 곳</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> AX Docs의 교정 기능은 데모였고, 실제 사용자가 있는 곳은 따로 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><a href="https://dongseodong.tistory.com/156" style="color: #2357d9; text-decoration: underline; text-decoration-color: #9db4f0; font-weight: bold;">3편</a>에서 만든 AI 교정은 AX Docs 안의 기능이었습니다. 같은 시기에 저는 실제로 운영 중인 기사 서비스의 맞춤법 검사 API도 맡고 있었습니다. 기자가 쓴 기사 제목, 본문, HTML 콘텐츠를 받아 오류를 찾아 주는 API입니다. 사용자가 있는 쪽이 먼저 문제를 드러냈고, 그쪽을 9월부터 11월 초까지 고쳤습니다. 이 글은 그 과정과, 거기서 얻은 것을 11월 2일에 AX Docs로 다시 옮겨 온 이야기입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">시기</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">한 일</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">9월 넷째 주</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">결과가 흔들리는 원인 찾기</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">9월 말</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">감으로 고치기 (규칙, 모델, 추론)</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">10월 중순</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">평가 세트 만들고 다시 재기</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">10월 하순</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">HTML 원문을 깨지 않고 고치기</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">11월 2일</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">AX Docs로 옮겨 오기</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">02</span>결과가 매번 달랐던 이유</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 모델이 불안정한 줄 알았는데, 절반은 코드의 문제였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">처음 받은 문제는 "같은 기사를 넣어도 결과가 매번 다르고, 오류를 자주 놓친다"였습니다. 코드를 따라가 보니 원인이 둘 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">증상</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">원인</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">결과가 매번 다름</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">호출에 temperature를 넘기지 않아 기본값(무작위성 있음)으로 돌고 있었음</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">오류를 놓침</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">모델이 돌려준 원문 조각이 실제 원문과 한 글자라도 다르면 에러 없이 버리고 있었음</td></tr>
+</tbody>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 번째가 더 고약했습니다. 모델은 오류를 찾았는데 원문을 옮겨 적으면서 띄어쓰기 하나를 바꿨고, 서버는 원문에서 그 조각을 찾지 못해 조용히 버렸습니다. 사용자 눈에는 "AI가 놓쳤다"로 보였습니다. <a href="https://dongseodong.tistory.com/156" style="color: #2357d9; text-decoration: underline; text-decoration-color: #9db4f0; font-weight: bold;">3편</a>에서 GPT가 따옴표를 바꿔 치환이 실패했던 것과 같은 종류의 문제였습니다. 맞춤법 검사만 temperature 0으로 고정하고, 프롬프트에 "원문 조각은 공백까지 그대로 복사한다"를 넣었습니다.</p>
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">03</span>감으로 고친 일주일</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 고칠 때마다 기사 한두 개로 확인했고, 그래서 틀린 결론도 함께 내렸습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그다음 일주일은 눈에 보이는 문제를 하나씩 고쳤습니다. 지금 보면 절반은 맞고 절반은 틀린 판단이었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 20px 0;">
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">상위 모델로 바꾸기</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">한 일</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">"결제/결재"처럼 둘 다 사전에 있는 단어를 잘못 고른 경우를 잡으려고 상위 모델을 썼습니다.</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">결과</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">호출 한 건에 약 3.5원에서 11.3원으로 3.2배가 됐는데 효과가 그만큼 분명하지 않아 되돌렸습니다.</p>
+</div>
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">추론 강도 올리기</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">한 일</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">reasoning_effort를 none에서 low로 올렸습니다.</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">결과</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">오류 17개를 심은 기사에서 4개만 잡아서 되돌렸습니다. 이 결론은 10월에 뒤집힙니다.</p>
+</div>
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">'또한'을 '도'로</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">한 일</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">일부러 넣은 "야간 개장도 또한 한다"를 고치게 했습니다.</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">결과</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">멀쩡한 문장의 "또한"까지 "도"로 바꿔 "도 다이빙이나" 같은 비문이 생겼습니다. 조사만 남는 교정은 버리라는 규칙을 넣었습니다.</p>
+</div>
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">같은 교정을 다른 문단에도</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">한 일</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">한 문단에서 고친 표현을 다른 문단의 같은 글자에도 적용했습니다.</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">결과</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">문맥이 다른 곳까지 잘못된 교정이 퍼지는 경로를 재현하고 기능을 없앴습니다.</p>
+</div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">가장 큰 실수는 따로 있었습니다. 프롬프트를 다듬으면서 테스트 문장의 정답을 예시로 넣었고, 그 문장이 고쳐진 것을 보고 "성능이 좋아졌다"고 기록했습니다. 시험 문제와 답을 미리 알려 주고 점수가 올랐다고 한 셈입니다. 예시를 모두 빼고, 정답은 테스트 쪽에만 두었습니다. 이때부터 "로컬 테스트가 통과했다"와 "모델이 더 정확해졌다"를 다른 말로 쓰기 시작했습니다.</p>
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">04</span>측정 도구부터 만들기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 기사 하나로는 우연과 효과를 구분할 수 없어서, 고치기 전에 잴 방법을 먼저 만들었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">평가 세트는 실제 기사와 무관하게 새로 쓴 가상 기사 15개로 만들었습니다. 오류를 심고, 건드리면 안 되는 올바른 표기도 함정으로 심었습니다. 오류가 하나도 없는 대조군 기사도 넣었습니다. 3장의 실수를 되풀이하지 않으려고 평가 세트의 단어는 프롬프트에 한 번도 넣지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 16px 0 20px;">
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">심은 오류</b>&nbsp;&nbsp;38개 (재현율의 분모)</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">함정</b>&nbsp;&nbsp;88개 (바뀌면 오탐)</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">구간</b>&nbsp;&nbsp;흔한 오타 / 어려운 표기 / 규칙을 만든 뒤 따로 쓴 기사</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">반복</b>&nbsp;&nbsp;같은 설정을 3~5회 돌려 평균</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">세 번째 구간(holdout)이 중요했습니다. 규칙을 만든 다음에 쓴 기사라서, 규칙이 평가 세트에만 맞춰진 것인지 다른 글에도 통하는지를 가려 줍니다. 반복은 한 번 잡고 한 번 놓치는 "흔들리는" 오류를 보려고 넣었습니다.</p>
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">05</span>규칙보다 추론 강도 하나</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 추가 호출과 규칙은 비용만 늘었고, 추론 강도를 low로 올린 것이 가장 효율적이었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">평가 세트가 생기자 그동안 미뤄 둔 후보를 같은 조건에서 비교할 수 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">시도</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">결과</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">재검증 호출 + 표기 통일</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">토큰 1.7배, 놓친 오류는 그대로 → 되돌림</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">유형별 프롬프트 규칙</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">평가 세트에선 좋아졌지만 holdout에선 거의 그대로, 토큰 +20% → 폐기</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">추론 강도 low</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">재현율 89% → 96%, 토큰 +10% → 채택</td></tr>
+</tbody>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">재검증 호출은 예상이 크게 틀린 경우였습니다. 토큰이 10~20% 늘 거라고 예상했는데 실제로는 70% 늘었습니다. 표기 통일 단계는 AI가 잘못 띄운 표기를 다수결로 굳히는 문제까지 있었습니다. 프롬프트 규칙은 평가 세트에서 본 유형만 고쳤고, 처음 보는 기사에는 거의 통하지 않았습니다. 반면 low는 프롬프트로는 안 없어지던 고정 오탐("왠지"를 "웬지"로 바꾸는 것 같은)을 없앴습니다. medium은 low보다 나은 점 없이 토큰만 31% 늘었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">9월에는 같은 low가 17개 중 4개만 잡았습니다. 그때는 출력 한도를 그대로 둔 채 low를 켰고, 10월에는 추론에 쓰이는 몫만큼 출력 한도를 늘렸습니다. 원인을 하나로 확정하지는 못했지만, 기사 한 개로 내린 결론과 15개를 반복해서 잰 결론이 정반대였습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+<p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">평가 정답도 틀릴 수 있습니다</p>
+<p style="margin: 0; color: #1b2a4a; line-height: 1.8;">함정으로 넣은 "참가자 분들께"는 띄어 쓰는 게 맞다고 생각했는데, 표준국어대사전에 높임 접미사 "-분"이 따로 있었습니다. 모델의 "붙이라"는 지적이 맞을 수 있었던 겁니다. 이런 항목을 판정에서 빼고 다시 재니 기준점이 재현율 97%, 오탐 0건이 됐습니다. 그 뒤로 정답은 사전과 국립국어원 자료로 확인한 것만 넣었습니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 사전으로 정답을 확정한 어려운 오타 12개로 다시 재 보니 이번에는 none이 75%, low가 69%로 반대였습니다. 차이가 작아 우열을 단정할 수 없었습니다. 그래서 하나로 고정하지 않고 규칙을 정했습니다. 맞춤법만 볼 때는 none(temperature 0), 띄어쓰기나 문법, 표현까지 볼 때는 low를 쓰고, 관리자가 바꿀 수 있게 했습니다. 비용 차이는 월 1만 건 기준으로 1만~3만 원대였습니다.</p>
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">06</span>HTML 원문을 깨지 않고 고치기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 태그를 지우고 검사하는 대신, 보이는 글자마다 원본 위치를 함께 들고 다녔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">기사 본문은 HTML로 들어옵니다. 태그를 지운 글을 모델에 주면 검사는 쉽지만, 고친 결과를 다시 HTML에 넣을 방법이 없습니다. 그래서 HTML을 한 번 훑으며 "보이는 글자"와 "그 글자가 원본 어디에 있는지"를 한 쌍으로 만들었습니다. 모델은 글자만 보고, 서버는 그 위치로 원본을 고칩니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 16px 0 20px;">
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">블록 태그</b>&nbsp;&nbsp;p, div, td 경계에 줄바꿈을 넣고 위치는 비워 둠 (문단을 넘는 교정 차단)</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">인라인 태그</b>&nbsp;&nbsp;b, span은 경계 없이 이어 붙임</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">script, style</b>&nbsp;&nbsp;통째로 건너뜀 (검사도 교정도 안 됨)</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">&amp;amp; 같은 엔티티</b>&nbsp;&nbsp;글자 하나로 풀되 위치는 엔티티 전체</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아래에서 모델이 돌려준 교정을 하나씩 켜 보면, 어떤 것이 적용되고 어떤 것이 버려지는지 볼 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-hfix" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #4f46e5; font-weight: bold;">직접 해 보기 · HTML에 교정 적용하기</div>
+<div style="margin: 0 0 14px; font-size: 17px; font-weight: bold; color: #1b1f27;">모델이 돌려준 교정 6개를 켜고 끄면서, 원본 HTML이 어떻게 바뀌는지 봅니다.</div>
+<div class="sd-static">
+<div style="line-height: 1.8; color: #1b1f27;">원본: &lt;p&gt;오늘 &lt;b&gt;회의애서&lt;/b&gt; 결정&amp;amp;발표 했다.&lt;/p&gt;&lt;script&gt;…&lt;/script&gt;&lt;div title="안뇽하세요"&gt;값이 &lt;span&gt;않됩니다&lt;/span&gt;&lt;/div&gt;<br>문단 경계를 넘는 교정과 앞의 교정과 겹치는 교정은 버리고, 나머지 네 개만 적용하면 태그와 &amp;amp;는 그대로 두고 바뀐 글자만 고쳐집니다.</div>
+</div>
+<div style="margin: 12px 0 0; font-size: 12px; color: #8b95a1;">예시 HTML과 적용 결과는 실제 코드로 돌려 확인한 기록을 옮겼습니다. 마지막 두 교정은 설명을 위해 만든 가정입니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-hfix');if(!box)return;var st=box.querySelector('.sd-static');
+var L='<';var H=L+'p>오늘 '+L+'b>회의애서'+L+'/b> 결정&amp;발표 했다.'+L+'/p>'+L+'script>var a="틀련말";'+L+'/script>'+L+'div title="안뇽하세요">값이 '+L+'span>않됩니다'+L+'/span>'+L+'/div>';
+var VIEW='오늘 회의애서 결정&발표 했다.⏎값이 않됩니다⏎';
+var F=[{o:'회의애서',s:'회의에서',at:'회의애서',d:2,l:1,r:'에'},
+{o:'결정&발표 했다',s:'결정&발표했다',at:'발표 했다',d:2,l:1,r:''},
+{o:'않됩니다',s:'안 됩니다',at:'않됩니다',d:0,l:1,r:'안 '},
+{o:'안뇽하세요 (title 속성)',s:'안녕하세요',at:'안뇽하세요',d:1,l:1,r:'녕'},
+{o:'했다.⏎값이',s:'했다. 값이',bad:'문단 경계(⏎)를 넘어서 버림'},
+{o:'회의애서 결정',s:'회의에서 결정',at:'회의애서',d:2,l:1,r:'에',ov:0}];
+var on=[true,true,true,true,true,true];
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+var w=document.createElement('div');
+function draw(){var edits=[],taken=[],rows='';
+F.forEach(function(f,i){var why='',ok=false;
+if(!on[i]){why='끔';}else if(f.bad){why=f.bad;}else{var p=H.indexOf(f.at)+f.d,e=p+f.l;var hit=taken.some(function(t){return p<t[1]&&t[0]<e;});
+if(hit){why='앞에서 채택한 교정과 같은 자리라 버림';}else{ok=true;why='적용';taken.push([p,e]);edits.push([p,e,f.r]);}}
+var c=ok?'#059669':(on[i]?'#dc2626':'#8b95a1');
+rows+='<label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-size:13px;line-height:1.6;color:#1b1f27;cursor:pointer;"><input type="checkbox" data-i="'+i+'"'+(on[i]?' checked':'')+' style="margin-top:4px;"><span><b>'+esc(f.o)+'</b> → '+esc(f.s)+'<br><span style="color:'+c+';font-weight:bold;">'+why+'</span></span></label>';});
+edits.sort(function(a,b){return b[0]-a[0];});var out=H,marks=[];edits.forEach(function(e){out=out.slice(0,e[0])+'\u0001'+e[2]+'\u0002'+out.slice(e[1]);});
+var shown=esc(out).replace(/\u0001/g,'<mark style="background:#fde68a;color:#1b1f27;border-radius:3px;padding:0 1px;">').replace(/\u0002/g,'</mark>');
+w.innerHTML='<div style="font-size:12px;color:#5b6474;margin:0 0 4px;">모델이 보는 글자 (태그, script, &amp;amp;는 안 보임)</div><div style="font-size:14px;background:#ffffff;border-radius:8px;padding:8px 10px;box-shadow:0 0 0 1px #e3e6eb inset;margin:0 0 12px;color:#1b1f27;word-break:break-all;">'+esc(VIEW)+'</div>'
++'<div style="font-size:12px;color:#5b6474;margin:0 0 6px;">모델이 돌려준 교정</div>'+rows
++'<div style="font-size:12px;color:#5b6474;margin:8px 0 4px;">고친 원본 HTML (노란색이 바뀐 글자)</div><div style="font-size:13px;font-family:monospace;background:#ffffff;border-radius:8px;padding:8px 10px;box-shadow:0 0 0 1px #e3e6eb inset;color:#1b1f27;word-break:break-all;line-height:1.7;">'+shown+'</div>';
+Array.prototype.forEach.call(w.querySelectorAll('input'),function(x){x.addEventListener('change',function(){on[+x.getAttribute('data-i')]=x.checked;draw();});});}
+st.style.display='none';st.parentNode.insertBefore(w,st);draw();})();</script>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">모델은 위치를 모릅니다. 원문 조각(o), 교정문(s), 그 조각이 몇 번째로 나오는지(n)만 돌려주고, 위치는 서버가 다시 찾습니다. 교정 전후의 차이만 편집으로 만들고, 편집은 뒤에서부터 적용해 앞쪽 위치가 밀리지 않게 했습니다. <a href="https://dongseodong.tistory.com/156" style="color: #2357d9; text-decoration: underline; text-decoration-color: #9db4f0; font-weight: bold;">3편</a>에서 서식 조각(run) 경계를 지키려 했던 고민을 HTML에서 다시 푼 셈입니다.</p>
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">07</span>AX Docs로 옮겨 오기</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 실제 서비스에서 검증한 프롬프트와 후처리를 AX Docs 교정에 그대로 옮겼습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">11월 2일, 두 코드를 나란히 놓고 보니 AX Docs 쪽이 한참 뒤처져 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">항목</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">AX Docs (옮기기 전)</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">프롬프트</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">한 문단 → 카테고리별 기준, 범위, 금지사항</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">출력</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">자유 JSON → 엄격한 JSON Schema</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">후처리</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">카테고리 정리만 → 교정마다 검증</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">이상 응답</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">조용히 무시 → 오류로 처리</td></tr>
+</tbody>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">후처리 검증이 가장 쓸모 있었습니다. 프롬프트로 막아도 모델은 가끔 규칙을 어기기 때문에, 사용자에게 보이기 전에 코드로 한 번 더 걸렀습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 교정 제안 후처리 (finding_filter.py, 요약)</p>
+<pre id="code_1797865641942" class="python" data-ke-language="python" data-ke-type="codeblock"><code># 띄어쓰기는 공백만 달라야 한다 (글자 수정을 띄어쓰기로 위장 금지)
+if category == "spacing" and nospace(o) != nospace(s):
+    return None
+# 맞춤법은 어절 수를 유지하고 글자만 바뀌어야 한다
+# (예외: '않좋았다 → 안 좋았다'처럼 한 어절에 철자와 띄어쓰기가 같이 틀린 경우)
+# 등록한 고유명사와 실제 변경 구간이 겹치면 버린다</code></pre>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">옮긴 뒤 문장 8~10개를 3회씩 돌려 봤습니다. 옮기기 전에는 실행마다 결과가 흔들리고 "개회 :"를 "개회:"로 바꾸는 오탐이 간간이 나왔고, 한 번에 약 11초가 걸렸습니다. 옮긴 뒤에는 오탐이 0~1건으로 줄고 약 5초로 빨라졌습니다. 여기서도 low를 켜 봤는데, 2.5배 느리고 토큰은 1.4배인데 맞춤법과 띄어쓰기에서는 이득이 없었습니다. 그래서 AX Docs에서는 문법이나 표현을 켤 때만 low를 쓰도록 규칙을 더 좁혔습니다. 표본이 작아 참고용 숫자입니다.</p>
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">08</span>돌아보며: 시리즈를 마치며</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> AI 기능의 품질은 모델이 아니라 측정 방법에서 갈렸습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 20px 0;">
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">측정 전의 일주일</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">실제</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">평가 세트를 만들기 전에 내린 판단 중 추론 강도 결론은 정반대였습니다. 처음부터 잴 방법을 만들었어야 했습니다.</p>
+</div>
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">정답 예시 오염</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">실제</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">테스트 정답을 프롬프트에 넣고 개선이라 기록했던 일은 가장 부끄러운 실수였고, 이후 평가와 프롬프트를 분리하는 원칙이 됐습니다.</p>
+</div>
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">풀지 못한 일관성</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">실제</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">같은 용어를 곳마다 붙였다 띄었다 하는 문제는 표기 통일 단계를 되돌린 뒤 해결하지 못했습니다. 잴 지표도 만들지 못했습니다.</p>
+</div>
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">AX Docs에 남은 것</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">실제</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">같은 표현이 여러 번 나올 때 위치 번호(n)를 받아 두고도 교정 적용 단계는 첫 번째만 바꿉니다.</p>
+</div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">일곱 편을 쓰며 돌아보니 AX Docs에서 가장 오래 남는 것은 기능 목록보다 습관 몇 개였습니다. 문서를 한 번만 읽고 여러 기능이 나눠 쓰게 한 구조(<a href="https://dongseodong.tistory.com/155" style="color: #2357d9; text-decoration: underline; text-decoration-color: #9db4f0; font-weight: bold;">2편</a>), 승인한 것만 반영하고 버전을 쌓은 방식(<a href="https://dongseodong.tistory.com/156" style="color: #2357d9; text-decoration: underline; text-decoration-color: #9db4f0; font-weight: bold;">3편</a>), 모델을 바꿔도 되돌릴 수 있게 한 설계(<a href="https://dongseodong.tistory.com/157" style="color: #2357d9; text-decoration: underline; text-decoration-color: #9db4f0; font-weight: bold;">4편</a>), GPT가 단 근거도 다시 확인한 습관(5편), 그리고 이 글의 "고치기 전에 잴 방법부터"입니다.</p>
+<h2 id="s-sum">정리</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>원칙 1.</b> 모델을 의심하기 전에, 결과를 조용히 버리는 코드가 없는지 먼저 봅니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>원칙 2.</b> 평가 세트는 프롬프트와 분리하고, 규칙을 만든 뒤 쓴 글로 다시 잽니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>원칙 3.</b> 규칙을 더하기 전에 설정 하나(추론 강도, 출력 한도)부터 바꿔 봅니다.</p>
+<h2 id="s-faq">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">temperature를 0으로 하면 결과가 완전히 고정됩니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">많이 줄지만 완전히 같지는 않았습니다. 또 OpenAI의 추론 모델은 추론 강도가 none이 아니면 temperature 인자 자체를 받지 않습니다. 그래서 low를 쓸 때는 temperature를 빼고, 대신 같은 설정을 여러 번 돌려 흔들림을 쟀습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">맞춤법 사전 API를 붙이지 않은 이유는 무엇입니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">외부 연동이 어려운 환경에 배포될 수 있어서 의존성을 늘리지 않았습니다. 대신 평가 정답을 정할 때만 표준국어대사전과 국립국어원 자료를 사람이 직접 확인했습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">평가 세트는 얼마나 커야 합니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글의 오류 38개, 함정 88개도 작은 편입니다. 다만 크기보다 중요했던 것은 대조군과 holdout을 두는 것, 그리고 정답을 사전으로 확인하는 것이었습니다.</p>
+<h2 id="s-ref">참고 링크</h2>
+<p style="margin: 8px 0 0;"><a href="https://github.com/devSeodong/ax-document-platform" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">AX Docs 저장소 (GitHub) ↗</a><a href="https://platform.openai.com/docs/guides/reasoning" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">OpenAI 추론 모델 가이드 ↗</a><a href="https://platform.openai.com/docs/guides/structured-outputs" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">OpenAI Structured Outputs 가이드 ↗</a><a href="https://stdict.korean.go.kr/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">표준국어대사전 (국립국어원) ↗</a></p>

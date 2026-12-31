@@ -1,0 +1,315 @@
+<p>IMGMARK0</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>사내 문서로 시험 문제를 만들고, 표기가 달라도 같은 뜻이면 정답으로 채점하는 AI 퀴즈를 만든 기록입니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+<p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">이 글 한눈에 보기</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span><b>문제:</b> 검색처럼 주제와 가까운 청크만 고르면 문서 한쪽에서만 문제가 나왔고, 단답형은 "26년 8월 27일"처럼 표기만 다른 답을 오답으로 처리했습니다.</p>
+<p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span><b>해결:</b> 청크 순서대로 구간을 나눠 고르게 출제하고, 단답형은 표기 정리, 임베딩 유사도, GPT 판정 순서로 채점했습니다.</p>
+<p style="margin: 0 0 0px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span><b>핵심:</b> GPT가 낸 초안은 그대로 믿지 않고, 검증을 통과한 문항만 '검수 전' 상태로 문제은행에 넣었습니다.</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden; margin: 0 0 28px;">
+<p style="margin: 0; padding: 12px 16px; font-size: 14px; font-weight: bold; color: #163c9e; background: #f7f9fc;">AX Docs 개발기 시리즈</p>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">1편 · 기획</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/154" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">오탈자 검사기 하나에서 문서 AI 플랫폼으로</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">2편 · 설계</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/155" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">문서를 File, Version, Section, Chunk로 나눈 이유</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">3편 · 개발</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/156" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">승인한 교정만 원본에 반영하기</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">4편 · 개발</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><a href="https://dongseodong.tistory.com/157" style="color: #1b1f27; text-decoration: underline; text-decoration-color: #9db4f0;">한국어 임베딩 모델을 로컬에서 돌리고 고르기</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">5편 · 개발</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;">근거를 보여 주는 RAG 챗봇<span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #5b6474; border: 1px solid #d5dae1; border-radius: 999px; padding: 0 8px; vertical-align: middle;">예정</span></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #eef3ff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">6편 · 개발</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;"><b>문서를 고르게 덮는 AI 퀴즈 출제와 채점</b><span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #ffffff; background: #2357d9; border-radius: 999px; padding: 1px 8px; vertical-align: middle;">지금 읽는 글</span></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e3e6eb;"><span style="flex: 0 0 100px; white-space: nowrap; font-weight: bold; color: #2357d9;">7편 · 실전</span><span style="flex: 1; color: #1b1f27; line-height: 1.6;">맞춤법 검사 AI를 측정하며 고친 기록<span style="display: inline-block; margin-left: 8px; font-size: 11px; color: #5b6474; border: 1px solid #d5dae1; border-radius: 999px; padding: 0 8px; vertical-align: middle;">예정</span></span></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+<p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+<p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 퀴즈는 검색이 아니었습니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 몇 문제를 어디서 낼까: 출제 배치 계획</a></p>
+<p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 한 번에 5문항, 동시에 4개</a></p>
+<p style="margin: 0 0 2px;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. GPT 초안은 검증을 통과해야 문항이 됩니다</a></p>
+<p style="margin: 0 0 2px;"><a href="#s5" style="color: #2357d9; text-decoration: none;">5. 단답형 채점: 표기만 다른 정답</a></p>
+<p style="margin: 0 0 2px;"><a href="#s6" style="color: #2357d9; text-decoration: none;">6. 서술형: 해설을 채점 기준으로</a></p>
+<p style="margin: 0 0 2px;"><a href="#s7" style="color: #2357d9; text-decoration: none;">7. 써 보고 고친 것들</a></p>
+<p style="margin: 0 0 2px;"><a href="#s8" style="color: #2357d9; text-decoration: none;">8. 돌아보며: 계획 vs 실제</a></p>
+</div>
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">01</span>퀴즈는 검색이 아니었습니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 같은 청크를 쓰지만, 챗봇은 "가장 가까운 것"을 찾고 퀴즈는 "빠짐없이"를 원했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">5편의 검색기를 그대로 쓰면 퀴즈도 금방 만들 수 있을 것 같았습니다. 그런데 "재택근무 규정으로 10문제"를 요청하는 사람은 특정 질문에 대한 답을 원하는 게 아닙니다. 규정 전체를 이해했는지 확인하고 싶어 합니다. 검색으로 상위 청크를 고르면 비슷한 조항 몇 개에서만 문제가 몰려 나옵니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">기능</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">근거를 고르는 방법</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">RAG 챗봇</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">질문과 가까운 청크 상위 6개</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">AI 퀴즈</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">문서 순서대로 나눈 구간마다 고르게</td></tr>
+</tbody>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래서 퀴즈 생성에서는 벡터 검색을 거치지 않았습니다. 청크를 문서에 나온 순서(<code style="background: #eef1f5; color: #c7254e; padding: 2px 6px; border-radius: 4px; font-size: 14px;">chunk_index</code>) 그대로 놓고, 앞부분과 중간과 뒷부분이 모두 출제 대상이 되도록 잘랐습니다. <a href="https://dongseodong.tistory.com/155" style="color: #2357d9; text-decoration: underline; text-decoration-color: #9db4f0; font-weight: bold;">2편</a>에서 청크를 기능과 상관없는 공통 단위로 만들어 둔 덕분에, 퀴즈는 청크를 고르는 방법만 바꾸면 됐습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK1</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK2</p>
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">02</span>몇 문제를 어디서 낼까: 출제 배치 계획</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> GPT를 부르기 전에 "어느 청크로 몇 문제"를 먼저 정해 두었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px;">
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">문서별로 나누기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">요청한 문항 수를 문서별 청크 수에 비례해 나눕니다. 청크가 있는 문서는 최소 1문항을 받습니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">구간으로 자르기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">한 번의 GPT 호출에 5문항씩 맡기기로 하고, 문서의 청크를 순서를 지킨 채 그 횟수만큼 고르게 자릅니다.</p></div>
+<div style="flex: 1 1 180px; background: #f4f6fa; border-radius: 12px; padding: 16px 18px;"><p style="margin: 0; font-size: 12px; color: #2357d9; font-weight: bold;">분량 맞추기</p><p style="margin: 4px 0 0; font-size: 15px; color: #1b1f27; line-height: 1.6;">한 구간의 근거가 6,000자를 넘으면 구간 전체에서 일정한 간격으로 청크를 골라 줄입니다.</p></div>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">아래에서 문항 수를 바꿔 보면 각 청크가 어느 호출(배치)에 들어가는지 보입니다. 비교를 위해 "검색으로 고르기"도 넣었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-plan" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #4f46e5; font-weight: bold;">직접 해 보기 · 출제 배치 나누기</div>
+<div style="margin: 0 0 14px; font-size: 17px; font-weight: bold; color: #1b1f27;">문서 세 개(청크 14개, 8개, 2개)로 문제를 낼 때, 칸 하나가 청크 하나입니다.</div>
+<div class="sd-static">
+<div style="line-height: 1.8; color: #1b1f27;">10문항을 요청하면 청크 수에 비례해 재택근무 규정 6문항, 출장비 규정 3문항, 보안 서약서 1문항으로 나눕니다.<br>재택근무 규정은 5문항씩 두 번 호출하도록 청크 1~7과 8~14로 나누고, 나머지 두 문서는 한 번씩 호출합니다.<br>검색으로 상위 6개를 고르면 재택근무 규정 앞쪽의 비슷한 조항에만 몰립니다.</div>
+</div>
+<div style="margin: 12px 0 0; font-size: 12px; color: #8b95a1;">문서와 청크 수는 설명용입니다. 나누는 계산은 서버 코드(planner.py)를 그대로 옮겼고, 6,000자 분량 맞추기는 생략했습니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-plan');if(!box)return;var st=box.querySelector('.sd-static');
+var D=[{n:'재택근무 규정',c:14},{n:'출장비 규정',c:8},{n:'보안 서약서',c:2}];
+var HIT={0:[2,3,4,5,6],1:[1]};var PER=5;var total=10,mode='plan';
+var COL=['#4f46e5','#0ea5e9','#f59e0b','#10b981','#ec4899','#8b5cf6','#ef4444','#14b8a6'];
+function alloc(w,t){var n=w.length,out=[];for(var i=0;i<n;i++)out.push(0);if(t<=0||!n)return out;var act=[];w.forEach(function(x,i){if(x>0)act.push(i);});if(!act.length)return out;
+var ord=act.slice().sort(function(a,b){return w[b]-w[a];});
+if(t<=act.length){ord.slice(0,t).forEach(function(i){out[i]=1;});return out;}
+var pool=0;act.forEach(function(i){pool+=w[i];});act.forEach(function(i){out[i]=Math.max(1,Math.floor(t*w[i]/pool));});
+function sum(){var s=0;out.forEach(function(x){s+=x;});return s;}
+var g=0;while(sum()>t&&g++<99){for(var j=ord.length-1;j>=0;j--){if(sum()<=t)break;if(out[ord[j]]>1)out[ord[j]]--;}}
+g=0;while(sum()<t&&g++<99){for(var j2=0;j2<ord.length;j2++){if(sum()>=t)break;out[ord[j2]]++;}}return out;}
+function split(len,parts){if(parts<=1||len<=1)return len?[[0,len]]:[];parts=Math.min(parts,len);var base=Math.floor(len/parts),ex=len%parts,o=[],s=0;for(var i=0;i<parts;i++){var sz=base+(i<ex?1:0);o.push([s,s+sz]);s+=sz;}return o;}
+function btn(t,on,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid #c7cbe8;cursor:pointer;font-family:inherit;background:'+(on?'#4f46e5':'#ffffff')+';color:'+(on?'#ffffff':'#1b1f27')+';';b.addEventListener('click',f);return b;}
+function row(l){var r=document.createElement('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;';var s=document.createElement('span');s.textContent=l;s.style.cssText='font-size:13px;font-weight:bold;color:#1b1f27;margin-right:4px;';r.appendChild(s);return r;}
+var w=document.createElement('div'),ctl=document.createElement('div'),out=document.createElement('div');w.appendChild(ctl);w.appendChild(out);
+function draw(){ctl.innerHTML='';var r1=row('고르는 방법');r1.appendChild(btn('고르게 나누기',mode=='plan',function(){mode='plan';draw();}));r1.appendChild(btn('검색으로 고르기',mode=='search',function(){mode='search';draw();}));ctl.appendChild(r1);
+if(mode=='plan'){var r2=row('요청 문항 수');[2,5,10,20].forEach(function(v){r2.appendChild(btn(v+'문항',v==total,function(){total=v;draw();}));});ctl.appendChild(r2);}
+var h='',bi=0,lines=[];
+if(mode=='plan'){var a=alloc(D.map(function(d){return d.c;}),total);
+D.forEach(function(d,di){var cells=[];for(var i=0;i<d.c;i++)cells.push(null);var note='';
+if(a[di]>0){var parts=Math.max(1,Math.ceil(a[di]/PER));var gs=split(d.c,parts);var pg=alloc(gs.map(function(g){return g[1]-g[0];}),a[di]);
+gs.forEach(function(g,gi){if(pg[gi]<=0)return;var col=COL[bi%COL.length];for(var i=g[0];i<g[1];i++)cells[i]=col;lines.push('<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+col+';margin-right:6px;"></span>배치 '+(bi+1)+': '+d.n+' 청크 '+(g[0]+1)+'~'+g[1]+' → '+pg[gi]+'문항');bi++;});note=a[di]+'문항';}else note='0문항';
+h+=line(d,cells,note);});}
+else{D.forEach(function(d,di){var cells=[];for(var i=0;i<d.c;i++)cells.push((HIT[di]||[]).indexOf(i)>=0?'#ef4444':null);var k=(HIT[di]||[]).length;h+=line(d,cells,k?'상위 '+k+'개':'안 걸림');});
+lines.push('주제 "재택근무 신청"으로 검색한 상위 6개입니다. 신청 절차와 비슷한 조항에 몰리고, 보안 서약서는 한 번도 출제되지 않습니다.');}
+out.innerHTML=h+'<div style="margin:10px 0 0;font-size:13px;line-height:1.8;color:#1b1f27;">'+lines.join('<br>')+'</div>'+(mode=='plan'?'<div style="margin:6px 0 0;font-size:12px;color:#5b6474;">GPT 호출 '+bi+'번 (호출당 최대 5문항, 동시에 4개까지)</div>':'');}
+function line(d,cells,note){var s='<div style="margin:0 0 10px;"><div style="display:flex;justify-content:space-between;font-size:13px;color:#1b1f27;margin:0 0 4px;"><b>'+d.n+'</b><span style="color:#5b6474;">'+note+'</span></div><div style="display:flex;flex-wrap:wrap;gap:3px;">';
+cells.forEach(function(c){s+='<span style="width:18px;height:18px;border-radius:4px;background:'+(c||'#e3e6eb')+';"></span>';});return s+'</div></div>';}
+st.style.display='none';st.parentNode.insertBefore(w,st);draw();})();</script>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">계산은 단순하지만 가장자리에서 틀리기 쉬웠습니다. 문서가 3개인데 2문항만 요청하면 모두에게 1개씩 줄 수 없으니 청크가 많은 문서부터 1개씩 줍니다. 비례로 나눈 값을 내림하고 최소 1개를 보장하다 보면 합이 요청 수와 어긋나기 때문에, 큰 문서부터 하나씩 빼거나 더해서 맞췄습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 요청 수를 청크 수에 비례해 나누기 (planner.py, 요약)</p>
+<pre id="code_1797865641906" class="python" data-ke-language="python" data-ke-type="codeblock"><code>for i in active:
+    out[i] = max(1, int(total * weights[i] / pool))   # 최소 1문항
+order = sorted(active, key=lambda i: weights[i], reverse=True)
+while sum(out) &gt; total: ...   # 작은 문서부터 1씩 뺌 (1 아래로는 안 내림)
+while sum(out) &lt; total: ...   # 큰 문서부터 1씩 더함</code></pre>
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">03</span>한 번에 5문항, 동시에 4개</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 생성 요청은 바로 202로 돌려보내고, 배치는 스레드 4개로 동시에 돌렸습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">50문항이면 GPT를 10번 불러야 합니다. 이걸 요청 하나 안에서 기다리게 할 수는 없어서, 요청을 받으면 생성 작업(잡)을 RUNNING 상태로 만들어 바로 돌려주고 실제 생성은 백그라운드에서 돌렸습니다. 화면은 잡 상태를 주기적으로 물어보고, 끝나면 알림이 옵니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 16px 0 20px;">
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">최대 문항 수</b>&nbsp;&nbsp;한 번에 50문항</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">호출당 문항 수</b>&nbsp;&nbsp;5문항 (배치 수를 정함)</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">배치 근거 상한</b>&nbsp;&nbsp;6,000자 (프롬프트 길이와 비용)</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">동시 호출</b>&nbsp;&nbsp;4개 (ThreadPoolExecutor)</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">배치 하나가 실패해도 나머지 결과는 살렸습니다. 성공한 배치가 하나라도 있으면 잡은 완료로 끝내고, 실패한 배치 수와 이유는 잡에 메모로 남겼습니다. 모든 배치가 실패했을 때만 잡을 실패로 닫습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그런데 이 구조에서 가장 늦게 고친 버그가 나왔습니다. 생성 잡이 끝나지 않고 RUNNING에 멈춰 있는 문제였습니다. 원인은 두 개가 겹쳐 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">원인</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">고친 방법</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">스레드 4개가 GPT 사용량을 같은 DB 세션으로 기록함</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">기록할 때마다 자기 세션을 열고 닫음</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">예상 못 한 예외는 잡을 닫지 않음</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">마지막에 모든 예외를 잡아 실패로 닫음</td></tr>
+</tbody>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">관리자 화면의 토큰 사용량을 모으려고 GPT 호출마다 사용량을 기록하는 콜백을 달았는데, 이 콜백이 요청의 DB 세션을 그대로 썼습니다. SQLAlchemy 세션은 여러 스레드가 함께 쓰면 안 되는 객체라서 동시에 기록하다가 에러가 났고, 그 에러는 미리 대비한 예외 종류가 아니어서 잡 상태를 바꾸는 코드까지 가지 못했습니다. 화면은 끝나지 않는 잡을 계속 물어보고 있었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 스레드에서 불려도 안전한 사용량 기록 (llm_usage_service.py, 요약)</p>
+<pre id="code_1797865641907" class="python" data-ke-language="python" data-ke-type="codeblock"><code>def isolated_usage_sink(*, user_id, project_id):
+    def _sink(event):
+        session = SessionLocal()          # 호출마다 자기 세션
+        try:
+            LLMUsageRepository(session).add(...)
+        finally:
+            session.close()
+    return _sink</code></pre>
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">04</span>GPT 초안은 검증을 통과해야 문항이 됩니다</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> GPT가 돌려준 JSON은 그대로 DB 행이 되기 때문에, 저장 전에 한 번 더 걸렀습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">출제 프롬프트에서 가장 중요하게 둔 규칙은 "근거 조각에 없는 내용으로 문제나 오답 선택지를 만들지 않는다"였습니다. 일반 상식으로 그럴듯한 문제를 만들면 사내 교육용으로는 틀린 문제가 됩니다. 나머지 규칙은 저장과 검수에 필요한 것들이었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 16px 0 20px;">
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">해설 필수</b>&nbsp;&nbsp;정답인 이유를 근거로 1~2문장</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">근거 번호</b>&nbsp;&nbsp;문항마다 근거 조각 번호 하나 (검수 때 원문 확인용)</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">객관식 정답</b>&nbsp;&nbsp;선택지 글자가 아니라 번호("0"~"3")</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">중복 금지</b>&nbsp;&nbsp;같은 사실을 표현만 바꿔 다시 묻지 않기</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">그래도 모델은 가끔 규칙을 어겼습니다. 그래서 저장 전에 유형마다 버리는 조건을 두었습니다. 버린 초안은 이유와 함께 로그에 남기고, 요청보다 적게 만들어졌으면 "제외된 초안: 중복 2건, 형식 오류 1건"처럼 잡에 적었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">유형</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">버리는 경우</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">공통</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">요청하지 않은 유형, 본문이나 해설 없음</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">객관식</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">선택지 2개 미만, 정답 번호가 범위 밖</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">O/X</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">정답이 O/X로 읽히지 않음</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top; font-weight: bold; word-break: keep-all; min-width: 88px;">단답·서술</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">정답(모범답안) 없음</td></tr>
+</tbody>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">O/X는 버리기보다 받아 주는 쪽을 택했습니다. 모델이 O 대신 true, 예, 참으로 답하는 경우가 흔해서 이런 표기는 O/X로 바꿔 저장했습니다. 중복은 두 겹으로 막았습니다. 같은 문서에서 이미 낸 문항을 최대 50개까지 프롬프트에 "이미 출제된 문제"로 넣었고, 공백과 대소문자를 정리한 본문이 겹치면 저장하지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">검증을 통과한 문항도 바로 시험에 쓰지 않습니다. 모두 '검수 전' 상태로 문제은행에 들어가고, 사람이 근거 섹션을 보며 확인한 뒤 문제집에 넣습니다.</p>
+<h2 id="s5" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">05</span>단답형 채점: 표기만 다른 정답</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 싼 방법부터 차례로 써서, 애매한 답만 GPT에게 물었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">처음에는 단답형을 글자가 같은지로만 채점했습니다. 써 보니 정답이 "2026년 08월 27일"인 문제에 "26년 8월 27일"이라고 쓰면 오답이 됐습니다. 같은 날짜인데 틀렸다고 나오면 퀴즈를 믿지 않게 됩니다. 그래서 채점을 네 단계로 바꿨습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK3</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">두 번째 단계는 날짜와 숫자 표기를 맞추는 규칙입니다. 숫자 덩어리와 "년, 월, 일, 점, 하이픈" 같은 구분자로만 된 답이면 숫자만 뽑아 연-월-일 꼴로 바꿉니다. 연도가 두 자리면 20을 붙이고, 월과 일은 두 자리로 채웁니다. 그래서 "26년 8월 27일", "2026.8.27", "20260827"은 모두 2026-08-27이 됩니다. 아래 데모의 표기 정리는 서버 코드를 그대로 옮긴 것입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div id="sd-grade" style="border: 1px solid #d5dae1; border-radius: 14px; padding: 18px 20px; margin: 20px 0; background: #fbfcfe;">
+<div style="margin: 0 0 4px; font-size: 13px; color: #4f46e5; font-weight: bold;">직접 해 보기 · 단답형 채점 단계</div>
+<div style="margin: 0 0 14px; font-size: 17px; font-weight: bold; color: #1b1f27;">문제와 답을 고르면 어느 단계에서 채점이 끝나는지 보여 줍니다.</div>
+<div class="sd-static">
+<div style="line-height: 1.8; color: #1b1f27;">정답 "2026년 08월 27일"에 "26년 8월 27일"이라고 답하면, 글자는 다르지만 표기 정리 단계에서 둘 다 2026-08-27이 되어 정답입니다.<br>정답 "입사 후 3개월"에 "입사 후 6개월"이라고 답하면 표기 정리로는 결론이 나지 않고, 임베딩 유사도와 GPT 판정까지 내려갑니다.</div>
+</div>
+<div style="margin: 12px 0 0; font-size: 12px; color: #8b95a1;">표기 정리는 서버 코드를 그대로 옮겼습니다. 유사도는 이 글을 쓰며 당시 활성 모델(KURE-v1)로 잰 실제 값입니다.</div>
+</div>
+<script>(function(){var box=document.getElementById('sd-grade');if(!box)return;var st=box.querySelector('.sd-static');
+var SIM={"근무 희망일 3영업일 전|근무 희망일 3영업일 전": 1.0, "근무 희망일 3영업일 전|희망일 3영업일 전까지": 0.8681, "근무 희망일 3영업일 전|3일 전": 0.6192, "근무 희망일 3영업일 전|2영업일 전": 0.6843, "입사 후 3개월|입사 3개월 이후": 0.9512, "입사 후 3개월|석 달": 0.6124, "입사 후 3개월|입사 후 6개월": 0.9008, "2026년 08월 27일|26년 8월 27일": 0.8836, "2026년 08월 27일|2026.8.27": 0.7092, "2026년 08월 27일|8월 27일": 0.8157, "1박당 12만 원|하룻밤 12만원": 0.8976, "1박당 12만 원|120,000원": 0.7377, "1박당 12만 원|1박 15만 원": 0.8821, "1년 이상 근속|1년 이상 계속 근로": 0.8781, "1년 이상 근속|3년 이상 근속": 0.9218, "정보보안팀|보안팀": 0.8798, "정보보안팀|인사팀": 0.6961};
+var WRONG=["2영업일 전","3일 전","입사 후 6개월","8월 27일","1박 15만 원","3년 이상 근속"];
+var Q=[{q:'재택근무 신청서는 언제까지 내야 합니까?',c:'근무 희망일 3영업일 전',a:['근무 희망일 3영업일 전','희망일 3영업일 전까지','3일 전','2영업일 전']},
+{q:'재택근무 대상이 되는 근속 조건은 무엇입니까?',c:'입사 후 3개월',a:['입사 3개월 이후','석 달','입사 후 6개월']},
+{q:'이 회의는 언제 열렸습니까?',c:'2026년 08월 27일',a:['26년 8월 27일','2026.8.27','8월 27일']},
+{q:'출장 숙박비는 1박에 얼마까지 지급합니까?',c:'1박당 12만 원',a:['하룻밤 12만원','120,000원','1박 15만 원']},
+{q:'장기근속 휴가는 몇 년 근무하면 받습니까?',c:'1년 이상 근속',a:['1년 이상 계속 근로','3년 이상 근속']}];
+var qi=0,ai=1;
+var SEP='년월일시분초.-/:';
+function norm(t){var s=(t||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();var rem=s.replace(/\d+/g,'');
+if(rem){for(var i=0;i<rem.length;i++){if(SEP.indexOf(rem[i])<0)return s;}}
+var g=s.match(/\d+/g);if(!g)return s;if(g.length==1&&(g[0].length==6||g[0].length==8)){var x=g[0];g=[x.slice(0,-4),x.slice(-4,-2),x.slice(-2)];}
+if(g.length==3&&g[0].length==2)g[0]='20'+g[0];return g.map(function(v){return v.length<2?('0'+v):v;}).join('-');}
+function btn(t,on,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid #c7cbe8;cursor:pointer;font-family:inherit;background:'+(on?'#4f46e5':'#ffffff')+';color:'+(on?'#ffffff':'#1b1f27')+';';b.addEventListener('click',f);return b;}
+function row(l){var r=document.createElement('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;';var s=document.createElement('span');s.textContent=l;s.style.cssText='font-size:13px;font-weight:bold;color:#1b1f27;margin-right:4px;';r.appendChild(s);return r;}
+var w=document.createElement('div'),ctl=document.createElement('div'),out=document.createElement('div');w.appendChild(ctl);w.appendChild(out);
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function step(n,t,res,detail,state){var c=state=='ok'?'#059669':state=='no'?'#dc2626':state=='skip'?'#c0c6d0':'#4f46e5';
+return '<div style="display:flex;gap:10px;align-items:flex-start;margin:0 0 8px;opacity:'+(state=='skip'?0.45:1)+';"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:'+c+';color:#ffffff;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">'+n+'</span><div style="font-size:13px;line-height:1.6;color:#1b1f27;"><b>'+t+'</b> '+(res?'<span style="color:'+c+';font-weight:bold;">'+res+'</span>':'')+'<br><span style="color:#5b6474;">'+detail+'</span></div></div>';}
+function draw(){ctl.innerHTML='';var r1=row('문제');Q.forEach(function(x,i){r1.appendChild(btn(String(i+1),i==qi,function(){qi=i;ai=Math.min(1,Q[i].a.length-1);draw();}));});ctl.appendChild(r1);
+var q=Q[qi];var p=document.createElement('div');p.style.cssText='font-size:14px;line-height:1.7;color:#1b1f27;margin:0 0 8px;';p.innerHTML=esc(q.q)+'<br><span style="color:#5b6474;">정답:</span> <b>'+esc(q.c)+'</b>';ctl.appendChild(p);
+var r2=row('응시자 답');q.a.forEach(function(x,i){r2.appendChild(btn(x,i==ai,function(){ai=i;draw();}));});ctl.appendChild(r2);
+var given=q.a[ai],c=q.c,h='',done=false;
+var ex=given.trim().toLowerCase()==c.trim().toLowerCase();h+=step(1,'글자 그대로 비교',ex?'정답':'다름',ex?'공백과 대소문자만 빼고 같습니다.':'글자가 달라 다음 단계로 넘어갑니다.',ex?'ok':'go');done=ex;
+var ng=norm(given),nc=norm(c);
+if(done)h+=step(2,'표기 정리','','','skip');else{var eq=ng==nc;h+=step(2,'표기 정리',eq?'정답':'다름','정답 → '+esc(nc)+'<br>답 → '+esc(ng),eq?'ok':'go');done=eq;}
+var key=c+'|'+given,sv=SIM[key];
+if(done){h+=step(3,'임베딩 유사도','','','skip');h+=step(4,'GPT 판정','','','skip');}
+else if(sv===undefined){h+=step(3,'임베딩 유사도','','이 값은 서버의 임베딩 모델이 계산합니다.','go');h+=step(4,'GPT 판정','','0.60~0.90 사이면 GPT가 사실관계를 보고 정합니다.','go');}
+else{var s=sv.toFixed(3);if(sv>=0.9){var trap=WRONG.indexOf(given)>=0;h+=step(3,'임베딩 유사도','정답 ('+s+')','0.90 이상이라 정답으로 봅니다.'+(trap?' <b style="color:#dc2626;">실제로는 숫자가 다른 오답인데, GPT까지 가지 않고 정답이 됩니다.</b>':''),trap?'no':'ok');h+=step(4,'GPT 판정','','','skip');}
+else if(sv<0.6){h+=step(3,'임베딩 유사도','오답 ('+s+')','0.60 미만이라 오답으로 봅니다.','no');h+=step(4,'GPT 판정','','','skip');}
+else{h+=step(3,'임베딩 유사도','애매함 ('+s+')','0.60~0.90 사이라 결론을 내지 않습니다.','go');h+=step(4,'GPT 판정','넘김','숫자, 기간, 금액이 다르면 오답이라는 규칙으로 GPT가 정합니다.','go');}}
+out.innerHTML=h;}
+st.style.display='none';st.parentNode.insertBefore(w,st);draw();})();</script>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">세 번째 단계는 4편의 임베딩 모델을 다시 씁니다. 정답과 답을 각각 벡터로 바꿔 코사인 유사도를 재고, 0.90 이상이면 정답, 0.60 미만이면 오답으로 봅니다. 그 사이는 GPT에게 넘겼습니다. 문장 임베딩은 뜻이 비슷한지는 잘 보지만 숫자가 다른지는 잘 못 보기 때문입니다. "입사 후 3개월"과 "입사 후 6개월"은 뜻은 비슷해 보이지만 정답과 오답입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">이 글을 쓰며 당시 활성 모델(KURE-v1)로 실제 값을 다시 재 보니, 설계한 대로만 움직이지는 않았습니다. "석 달"(0.61), "120,000원"(0.74)처럼 뜻은 같은데 글자가 다른 답은 예상대로 가운데 구간에 들어가 GPT에게 넘어갑니다. 그런데 숫자만 다른 오답 두 개는 정답 문턱을 넘었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+<thead><tr><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">정답 → 응시자 답</th><th style="text-align: left; word-break: keep-all; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">유사도</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">입사 후 3개월 → 입사 후 6개월</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">0.90 (정답 처리)</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1년 이상 근속 → 3년 이상 근속</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">0.92 (정답 처리)</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">1박당 12만 원 → 1박 15만 원</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">0.88 (GPT로)</td></tr>
+<tr><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">입사 후 3개월 → 석 달</td><td style="padding: 12px 16px; word-break: keep-all; border-bottom: 1px solid #e3e6eb; vertical-align: top;">0.61 (GPT로)</td></tr>
+</tbody>
+</table>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">앱에서도 직접 풀어 봤습니다. 정답이 "입사 후 3개월"인 문항에 "입사 후 6개월"이라고 쓰자 GPT 판정 없이 바로 "정답입니다"가 나왔습니다. "석 달"은 GPT에게 넘어가 정답으로 판정됐습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK4</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">임베딩이 숫자에 약할 것을 알고 GPT 판정을 붙였는데, 정작 숫자가 다른 답이 GPT까지 가지 못하고 0.90 위에서 정답이 되는 셈입니다. 비교용으로 함께 등록해 둔 bge-m3도 0.89, 0.91로 비슷했습니다. 데모의 마지막 문제에서 직접 확인할 수 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">GPT 판정 프롬프트에는 "숫자, 기간, 금액, 대상이 다르면 표현이 비슷해도 반드시 오답"을 가장 중요한 규칙으로 적었습니다. GPT 호출이 실패하면 확신할 수 없으니 오답으로 처리했습니다. 임베딩 모델이 없거나 로드에 실패하면 2단계까지만 채점합니다.</p>
+<h2 id="s6" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">06</span>서술형: 해설을 채점 기준으로</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 출제할 때 받은 해설을 그대로 채점 기준으로 썼습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">단답형 유사도 채점이 자리를 잡은 뒤 서술형을 추가했습니다. 서술형은 출제할 때부터 모범답안(2~4문장)과 함께 "채점 때 반드시 들어가야 할 핵심 요소"를 해설 칸에 쓰게 했습니다. 응시자가 답을 내면 문제, 모범답안, 그 채점 기준, 응시자 답을 GPT에 주고 0~100점과 코멘트를 받습니다. 문제집의 합격 점수 이상이면 정답으로 셉니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 16px 0 20px;">
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">감점하지 않는 것</b>&nbsp;&nbsp;표현 차이, 문장력, 맞춤법</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">요구하지 않는 것</b>&nbsp;&nbsp;모범답안과 기준에 없는 내용</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">코멘트</b>&nbsp;&nbsp;무엇이 맞았고 무엇이 빠졌는지 1~3문장</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">"틀렸습니다"만 보여 주는 코멘트는 금지했습니다. 서술형은 오답노트에서 다시 볼 때 무엇이 빠졌는지가 더 중요하기 때문입니다.</p>
+<h2 id="s7" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">07</span>써 보고 고친 것들</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> 기능을 다 만든 다음 날, 써 보며 고칠 점을 노션에 적었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 16px 0 20px;">
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">이어 풀기</b>&nbsp;&nbsp;풀다 나간 시험을 다시 열면 그 문항부터. 시험 모드는 문항마다 임시 저장</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">관리 권한</b>&nbsp;&nbsp;문제집은 만든 사람, 프로젝트 소유자, 관리자만 수정</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">응시자 지정</b>&nbsp;&nbsp;문제집에 풀 사람과 마감일을 정하고 알림 보내기</p>
+<p style="margin: 0 0 8px; line-height: 1.75; color: #1b1f27;"><b style="color: #4f46e5;">결과 보기</b>&nbsp;&nbsp;문제집 관리자는 응시자 전원의 결과 확인</p>
+</div>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">가장 오래 고민한 것은 결과 화면의 "분야별 정답률"이었습니다. 처음에는 문항의 태그로 묶었는데, 문항마다 태그가 제각각이라 10문항이면 분야도 10개가 됐습니다. 분야마다 문항이 하나뿐이라 정답률이 0 아니면 100으로만 나왔습니다. 그래서 태그 대신 문항의 근거 문서로 묶었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p>IMGMARK5</p>
+<h2 id="s8" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">08</span>돌아보며: 계획 vs 실제</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>한 줄 요약:</b> "고르게"는 지켰지만, "중요한 것을"까지는 가지 못했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<div style="margin: 20px 0;">
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">고르게는 중요하게가 아님</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">실제</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">청크 수에 비례해 나누다 보니 긴 문서, 긴 부록에서 문제가 많이 나왔습니다. 조항의 중요도는 반영하지 않았습니다.</p>
+</div>
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">문턱값 근거</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">실제</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">0.90과 0.60은 실제 답안으로 맞춰 본 값이 아니었고, 다시 재 보니 숫자만 다른 오답이 0.90을 넘었습니다. 숫자가 다르면 유사도와 상관없이 GPT로 넘기는 규칙이 필요했습니다.</p>
+</div>
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">스레드와 세션</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">실제</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">동시 호출을 넣을 때 사용량 기록이 세션을 공유한다는 점을 놓쳤고, 이 버그를 가장 늦게 고쳤습니다.</p>
+</div>
+<div style="border: 1px solid #e3e6eb; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: #ffffff;">
+<p style="margin: 0; font-size: 16px; font-weight: bold; color: #1b1f27;">문항 품질은 사람에게</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: bold; color: #4f46e5;">실제</p><p style="margin: 2px 0 0; line-height: 1.75; color: #1b1f27;">문항이 근거와 맞는지 자동으로 확인하는 단계는 없습니다. 근거 번호를 남겨 검수를 돕는 데서 멈췄습니다.</p>
+</div>
+</div>
+<h2 id="s-sum">정리</h2>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>원칙 1.</b> 같은 청크라도 기능의 목적에 따라 고르는 방법을 바꿉니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>원칙 2.</b> GPT를 부르기 전에 무엇을 몇 개 맡길지 코드로 먼저 정합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>원칙 3.</b> 채점은 싼 방법부터 쓰고, 애매한 것만 비싼 판정에 넘깁니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">마지막 7편에서는 운영 중인 서비스의 맞춤법 검사 API를 측정하며 고치고, 그 결과를 AX Docs로 다시 옮겨 온 과정을 다룹니다.</p>
+<h2 id="s-faq">자주 묻는 질문</h2>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">퀴즈에도 RAG 검색을 쓰면 안 됩니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">"이 주제로 문제를 내 달라"처럼 범위를 좁히는 기능이라면 검색이 맞습니다. AX Docs의 퀴즈는 고른 문서 전체를 확인하는 용도라서, 검색 대신 순서대로 나눈 구간을 썼습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">OpenAI 키 없이도 퀴즈 생성을 시험할 수 있습니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">키가 없으면 미리 정해 둔 문항을 돌려주는 대체 모델(mock)로 돌아갑니다. 문항 내용은 의미가 없지만 배치 나누기, 검증, 저장, 알림까지의 흐름은 그대로 확인할 수 있습니다.</p>
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">서술형 채점을 GPT에 맡겨도 괜찮습니까?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">점수 자체보다 코멘트가 쓸모 있었습니다. 다만 같은 답에 매번 같은 점수가 나오는지는 따로 재지 않았으니, 중요한 시험이라면 사람이 다시 보는 단계를 두는 편이 안전합니다.</p>
+<h2 id="s-ref">참고 링크</h2>
+<p style="margin: 8px 0 0;"><a href="https://github.com/devSeodong/ax-document-platform" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">AX Docs 저장소 (GitHub) ↗</a><a href="https://docs.sqlalchemy.org/en/20/orm/session_basics.html#is-the-session-thread-safe-is-asyncsession-safe-to-share-in-concurrent-tasks" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">SQLAlchemy 문서: 세션은 스레드에 안전한가 ↗</a><a href="https://docs.python.org/3/library/concurrent.futures.html" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Python concurrent.futures 문서 ↗</a><a href="https://fastapi.tiangolo.com/tutorial/background-tasks/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">FastAPI 백그라운드 작업 문서 ↗</a></p>
