@@ -1,0 +1,200 @@
+<p>IMGMARK0</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">도구 호출이 중간에 끊기면 코딩 에이전트는 무엇을 보고해야 할까요. 2026년 12월 29일 arXiv에 올라온 논문은 이 상황을 하네스 15종에서 시험했고, 226개 시나리오 중 144개에서 하네스가 아는 것보다 더 많이 말했다고 보고합니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">오늘은 이 논문과 함께, 12월 27일 구글 딥마인드가 공개한 제미나이의 암호분석 안전장치, 그리고 NeurIPS 2026에 실린 하이퍼파라미터 설정 규칙 논문을 정리합니다. 수치와 날짜는 모두 원문(arXiv 초록, 딥마인드 공식 블로그)에서 확인한 것만 적었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="background: #0f1b33; color: #eef2fb; border-radius: 16px; padding: 24px 28px; margin: 0 0 24px;">
+  <p style="margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #8fb0ff; font-weight: bold;">TL;DR · 한눈에 보기</p>
+  <p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">1</span>코딩 하네스 15종(16개 버전)이 중단된 도구 호출을 보고할 때, 226개 시나리오 중 <b>144개</b>에서 실제로 아는 것보다 더 많이 말했습니다. 메시지를 고치자 같은 동작을 반복하는 사례가 <b>203/315에서 11/314</b>로 줄었습니다.</p>
+  <p style="margin: 0 0 8px; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">2</span>구글 딥마인드가 2026년 12월 27일, 제미나이 최신 모델(Carbon, Neon)에 <b>암호분석 전용 안전장치</b>를 적용하기 시작했다고 밝혔습니다. 과도한 거부가 생길 수 있다는 점도 함께 적었습니다.</p>
+  <p style="margin: 0; color: #eef2fb;"><span style="display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: #2357d9; color: #ffffff; font-size: 12px; font-weight: bold; margin-right: 10px;">3</span>NeurIPS 2026 논문 <b>AutoP</b>는 모델 크기를 키울 때 학습률 같은 설정을 어떻게 바꿔야 하는지 자동으로 계산합니다. 허깅페이스 Flax 모델 계열 35개에 규칙을 뽑았습니다.</p>
+</div>
+
+<div style="border: 1px solid #e3e6eb; border-radius: 14px; padding: 16px 22px; margin: 0 0 32px;">
+  <p style="margin: 0 0 6px; font-size: 14px; color: #5b6474; font-weight: bold;">목차</p>
+  <p style="margin: 0 0 2px;"><a href="#s1" style="color: #2357d9; text-decoration: none;">1. 중단된 도구 호출을 에이전트는 어떻게 보고하는가</a></p>
+  <p style="margin: 0 0 2px;"><a href="#s2" style="color: #2357d9; text-decoration: none;">2. 내 코드에서 같은 문제를 막는 방법</a></p>
+  <p style="margin: 0 0 2px;"><a href="#s3" style="color: #2357d9; text-decoration: none;">3. 제미나이에 붙은 암호분석 안전장치</a></p>
+  <p style="margin: 0;"><a href="#s4" style="color: #2357d9; text-decoration: none;">4. AutoP - 모델을 키울 때 설정을 자동으로 맞추기</a></p>
+</div>
+
+<h2 id="s1" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">01</span>중단된 도구 호출을 에이전트는 어떻게 보고하는가</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, 도구 호출이 중간에 끊겼을 때 하네스가 모델에게 돌려주는 메시지가 사실보다 단정적이면, 모델은 이미 끝난 작업을 다시 실행합니다. 논문은 이 현상을 하네스 15종에서 측정했습니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">2026년 12월 29일 arXiv에 올라온 <i>Tell Only What You Know: An Empirical Study of How Coding-Agent Harnesses Report Interrupted Tool Calls</i>(Shuyang Xie 외, cs.SE)입니다. 여기서 말하는 하네스는 모델과 도구 사이에서 실행을 중계하는 프로그램을 가리킵니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">문제의 구조</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">사용자가 Ctrl+C를 누르거나, 시간 제한에 걸리거나, 원격 작업이 아직 끝나지 않은 상황을 생각해 보겠습니다. 하네스는 그 도구가 실제로 어디까지 수행됐는지 모릅니다. 그런데 모델에게는 "취소되었습니다"처럼 단정적으로 돌려주는 경우가 있습니다. 모델은 그 말을 믿고 같은 명령을 다시 실행합니다. 파일을 지우거나 커밋을 올리는 명령이라면 두 번 실행되는 셈입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 38%;">항목</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">초록에 적힌 값</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">시험 대상</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">코딩 하네스 15종, 16개 버전</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">시나리오</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">226개</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">원칙을 어긴 경우</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">226개 중 144개. 대부분 아는 것보다 더 많이 말하는 쪽</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">고친 뒤 반복 실행</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">203/315 → 11/314</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">검증 범위</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">하네스 5종 × 모델 계열 5종</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">도구</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">HarnessCheck라는 자동 중단 시험 환경</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div style="background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+  <p style="margin: 0 0 4px; font-weight: bold; color: #7a4d00;">💡 왜 중요할까</p>
+  <p style="margin: 0; color: #3b3220;">논문이 제시한 원칙은 제목 그대로 "아는 것만 말하라"입니다. 중단된 호출의 결과를 모른다면 모른다고 전달해야 하는데, 226개 중 144개에서 그렇지 않았습니다. 고친 메시지와 복구 처리를 함께 적용했을 때 반복 실행이 203/315에서 11/314로 줄었다는 수치는, 이 문제의 상당 부분이 모델이 아니라 <b>하네스가 돌려주는 문장</b>에 있었다는 뜻입니다.</p>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">주의할 점도 있습니다. 초록은 하네스와 모델 계열 각각 5종에서 검증했다고 밝히고 있어, 모든 하네스에 그대로 적용된다고 말하기는 이릅니다. 또 어떤 하네스가 어떤 메시지를 쓰는지는 초록에 나와 있지 않습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 8px 0 0;"><a href="https://arxiv.org/abs/2612.46686" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; text-decoration: none;">출처 · arXiv:2612.46686 (2026-12-29) ↗</a></p>
+
+<h2 id="s2" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">02</span>내 코드에서 같은 문제를 막는 방법</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, 중단 가능성이 있는 작업에는 상태를 물어볼 수단과 같은 요청이 두 번 와도 한 번만 처리되게 하는 장치를 함께 두면 됩니다. 메시지만 고치는 것으로는 부족합니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">도구를 직접 만들어 에이전트에 붙이는 경우라면, 결과를 모르는 상태를 숨기지 않고 그대로 돌려주는 편이 안전합니다. 아래는 파이썬으로 쓴 예시입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 결과를 모르는 상태를 그대로 돌려주기</p>
+<pre id="code_1798710000001" class="python" data-ke-language="python" data-ke-type="codeblock"><code>import subprocess
+
+def run_tool(cmd, timeout=30):
+    try:
+        p = subprocess.run(cmd, capture_output=True, timeout=timeout, text=True)
+        return {"status": "completed", "code": p.returncode, "stdout": p.stdout}
+    except subprocess.TimeoutExpired:
+        # "취소됨"이라고 쓰지 않습니다. 실제로는 아직 돌고 있을 수 있습니다.
+        return {
+            "status": "unknown",
+            "detail": f"{timeout}초 안에 끝나지 않아 기다리기를 멈췄습니다. "
+                      "명령이 이미 끝났는지, 지금도 실행 중인지 알 수 없습니다.",
+            "next": "check_status 도구로 현재 상태를 먼저 확인하세요.",
+        }</code></pre>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">여기에 더해, 같은 요청이 두 번 들어와도 결과가 달라지지 않게 만드는 방법이 있습니다. 요청마다 키를 붙여 이미 처리한 키면 기존 결과를 돌려주는 방식입니다. 결제나 주문 시스템에서 쓰는 멱등 키와 같은 개념입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 20px 0 6px; font-size: 14px; color: #5b6474;">▶ 같은 요청이 두 번 와도 한 번만 처리하기</p>
+<pre id="code_1798710000002" class="python" data-ke-language="python" data-ke-type="codeblock"><code>_done = {}   # 실제 서비스라면 Redis 같은 저장소를 씁니다
+
+def deploy(service, version, request_key):
+    if request_key in _done:
+        return {"status": "already_done", "result": _done[request_key]}
+    result = really_deploy(service, version)
+    _done[request_key] = result
+    return {"status": "completed", "result": result}</code></pre>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">도구 설명에 "이 도구는 request_key가 같으면 한 번만 실행됩니다"라고 적어 두면, 모델이 재시도를 판단할 때 참고합니다. 멱등성과 재시도는 <a href="https://dongseodong.tistory.com/182" style="color: #2357d9;">분산 시스템 해부하기 1편</a>에서 다룬 주제와 같은 문제입니다. 한쪽 응답만 끊겨도 요청이 실제로 처리됐는지 알 수 없다는 점에서 구조가 똑같습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="background: #eef3ff; border: 1px solid #d6e0fb; border-radius: 14px; padding: 18px 22px; margin: 24px 0;">
+  <p style="margin: 0 0 4px; font-weight: bold; color: #163c9e;">📌 알아둘 점</p>
+  <p style="margin: 0; color: #1b2a4a;">위 코드는 논문이 제시한 구현이 아니라, 논문이 지적한 문제에 흔히 쓰이는 대응을 정리한 것입니다. 논문의 구체적인 수정 내용은 초록에 "고친 메시지와 표적 복구 처리"로만 적혀 있어, 자세한 방법은 본문을 확인해야 합니다.</p>
+</div>
+
+<h2 id="s3" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">03</span>제미나이에 붙은 암호분석 안전장치</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, 구글 딥마인드가 2026년 12월 27일 공식 블로그에서 제미나이 최신 모델에 암호 체계를 깨는 데 쓰이는 것을 막는 안전장치를 적용하기 시작했다고 밝혔습니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">글에 이름이 나온 모델은 <b>Carbon과 Neon</b> 두 가지입니다. 막으려는 대상은 세 가지로 적혀 있습니다. 널리 쓰이는 암호 체계를 깨는 일, 암호의 바탕이 되는 어려움 가정을 약화시키는 일, 그리고 암호에 영향을 주는 방식으로 계산 복잡도 등급 사이의 간격을 좁히는 일입니다. 생성형 AI 금지 사용 정책에도 이 내용을 더 분명히 적겠다고 밝혔습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 32%;">구분</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">블로그에 적힌 내용</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">적용 모델</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">최신 제미나이 모델, 현재는 Carbon과 Neon</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">계속 되는 일</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">양자내성암호로 코드를 옮기는 작업, 암호분석 학습, 형식 증명 작업(AlphaProof Code로 시그널 프로토콜 검증 포함)</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">인정한 한계</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">때때로 불필요한 거부가 생길 수 있음</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">배경</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">12월 2일 NSA·CISA·ONCD의 양자내성암호 이전 권고, 그리고 다른 7개 AI 기업·인터넷 기업과 함께한 서약</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">블로그에는 거부율 같은 수치가 나오지 않습니다. 따라서 실제로 얼마나 자주 막히는지, 정상적인 보안 연구가 얼마나 영향을 받는지는 아직 확인할 수 없습니다. 양자내성암호로 옮기라는 권고는 12월 2일 미국 기관 세 곳이 함께 낸 것으로, 이번 안전장치의 배경으로 블로그에 적혀 있습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 8px 0 0;"><a href="https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; text-decoration: none;">출처 · Google DeepMind 블로그 (2026-12-27) ↗</a></p>
+
+<h2 id="s4" style="margin: 48px 0 18px; font-size: 24px; line-height: 1.4; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;"><span style="color: #2357d9; margin-right: 10px;">04</span>AutoP - 모델을 키울 때 설정을 자동으로 맞추기</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;"><b>핵심부터 말하면, 모델을 크게 만들 때 학습률 같은 설정을 어떻게 바꿔야 하는지를 사람이 맞추지 않고 식으로 풀어내는 방법입니다. NeurIPS 2026에 실렸고 2026년 12월 29일 arXiv에 올라왔습니다.</b></p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">논문 제목은 <i>Scaling General Architectures and Optimizers with Automatic Parameterization</i>(Shikai Qiu 외)입니다. 초록에 따르면 "최대 균형"이라는 원칙을 모든 하이퍼파라미터 지수에 대한 부등식으로 바꾸고, 그 부등식을 푸는 방식입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="overflow-x: auto; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6;">
+  <thead><tr>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9; width: 34%;">항목</th>
+    <th style="text-align: left; background: #eef3ff; color: #163c9e; padding: 12px 16px; border-top: 2px solid #2357d9;">초록에 적힌 값</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">규칙을 뽑은 범위</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">허깅페이스 Transformers 라이브러리의 Flax 모델 계열 35개 전부</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">학습률 전이 확인</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">직접 학습시킨 12개 계열 전부에서, 너비를 바꿔도 최적 학습률이 그대로 옮겨감</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">옵티마이저</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">17개 옵티마이저에 대해 최적 학습률이 옮겨감</td></tr>
+    <tr><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb; font-weight: bold;">코드</td><td style="padding: 12px 16px; border-bottom: 1px solid #e3e6eb;">github.com/shikaiqiu/automatic-parameterization</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">작은 모델에서 찾은 학습률을 큰 모델에 그대로 쓸 수 있다면, 큰 모델에서 학습률을 다시 찾는 비용을 아낄 수 있습니다. 규칙을 뽑은 35개와 실제로 학습시켜 확인한 12개는 다른 숫자이므로, 나머지 계열에서도 같은 결과가 나오는지는 아직 확인되지 않았습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<p style="margin: 8px 0 0;"><a href="https://arxiv.org/abs/2612.46437" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; text-decoration: none;">출처 · arXiv:2612.46437 (2026-12-29, NeurIPS 2026) ↗</a></p>
+
+<h2 id="s-sum" style="margin: 48px 0 18px; font-size: 24px; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">정리</h2>
+
+<p style="margin: 0 0 16px; line-height: 1.85;">1. 코딩 에이전트가 같은 작업을 두 번 하는 원인 중 상당 부분이 하네스가 돌려주는 메시지에 있었습니다. 226개 시나리오 중 144개에서 아는 것보다 더 많이 말했고, 메시지와 복구 처리를 고치자 반복이 203/315에서 11/314로 줄었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">2. 구글 딥마인드는 12월 27일 제미나이 Carbon·Neon에 암호분석 안전장치를 적용하기 시작했다고 밝혔습니다. 양자내성암호 이전 작업과 교육 목적 학습은 계속 지원하되, 불필요한 거부가 생길 수 있다고 함께 적었습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<p style="margin: 0 0 16px; line-height: 1.85;">3. NeurIPS 2026 논문 AutoP는 모델 크기를 키울 때의 하이퍼파라미터 규칙을 자동으로 계산합니다. 허깅페이스 Flax 계열 35개에서 규칙을 뽑았고, 직접 학습시킨 12개 계열에서 학습률 전이를 확인했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<div style="border: 2px solid #1b1f27; padding: 18px 22px; margin: 0 0 24px; box-shadow: 4px 4px 0 #1b1f27;">
+  <p style="margin: 0 0 8px; font-weight: bold; color: #e8890c;">✦ 지금 해볼 것</p>
+  <p style="margin: 0 0 4px;">☐ 직접 만든 에이전트 도구에서 시간 초과 시 "취소됨"으로 돌려주고 있지 않은지 확인하기</p>
+  <p style="margin: 0 0 4px;">☐ 되돌릴 수 없는 도구(배포, 삭제, 결제)에는 요청 키를 붙여 두 번 실행을 막기</p>
+  <p style="margin: 0 0 4px;">☐ 상태를 물어볼 수 있는 도구를 따로 만들어 모델이 먼저 확인하게 하기</p>
+  <p style="margin: 0;">☐ 보안·암호 관련 작업에 제미나이를 쓴다면, 거부가 늘어나는지 확인해 두기</p>
+</div>
+
+<h2 id="s-faq" style="margin: 48px 0 18px; font-size: 24px; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">자주 묻는 질문</h2>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 에이전트가 같은 명령을 두 번 실행하는 일이 실제로 흔한가요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">2026년 12월 29일 arXiv에 올라온 논문(arXiv:2612.46686) 기준으로, 고치기 전에는 315번 중 203번에서 반복이 나타났습니다. 하네스 메시지를 고치고 복구 처리를 더한 뒤에는 314번 중 11번으로 줄었습니다. 이 수치는 하네스 5종과 모델 계열 5종을 대상으로 한 것입니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. 제미나이로 암호 관련 작업을 더는 못 하나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">구글 딥마인드는 2026년 12월 27일 블로그에서, 양자내성암호로 코드를 옮기는 작업과 암호분석을 공부하는 일은 계속 지원한다고 밝혔습니다. 막으려는 대상은 널리 쓰이는 암호 체계를 깨거나 그 바탕이 되는 가정을 약화시키는 쪽입니다. 다만 같은 글에서 불필요한 거부가 가끔 생길 수 있다고 인정했습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h3 style="margin: 26px 0 8px; font-size: 19px; font-weight: 700;">Q. AutoP를 지금 바로 쓸 수 있나요?</h3>
+<p style="margin: 0 0 16px; line-height: 1.85;">arXiv:2612.46437 초록에 코드 저장소(github.com/shikaiqiu/automatic-parameterization)가 공개돼 있습니다. 다만 규칙을 뽑은 범위는 허깅페이스 Transformers의 Flax 모델 계열 35개이고, 실제로 학습시켜 학습률 전이를 확인한 것은 그중 12개 계열입니다. 나머지 계열에서의 결과는 초록에 나와 있지 않습니다.</p>
+<p data-ke-size="size16">&nbsp;</p>
+
+<h2 id="s-ref" style="margin: 48px 0 18px; font-size: 24px; font-weight: 800; padding-bottom: 12px; border-bottom: 3px solid #d6e0fb;">참고 링크</h2>
+<div style="margin: 8px 0 0;">
+<a href="https://arxiv.org/abs/2612.46686" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">arXiv:2612.46686 · Tell Only What You Know ↗</a>
+<a href="https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">Google DeepMind · 제미나이 암호분석 안전장치 ↗</a>
+<a href="https://arxiv.org/abs/2612.46437" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">arXiv:2612.46437 · AutoP ↗</a>
+<a href="https://dongseodong.tistory.com/182" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">분산 시스템 해부하기 1편 ↗</a>
+<a href="https://dongseodong.tistory.com/166" style="display: inline-block; font-size: 13px; color: #5b6474; border: 1px solid #e3e6eb; border-radius: 999px; padding: 5px 14px; margin: 0 6px 6px 0; text-decoration: none;">지난 AI 이슈 (2026.12.24) ↗</a>
+</div>
