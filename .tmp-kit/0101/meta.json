@@ -1,0 +1,23 @@
+{
+ "title": "오늘의 CS/개발 이슈 (2027.01.01) - 작업 스케줄러 안에서 SET ROLE이 막힌 이유, pg_dbms_job 2.2",
+ "tags": [
+  "개발이슈",
+  "PostgreSQL",
+  "pg_dbms_job",
+  "보안릴리스",
+  "SETROLE",
+  "Nodejs",
+  "심볼릭링크",
+  "pgbadger",
+  "데이터베이스",
+  "권한관리"
+ ],
+ "category": "- 개발 이슈",
+ "slug": "pg-dbms-job-22-security-release-nodejs-27-alpha-pgbadger-14",
+ "n": 0,
+ "files": [
+  "0.png"
+ ],
+ "src_no": {},
+ "scripts": 0
+}
