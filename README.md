@@ -3,7 +3,7 @@
 
 > 매일 한 입(byte)씩 쌓이는 IT 기록입니다. [서동이의 개발일기](https://dongseodong.tistory.com/) **오늘의 IT** 시리즈와 **AI 활용** 경험 글을 모아 둔 아카이브입니다.
 
-![posts](https://img.shields.io/badge/posts-129-7C5CFF) ![days](https://img.shields.io/badge/days-37-10B981) ![updated](https://img.shields.io/badge/updated-2026--12--31-F59E0B)
+![posts](https://img.shields.io/badge/posts-132-7C5CFF) ![days](https://img.shields.io/badge/days-38-10B981) ![updated](https://img.shields.io/badge/updated-2027--01--01-F59E0B)
 
 매일 저녁 8시(KST)에 티스토리로 한 편을 발행하고, 같은 글을 이곳에도 마크다운으로 함께 쌓습니다. 요일마다 카테고리가 정해져 있습니다.
 
@@ -18,11 +18,17 @@
 | 🛠️ [개발 이슈](./dev-issue) | 화·금 | EOL, 메이저 릴리스 등 개발자가 챙길 소식 | 17 |
 | 🔬 [AI 심화](./ai-deep) | 비정기 | 논문과 새로운 질문으로 AI 안쪽을 깊게 (AI의 뇌를 해부하다, AI 실험실 등) | 24 |
 | 🌱 [AI 입문](./ai-intro) | 비정기 | AI를 처음 접하는 사람을 위해 단어 하나하나 풀어 쓴 입문 글 | 17 |
-| 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 22 |
+| 🧪 [AI 활용](./ai-usage) | 비정기 | Claude로 직접 만들고 자동화해 본 경험 기록 | 25 |
 | 🏭 [산업별 IT 해부하기](./industry-it) | 비정기 | 금융·커머스 같은 산업마다 시스템을 어떻게 다르게 짓는지 | 1 |
 | 💻 [Computer Science](./cs) | 비정기 | 네트워크, 운영체제 같은 CS 기초를 비유와 함께 깊게 | 22 |
 
 ## 🗓️ 최근 7일
+
+### 2027-01-01
+
+- 🧪 **AI 활용** · [5편 개발: 근거를 보여 주는 RAG 챗봇 (pgvector, PostgreSQL FTS, RRF)](ai-usage/2027/01/2027-01-01-ax-docs-05-rag.md) · [티스토리](https://dongseodong.tistory.com/191)
+- 🧪 **AI 활용** · [6편 개발: 문서를 고르게 덮는 AI 퀴즈 출제와 채점 (출제 배치, 임베딩 유사도)](ai-usage/2027/01/2027-01-01-ax-docs-06-quiz.md) · [티스토리](https://dongseodong.tistory.com/192)
+- 🧪 **AI 활용** · [7편 실전: 맞춤법 검사 AI를 측정하며 고친 기록 (GPT 추론 강도, 평가 세트)](ai-usage/2027/01/2027-01-01-ax-docs-07-real-api.md) · [티스토리](https://dongseodong.tistory.com/193)
 
 ### 2026-12-31
 
@@ -64,13 +70,9 @@
 - 🛠️ **개발 이슈** · [AI 스킬 9,100여 개가 가짜였던 사건, 에이전트가 대신 실행하는 구조](dev-issue/2026/12/2026-12-26-skills-sh-leaderboardcoup-fake-ai-skills-windows-infostealer.md) · [티스토리](https://dongseodong.tistory.com/170)
 - 🔬 **AI 심화** · [스마트폰은 정말 듣고 있을까?](ai-deep/2026/12/2026-12-26-is-my-phone-listening-to-me.md) · [티스토리](https://dongseodong.tistory.com/169)
 
-### 2026-12-25
-
-- 🛠️ **개발 이슈** · [모든 주요 브라우저가 지원하는 WebTransport, 그리고 연말 EOL 점검](dev-issue/2026/12/2026-12-25-webtransport-all-major-browsers-spec-editors-draft-eol-check.md) · [티스토리](https://dongseodong.tistory.com/167)
-- 🔬 **AI 심화** · [에이전트 결혼식 후속편, 공개된 노래와 아팠던 딸 (OpenAI EIM1 후속 보고서)](ai-deep/2026/12/2026-12-25-openai-eim1-agents-wedding-follow-up.md) · [티스토리](https://dongseodong.tistory.com/168)
-
 ## 🗄️ 지난 글
 
+- **2026-12-25** · [🛠️ 모든 주요 브라우저가 지원하는 WebTransport, 그리고 연말 EOL 점검](dev-issue/2026/12/2026-12-25-webtransport-all-major-browsers-spec-editors-draft-eol-check.md) · [🔬 에이전트 결혼식 후속편, 공개된 노래와 아팠던 딸 (OpenAI EIM1 후속 보고서)](ai-deep/2026/12/2026-12-25-openai-eim1-agents-wedding-follow-up.md)
 - **2026-12-24** · [🤖 미스트랄 Discovery와 \"학습에 쓰지 않는다\"는 문장의 범위](ai-issue/2026/12/2026-12-24-mistral-discovery-cloudflare-responsible-ai-wording-local-moe-inference.md) · [🔬 OpenAI 에이전트 결혼식 사건, AI에게 자아가 생긴 걸까? (EIM1 보고서 정리)](ai-deep/2026/12/2026-12-24-openai-eim1-agents-wedding-goal-drift.md) · [💻 [CS 뚜껑 열기 02] 컴퓨터는 숫자 65와 문자 A를 어떻게 구별할까?](cs/2026/12/2026-12-24-cs-inside-02-representation.md)
 - **2026-12-23** · [📈 증명 가능한 언어 Rattle과 특정 회사를 제외한 라이선스](ai-trend/2026/12/2026-12-23-github-ai-trends-rattle-dependent-types-mitnc-license-december-2026.md) · [💻 카프카(Kafka)란? RabbitMQ·Redis와 직접 비교 | 분산 시스템 해부하기 0편](cs/2026/12/2026-12-23-kafka-message-flow.md)
 - **2026-12-22** · [🛠️ Node.js 26 JSON.parse 크리티컬 취약점과 버추얼박스 유지보수 공백](dev-issue/2026/12/2026-12-22-nodejs-26-json-parse-critical-cve-2026-143945-virtualbox-maintenance.md) · [🔬 정확도 90%인데 쓸모없는 모델이 있습니다](ai-deep/2026/12/2026-12-22-ai-model-metrics.md) · [🌱 AI는 이제 질문을 기다리지 않는다 (Dots, Skydive, Duet, Muse 등 7종 비교)](ai-intro/2026/12/2026-12-22-agent-inside-01-proactive-agents.md) · [🌱 말만 하던 AI는 어떻게 행동하게 됐을까?](ai-intro/2026/12/2026-12-22-llm-inside-08-tool-use-mcp.md)

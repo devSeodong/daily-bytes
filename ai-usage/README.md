@@ -5,6 +5,12 @@
 발행 요일: **비정기** · 저녁 8시(KST)
 
 
+## 2027-01
+
+- 2027-01-01 · [5편 개발: 근거를 보여 주는 RAG 챗봇 (pgvector, PostgreSQL FTS, RRF)](2027/01/2027-01-01-ax-docs-05-rag.md) · [티스토리](https://dongseodong.tistory.com/191)
+- 2027-01-01 · [6편 개발: 문서를 고르게 덮는 AI 퀴즈 출제와 채점 (출제 배치, 임베딩 유사도)](2027/01/2027-01-01-ax-docs-06-quiz.md) · [티스토리](https://dongseodong.tistory.com/192)
+- 2027-01-01 · [7편 실전: 맞춤법 검사 AI를 측정하며 고친 기록 (GPT 추론 강도, 평가 세트)](2027/01/2027-01-01-ax-docs-07-real-api.md) · [티스토리](https://dongseodong.tistory.com/193)
+
 ## 2026-12
 
 - 2026-12-21 · [1편 기획: 오탈자 검사기 하나에서 문서 AI 플랫폼으로 (FastAPI, Next.js)](2026/12/2026-12-21-ax-docs-01-plan.md) · [티스토리](https://dongseodong.tistory.com/154)
