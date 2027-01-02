@@ -5,6 +5,10 @@
 발행 요일: **수·토** · 저녁 8시(KST)
 
 
+## 2027-01
+
+- 2027-01-02 · [3주 만에 앱이 쏟아진 새 언어 Blood](2027/01/2027-01-02-github-ai-trends-blood-language-ecosystem-january-2027.md) · [티스토리](https://dongseodong.tistory.com/199)
+
 ## 2026-12
 
 - 2026-12-30 · [가상머신 없이 다른 OS의 앱을 실행하는 저장소들](2026/12/2026-12-30-github-ai-trends-userspace-kernels-december-2026.md) · [티스토리](https://dongseodong.tistory.com/189)
