@@ -1,0 +1,46 @@
+{
+ "title": "AI 입문 | AI Agent 뚜껑 열기 ② - AI는 어떻게 마우스를 움직일까? (Computer Use 원리와 클릭 실험)",
+ "tags": [
+  "AI에이전트",
+  "ComputerUse",
+  "Skydive",
+  "Claude",
+  "Qwen3VL",
+  "화면조작",
+  "브라우저자동화",
+  "SetOfMark",
+  "OSWorld",
+  "AI입문"
+ ],
+ "category": "- AI 입문",
+ "slug": "agent-inside-02-how-ai-clicks",
+ "n": 11,
+ "files": [
+  "0.png",
+  "1.png",
+  "2.gif",
+  "3.png",
+  "4.png",
+  "5.png",
+  "6.png",
+  "7.png",
+  "8.png",
+  "9.png",
+  "10.png",
+  "11.png"
+ ],
+ "src_no": {
+  "1": "41",
+  "2": "42",
+  "3": "50",
+  "4": "43",
+  "5": "44",
+  "6": "45",
+  "7": "46",
+  "8": "47",
+  "9": "51",
+  "10": "49",
+  "11": "48"
+ },
+ "scripts": 2
+}

@@ -1,0 +1,38 @@
+{
+ "title": "AI 심화 | AI의 뇌를 해부하다 ③ - 숫자만 가르쳤는데 다른 AI의 성격을 닮아버렸다",
+ "tags": [
+  "잠재학습",
+  "SubliminalLearning",
+  "지식증류",
+  "Distillation",
+  "합성데이터",
+  "AI안전",
+  "AI정렬",
+  "MNIST",
+  "파인튜닝",
+  "AI해석가능성"
+ ],
+ "category": "- AI 심화",
+ "slug": "subliminal-learning",
+ "n": 7,
+ "files": [
+  "0.png",
+  "1.gif",
+  "2.png",
+  "3.png",
+  "4.png",
+  "5.png",
+  "6.png",
+  "7.png"
+ ],
+ "src_no": {
+  "1": "7",
+  "2": "6",
+  "3": "1",
+  "4": "2",
+  "5": "3",
+  "6": "4",
+  "7": "5"
+ },
+ "scripts": 1
+}
