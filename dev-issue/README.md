@@ -5,6 +5,10 @@
 발행 요일: **화·금** · 저녁 8시(KST)
 
 
+## 2027-01
+
+- 2027-01-01 · [작업 스케줄러 안에서 SET ROLE이 막힌 이유, pg_dbms_job 2.2](2027/01/2027-01-01-pg-dbms-job-22-security-release-nodejs-27-alpha-pgbadger-14.md) · [티스토리](https://dongseodong.tistory.com/195)
+
 ## 2026-12
 
 - 2026-12-29 · [Claude Desktop 기기 검사 코드 제거, 26·153·136이라는 세 숫자](2026/12/2026-12-29-claude-desktop-device-check.md) · [티스토리](https://dongseodong.tistory.com/184)

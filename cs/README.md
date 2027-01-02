@@ -5,6 +5,10 @@
 발행 요일: **비정기** · 저녁 8시(KST)
 
 
+## 2027-01
+
+- 2027-01-01 · [[CS 심화 A01] 컴퓨터는 자신이 느려졌다는 사실을 어떻게 알까?](2027/01/2027-01-01-cs-advanced-a01-how-computer-knows-slow.md) · [티스토리](https://dongseodong.tistory.com/194)
+
 ## 2026-12
 
 - 2026-12-29 · [[CS 뚜껑 열기 01-5] 계산 결과로부터 과거를 복원할 수 있을까?](2026/12/2026-12-29-cs-inside-01-5-reversible-computing.md) · [티스토리](https://dongseodong.tistory.com/183)

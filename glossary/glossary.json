@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "topics": [
   {
    "id": "llm",
@@ -363,6 +363,14 @@
   "193": {
    "title": "7편 실전: 맞춤법 검사 AI를 측정하며 고친 기록 (GPT 추론 강도, 평가 세트)",
    "category": "ai-usage"
+  },
+  "194": {
+   "title": "[CS 심화 A01] 컴퓨터는 자신이 느려졌다는 사실을 어떻게 알까?",
+   "category": "cs"
+  },
+  "195": {
+   "title": "오늘의 CS/개발 이슈 (2027.01.01) - 작업 스케줄러 안에서 SET ROLE이 막힌 이유, pg_dbms_job 2.2",
+   "category": "dev-issue"
   }
  },
  "terms": [
@@ -4193,6 +4201,94 @@
    "def": "정답을 미리 정해 둔 문제 묶음입니다. 프롬프트나 설정을 바꿀 때마다 같은 세트로 돌려 변화가 나아진 것인지 확인합니다.",
    "posts": [
     193
+   ]
+  },
+  {
+   "ko": "사용률",
+   "en": "Utilization",
+   "topics": [
+    "perf"
+   ],
+   "def": "자원이 놀지 않고 일한 시간의 비율입니다. 작업이 얼마나 기다렸는지는 알려 주지 않습니다.",
+   "posts": [
+    194
+   ]
+  },
+  {
+   "ko": "포화도",
+   "en": "Saturation",
+   "topics": [
+    "perf"
+   ],
+   "def": "자원이 처리할 수 있는 양을 넘어 일이 밀린 정도입니다.",
+   "posts": [
+    194
+   ]
+  },
+  {
+   "ko": "PSI",
+   "en": "Pressure Stall Information",
+   "topics": [
+    "perf"
+   ],
+   "def": "작업이 CPU, 디스크, 메모리를 기다리느라 멈춘 시간의 비율을 보여 주는 리눅스 기능입니다.",
+   "posts": [
+    194
+   ]
+  },
+  {
+   "ko": "IPC",
+   "en": "Instructions Per Cycle",
+   "topics": [
+    "perf"
+   ],
+   "def": "CPU가 한 박자에 처리한 명령의 평균 개수입니다.",
+   "posts": [
+    194
+   ]
+  },
+  {
+   "ko": "페이지",
+   "en": "Page",
+   "topics": [
+    "perf"
+   ],
+   "def": "운영체제가 메모리를 관리하는 단위입니다. 보통 4KB입니다.",
+   "posts": [
+    194
+   ]
+  },
+  {
+   "ko": "보안 릴리스",
+   "en": "security release",
+   "topics": [
+    "perf"
+   ],
+   "def": "기능 추가보다 취약점 수정을 목적으로 내는 버전입니다. 보통 해당 계열 사용자 전부에게 업그레이드를 권합니다.",
+   "posts": [
+    195
+   ]
+  },
+  {
+   "ko": "ENABLE ALWAYS 트리거",
+   "en": "always-enabled trigger",
+   "topics": [
+    "perf"
+   ],
+   "def": "어느 경로에서 온 변경이든 실행되는 PostgreSQL 트리거 상태입니다. 기본값 ORIGIN은 일반 세션의 변경에서만 실행됩니다.",
+   "posts": [
+    195
+   ]
+  },
+  {
+   "ko": "심볼릭 링크",
+   "en": "symbolic link",
+   "topics": [
+    "cpu"
+   ],
+   "def": "다른 경로를 가리키는 파일입니다. 경로를 검사한 뒤 따라가면 검사한 것과 다른 파일에 닿을 수 있습니다.",
+   "posts": [
+    195
    ]
   }
  ]
